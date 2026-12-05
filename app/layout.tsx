@@ -32,6 +32,11 @@ export const metadata: Metadata = {
   description:
     "Learn investing through interactive finance courses. Explore company reports, set portfolio goals, compare investments and test your assumptions.",
   metadataBase: getSiteUrl(),
+  // Every page names its own address on the production host as the one to
+  // index. "./" resolves against each request's path, so a link that arrives
+  // with `?via=link`, on the bare domain or on a preview deployment still
+  // points search engines at the same single copy.
+  alternates: { canonical: "./" },
   openGraph: {
     title: "Investing Studio",
     description: "Learn investing. Build a portfolio you can explain.",
