@@ -36,6 +36,11 @@ export default function robots(): MetadataRoute.Robots {
         "/login",
         "/signup",
         "/forgot-password",
+        // Single company reports. Each is a copy of a public SEC document, and
+        // opening one can make this site ask the SEC for it, so crawlers working
+        // through them use up the request allowance learners need. The trailing
+        // slash keeps the report finder at /studio/filings open.
+        "/studio/filings/",
       ],
     },
     sitemap: new URL("/sitemap.xml", getSiteUrl()).toString(),
