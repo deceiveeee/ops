@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import robots from "./robots";
+import sitemap from "./sitemap";
 
 /**
  * These read real environment variables, so each test restores what it found —
@@ -35,7 +36,7 @@ describe("robots", () => {
     expect(result.sitemap).toBe("https://ops.example-stable.app/sitemap.xml");
   });
 
-  it("still shuts crawlers out of the account routes on production", () => {
+  it("still shuts crawlers out of the account routes and single reports on production", () => {
     process.env.VERCEL_ENV = "production";
     expect(only(robots()).disallow).toEqual([
       "/api/",
@@ -43,7 +44,22 @@ describe("robots", () => {
       "/login",
       "/signup",
       "/forgot-password",
+      "/studio/filings/",
     ]);
+  });
+
+  /**
+   * A rule blocks every path that starts with it, so a lost trailing slash would
+   * also close the report finder, and a short rule could close lessons.
+   */
+  it("closes single reports without closing any page the sitemap lists", () => {
+    process.env.VERCEL_ENV = "production";
+    const rules = only(robots()).disallow as string[];
+    const blocked = (path: string) => rules.some((rule) => path.startsWith(rule));
+    expect(blocked("/studio/filings/0000320193/0000320193-24-000123")).toBe(true);
+    const listed = sitemap().map(({ url }) => new URL(url).pathname);
+    expect(listed).toContain("/studio/filings");
+    expect(listed.filter(blocked)).toEqual([]);
   });
 
   /**

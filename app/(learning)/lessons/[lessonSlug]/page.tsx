@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { courses, findLesson, getAllLessons } from "@/data/courses";
+import { searchTextFor } from "@/data/lessons/search-text";
 import { hasLessonComponent } from "@/lib/lessonSlugs";
 import LessonMount from "@/components/lessons/LessonMount";
 import ShareMenu from "@/components/share/ShareMenu";
@@ -15,15 +16,17 @@ export function generateStaticParams() {
 /**
  * What a link to this lesson says when it is posted somewhere: the lesson's
  * own title and the question it answers, with the picture drawn beside it by
- * `opengraph-image.tsx`.
+ * `opengraph-image.tsx`. A search result can use other wording, set in
+ * `data/lessons/search-text.ts`; the shared card keeps the lesson's own name.
  */
 export function generateMetadata({ params }: { params: { lessonSlug: string } }) {
   const l = findLesson(params.lessonSlug);
   if (!l) return { title: "Lesson — Investing Studio" };
   const { lesson } = l;
+  const search = searchTextFor(lesson);
   return {
-    title: `${lesson.title} — Investing Studio`,
-    description: lesson.subtitle,
+    title: search.title,
+    description: search.description,
     openGraph: {
       title: lesson.title,
       description: lesson.subtitle,
