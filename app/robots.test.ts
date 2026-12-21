@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import robots from "./robots";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import robots, { REPORT_RULE_RETURNS, revalidate } from "./robots";
 import sitemap from "./sitemap";
 
 /**
@@ -16,6 +16,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   for (const key of KEYS) {
     const value = saved[key];
     if (value === undefined) delete process.env[key];
@@ -36,16 +37,20 @@ describe("robots", () => {
     expect(result.sitemap).toBe("https://ops.example-stable.app/sitemap.xml");
   });
 
-  it("still shuts crawlers out of the account routes and single reports on production", () => {
+  it("shuts crawlers out of the account routes, and out of single reports once the pause ends", () => {
     process.env.VERCEL_ENV = "production";
-    expect(only(robots()).disallow).toEqual([
-      "/api/",
-      "/auth/",
-      "/login",
-      "/signup",
-      "/forgot-password",
-      "/studio/filings/",
-    ]);
+    const account = ["/api/", "/auth/", "/login", "/signup", "/forgot-password"];
+    vi.useFakeTimers();
+    vi.setSystemTime(REPORT_RULE_RETURNS - 1);
+    expect(only(robots()).disallow).toEqual(account);
+    vi.setSystemTime(REPORT_RULE_RETURNS);
+    expect(only(robots()).disallow).toEqual([...account, "/studio/filings/"]);
+  });
+
+  /** The date does nothing unless the file is rebuilt between releases. */
+  it("ends the pause just after 1 January 2027, and is rebuilt often enough to notice", () => {
+    expect(new Date(REPORT_RULE_RETURNS).toISOString()).toBe("2027-01-02T10:00:00.000Z");
+    expect(revalidate).toBe(3600);
   });
 
   /**
@@ -54,6 +59,8 @@ describe("robots", () => {
    */
   it("closes single reports without closing any page the sitemap lists", () => {
     process.env.VERCEL_ENV = "production";
+    vi.useFakeTimers();
+    vi.setSystemTime(REPORT_RULE_RETURNS);
     const rules = only(robots()).disallow as string[];
     const blocked = (path: string) => rules.some((rule) => path.startsWith(rule));
     expect(blocked("/studio/filings/0000320193/0000320193-24-000123")).toBe(true);
