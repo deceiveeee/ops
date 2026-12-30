@@ -87,8 +87,9 @@ async function fontsFor(text: string) {
 function Brand() {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 26, fontWeight: 600, color: INK }}>
-      <svg width="34" height="34" viewBox="0 0 26 26" fill="none">
-        <path d="M3 19V7M3 19h20M7 15l5-6 4 3 6-7" stroke={ACCENT} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <svg width="34" height="34" viewBox="0 0 337 363" fill="#103BFF">
+        <circle cx="32" cy="32" r="32" />
+        <path d="M251 10 C204.9 54.005 146 73 76 82 C29 88.043 0 114 0 156 C0 218 48 243.36 110 226 L235 191 C258 184.56 275 189.5 275 203 C275 236 160 282 44 301 C26.5 303.866 15 316 15 332 C15 349.12 28.88 363 46 363 Q49 363 52 362.5 C210 336.167 337 281 337 201 C337 148 290 116.806 220 136 L96 170 C73 176.307 62 170 62 157 C62 146 70 140.9 89 138 C179 124.263 246 98.864 293 54 C305.15 42.402 305.598 23.15 294 11 C282.402 -1.15 263.15 -1.598 251 10Z" />
       </svg>
       Investing Studio
     </div>

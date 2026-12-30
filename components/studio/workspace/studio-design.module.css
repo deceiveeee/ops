@@ -14,7 +14,7 @@
 .overviewHeading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
 .eyebrow { font-size: 12px; line-height: 1.6; color: #615f6e; font-weight: 500; }
 .overviewHeading h1 { margin-top: 6px; font-size: clamp(30px, 2.6vw, 40px); line-height: 1.15; font-weight: 500; letter-spacing: -.025em; }
-.overviewHeading h1 em { font-family: var(--font-display), Georgia, serif; color: #5a48bb; font-weight: 400; }
+.overviewHeading h1 em { font-family: var(--font-display), Georgia, serif; color: var(--ops-text-primary); font-weight: 400; }
 .overviewHeading > p { font-size: 13px; line-height: 1.7; color: #62636b; }
 .startGrid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; }
 .nextStep { display: grid; grid-template-columns: minmax(0, 1fr) 150px; position: relative; padding: 26px 26px 0; border: 1px solid #dedbea; border-radius: 24px; background: #ebe8f4; }
@@ -175,3 +175,157 @@
 @media (prefers-reduced-motion: reduce) {
   .overview *, .overview *::before, .overview *::after { animation: none !important; transition: none !important; }
 }
+
+
+.graduations { display: none; }
+
+/* The overview is a single panorama. The split follows the two original
+   tasks, with a quieter side for reading exact amounts and percentages. */
+:global(.site-shell[data-edition="coast"]) .frame {
+  --studio-ink: var(--ops-text-primary);
+  --studio-brass: #f6ebd7;
+  --studio-line: #fff6de55;
+}
+:global(.site-shell[data-edition="coast"]) .sidebar { border-color: var(--ops-divider); }
+:global(.site-shell[data-edition="coast"]) .sidebarLabel { color: var(--studio-ink); }
+:global(.site-shell[data-edition="coast"]) .sidebarLabel svg { display: none; }
+:global(.site-shell[data-edition="coast"]) .navLink { border-radius: 0; gap: 6px; font: 400 21px/1.2 var(--font-display); letter-spacing: -.025em; color: var(--ops-text-secondary); }
+:global(.site-shell[data-edition="coast"]) .navLink[aria-current] { background: var(--ops-surface-2); color: var(--ops-text-primary); box-shadow: inset 2px 0 var(--brass); }
+:global(.site-shell[data-edition="coast"]) .navLink[aria-current] svg { color: var(--brass); }
+:global(.site-shell[data-edition="coast"]) .modeSwitch { background: transparent; border: 0; border-radius: 0; }
+:global(.site-shell[data-edition="coast"]) .modeSwitch button[aria-pressed=true] { background: transparent; color: var(--studio-ink); box-shadow: inset 0 -1px var(--brass); border-radius: 0; }
+:global(.site-shell[data-edition="coast"]) .overview { color: var(--studio-ink); }
+:global(.site-shell[data-edition="coast"]) .overviewHeading h1 {
+  font: 400 clamp(31px, 3vw, 46px)/1.12 var(--font-display), Georgia, serif;
+  letter-spacing: -.048em;
+  text-wrap: balance;
+}
+:global(.site-shell[data-edition="coast"]) .greeting { color: var(--studio-ink); font-style: normal; }
+:global(.site-shell[data-edition="coast"]) .eyebrow { color: var(--ops-text-secondary); }
+:global(.site-shell[data-edition="coast"]) .startGrid {
+  position: relative;
+  isolation: isolate;
+  gap: 0;
+  overflow: clip;
+  border-radius: 0;
+  background: var(--sea);
+  color: #fffdf8;
+}
+:global(.site-shell[data-edition="coast"]) .startGrid::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #14130fcb, #11100e52 54%, #13120fa3),
+    linear-gradient(0deg, #11100ebb, transparent 48%),
+    url("/brand/atlas/headland.jpg") center 44% / cover;
+  filter: saturate(.65);
+}
+:global(.site-shell[data-edition="coast"]) .nextStep, :global(.site-shell[data-edition="coast"]) .portfolioPicture {
+  border: none;
+  border-radius: 0;
+  background: none;
+  padding: clamp(22px, 2.4vw, 40px) clamp(24px, 2.7vw, 44px) 0;
+}
+:global(.site-shell[data-edition="coast"]) .nextStep { grid-template-columns: minmax(0,1fr); align-content: space-between; }
+:global(.site-shell[data-edition="coast"]) .researchArtwork { display: none; }
+:global(.site-shell[data-edition="coast"]) .nextCopy .eyebrow { color: #fff5df; gap: 12px; font-size: 13px; }
+:global(.site-shell[data-edition="coast"]) .nextCopy .eyebrow::before { content: ""; height: 1px; width: 26px; background: var(--studio-brass); }
+:global(.site-shell[data-edition="coast"]) .nextCopy h2 {
+  max-width: 15em;
+  text-wrap: balance;
+  font: 400 clamp(34px, 3.1vw, 47px)/1.06 var(--font-display), Georgia, serif;
+  letter-spacing: -.04em;
+}
+:global(.site-shell[data-edition="coast"]) .nextCopy > p:not(.eyebrow) { max-width: 29em; font-size: 14px; line-height: 1.55; color: #fff; }
+:global(.site-shell[data-edition="coast"]) .primaryLink { background: none; color: white; font-size: 15px; padding-inline: 0; text-decoration: underline; text-underline-offset: 6px; font-weight: 400; }
+:global(.site-shell[data-edition="coast"]) .primaryLink:hover { text-decoration-thickness: 2px; }
+:global(.site-shell[data-edition="coast"]) .workFlow, :global(.site-shell[data-edition="coast"]) .pictureLink {
+  border-color: var(--studio-line);
+  min-height: 56px;
+  padding-block: 5px;
+  margin-top: 24px;
+}
+:global(.site-shell[data-edition="coast"]) .workFlow a, :global(.site-shell[data-edition="coast"]) .pictureLink { font-size: 13px; color: #fff; }
+:global(.site-shell[data-edition="coast"]) .workFlow svg, :global(.site-shell[data-edition="coast"]) .pictureHeading svg, :global(.site-shell[data-edition="coast"]) .pictureLink svg { color: var(--studio-brass); }
+:global(.site-shell[data-edition="coast"]) .portfolioPicture {
+  background: var(--sea);
+  border-left: 1px solid var(--studio-line);
+  color: #fffdf8;
+  padding-inline: clamp(20px, 2.15vw, 35px);
+}
+:global(.site-shell[data-edition="coast"]) .pictureBody { gap: 15px; }
+:global(.site-shell[data-edition="coast"]) .allocationArt { width: min(44%, 165px); aspect-ratio: 1; display: grid; align-items: center; }
+:global(.site-shell[data-edition="coast"]) .allocationArt svg > circle:first-of-type { display: none; }
+:global(.site-shell[data-edition="coast"]) .allocationArt svg > circle { stroke-width: 8; }
+:global(.site-shell[data-edition="coast"]) .allocationArt svg > circle:nth-of-type(2) { stroke: #625e57; }
+:global(.site-shell[data-edition="coast"]) .allocated { stroke: var(--studio-brass); }
+:global(.site-shell[data-edition="coast"]) .over { stroke: #ffad78; }
+:global(.site-shell[data-edition="coast"]) .graduations { display: inline; color: var(--studio-brass); }
+:global(.site-shell[data-edition="coast"]) .allocationArt > span { font-size: clamp(17px, 1.8vw, 28px); }
+:global(.site-shell[data-edition="coast"]) .pictureAmount strong {
+  font: 400 clamp(25px, 2.6vw, 42px)/1.25 var(--font-display), Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+  margin-block: 4px;
+}
+:global(.site-shell[data-edition="coast"]) .pictureAmount span, :global(.site-shell[data-edition="coast"]) .pictureAmount p, :global(.site-shell[data-edition="coast"]) .allocationArt small, :global(.site-shell[data-edition="coast"]) .allocationDescription {
+  color: #e9e7e2;
+}
+:global(.site-shell[data-edition="coast"]) .pictureLink:hover { text-decoration: underline; text-underline-offset: 4px; }
+:global(.site-shell[data-edition="coast"]) .overview :is(a, button, summary):focus-visible { outline-color: var(--ops-accent-strong); }
+:global(.site-shell[data-edition="coast"]) .startGrid a:focus-visible { outline-color: #fff; }
+:global(.site-shell[data-edition="coast"]) .workIcon, :global(.site-shell[data-edition="coast"]) .goalIcon { background: transparent; color: var(--studio-ink); border-radius: 0; }
+:global(.site-shell[data-edition="coast"]) .greenIcon { background: transparent; color: var(--studio-ink); }
+:global(.site-shell[data-edition="coast"]) .goalTime a, :global(.site-shell[data-edition="coast"]) .textLink, :global(.site-shell[data-edition="coast"]) .showMore,
+:global(.site-shell[data-edition="coast"]) .sourceLink strong, :global(.site-shell[data-edition="coast"]) .mobileResearch summary > svg { color: var(--ops-accent-strong); font-weight: 500; }
+:global(.site-shell[data-edition="coast"]) .workHeading h2 { font: 400 clamp(19px, 1.55vw, 24px)/1.2 var(--font-display), Georgia, serif; }
+:global(.site-shell[data-edition="coast"]) .emptyCopy, :global(.site-shell[data-edition="coast"]) .workList small, :global(.site-shell[data-edition="coast"]) .goalStrip h2 { color: var(--ops-text-secondary); }
+:global(.site-shell[data-edition="coast"]) .sourceLink { color: var(--ops-text-secondary); font-size: 13px; }
+:global(.site-shell[data-edition="coast"]) .sourceLink > svg:first-child { color: var(--brass); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(.site-shell[data-edition="coast"]) .startGrid::before { animation: panorama 1.7s cubic-bezier(.2,.72,.27,1) both; }
+  :global(.site-shell[data-edition="coast"]) .overview a svg { transition: transform .28s ease; }
+  :global(.site-shell[data-edition="coast"]) .overview a:is(:hover,:focus-visible) svg:last-child { transform: translateX(3px); }
+}
+@keyframes panorama { from { transform: scale(1.04); } to { transform: scale(1); } }
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  :global(.site-shell[data-edition="coast"]) .startGrid { grid-template-columns: minmax(0,1.13fr) minmax(0,1fr); }
+  :global(.site-shell[data-edition="coast"]) .workFlow a { font-size: 12px; }
+  :global(.site-shell[data-edition="coast"]) .workFlow { gap: 5px; }
+  :global(.site-shell[data-edition="coast"]) .pictureBody { gap: 10px; }
+  :global(.site-shell[data-edition="coast"]) .allocationArt { width: 42%; }
+  :global(.site-shell[data-edition="coast"]) .allocationArt > span { font-size: 18px; }
+}
+@media (max-width: 767px) {
+  :global(.site-shell[data-edition="coast"]) .startGrid { background: var(--sea); }
+  :global(.site-shell[data-edition="coast"]) .startGrid::before { display: none; }
+  :global(.site-shell[data-edition="coast"]) .overviewHeading h1 { font-size: 27px; }
+  :global(.site-shell[data-edition="coast"]) .nextStep, :global(.site-shell[data-edition="coast"]) .portfolioPicture { padding: 18px 20px 0; }
+  :global(.site-shell[data-edition="coast"]) .nextStep {
+    background: linear-gradient(100deg, #151411c9, #11110f73), linear-gradient(0deg, #161411b5, transparent 45%),
+      url("/brand/atlas/headland.jpg") center / cover;
+  }
+  :global(.site-shell[data-edition="coast"]) .nextCopy h2 { font-size: 28px; max-width: none; }
+  :global(.site-shell[data-edition="coast"]) .nextCopy > p:not(.eyebrow) { font-size: 13px; }
+  :global(.site-shell[data-edition="coast"]) .portfolioPicture { border: none; }
+  :global(.site-shell[data-edition="coast"]) .workFlow, :global(.site-shell[data-edition="coast"]) .pictureLink { min-height: 46px; margin-top: 10px; padding-block: 0; }
+  :global(.site-shell[data-edition="coast"]) .workFlow a { font-size: 12px; }
+  :global(.site-shell[data-edition="coast"]) .allocationArt { width: 105px; }
+  :global(.site-shell[data-edition="coast"]) .allocationArt small { font-size: 12px; }
+  :global(.site-shell[data-edition="coast"]) .pictureAmount strong { font-size: 30px; }
+  :global(.site-shell[data-edition="coast"]) .sourceLink { font-size: 12px; }
+}
+@media (max-width: 365px) {
+  :global(.site-shell[data-edition="coast"]) .nextStep, :global(.site-shell[data-edition="coast"]) .portfolioPicture { padding-inline: 14px; }
+  :global(.site-shell[data-edition="coast"]) .pictureBody { gap: 6px; }
+  :global(.site-shell[data-edition="coast"]) .workFlow { gap: 4px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .allocationArt .allocated, .allocationArt .over { animation: assign 1s cubic-bezier(.2,.7,.25,1); }
+}
+@keyframes assign { from { stroke-dasharray: 0 100; } }

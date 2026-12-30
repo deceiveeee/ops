@@ -11,6 +11,7 @@ import { readLimits } from "@/lib/studio-project/limits";
 import { FIGURES } from "@/lib/studio-project/investigate";
 import { workingAlternative, type CandidateStatus, type StudioProject } from "@/lib/studio-project/schema";
 import { pct, usdWhole } from "../shared";
+import StudioObject from "./StudioObject";
 import StudioIcon from "./StudioIcon";
 import styles from "./studio-design.module.css";
 
@@ -61,10 +62,21 @@ function PortfolioPicture({ project, calculation }: { project: StudioProject; ca
     <div className={styles.pictureHeading}><h2 id="overview-allocation">Your portfolio, taking shape</h2><StudioIcon name="portfolio" /></div>
     <div className={styles.pictureBody}>
       <div className={styles.allocationArt} aria-hidden="true">
-        <svg viewBox="0 0 180 180" fill="none"><circle cx="90" cy="96" r="65" stroke="#15181a" strokeWidth="22" /><circle cx="90" cy="90" r="65" stroke="#51584d" strokeWidth="22" /><circle cx="90" cy="90" r="65" stroke={over ? "#edc285" : "#d3f594"} strokeWidth="22" pathLength="100" strokeDasharray={`${assigned} 100`} transform="rotate(-90 90 90)" /></svg>
-        <span>{over ? "Check" : ringLabel}<small>{over ? "the weights" : "assigned"}</small></span>
+        {!hasPositions && !over ? <StudioObject name="allocation" /> : (
+          <>
+            <svg viewBox="0 0 180 180" fill="none">
+              {/* Tick marks divide the existing percentage scale into 100 parts. */}
+              <g className={styles.graduations} transform="rotate(-90 90 90)">
+                <circle cx="90" cy="90" r="84" stroke="currentColor" strokeWidth="4" pathLength="100" strokeDasharray=".13 .87" />
+                <circle cx="90" cy="90" r="81" stroke="currentColor" strokeWidth="11" pathLength="100" strokeDasharray=".25 9.75" />
+                <circle cx="90" cy="90" r="53" stroke="currentColor" strokeOpacity=".45" strokeWidth=".75" />
+              </g>
+              <circle cx="90" cy="96" r="65" stroke="#15181a" strokeWidth="22" /><circle cx="90" cy="90" r="65" stroke="#51584d" strokeWidth="22" /><circle cx="90" cy="90" r="65" className={over ? styles.over : styles.allocated} stroke={over ? "#edc285" : "#d3f594"} strokeWidth="22" pathLength="100" strokeDasharray={`${assigned} 100`} transform="rotate(-90 90 90)" /></svg>
+            <span>{over ? "Check" : ringLabel}<small>{over ? "the weights" : "assigned"}</small></span>
+          </>
+        )}
       </div>
-      <div className={styles.pictureAmount}><span>{project.mode === "practice" ? "Practice amount" : "Planning amount"}</span><strong>{usdWhole(calculation.investableBudget)}</strong><p>{over ? `${pct(total - 100)} over the available amount` : hasPositions ? `${pct(Math.max(0, 100 - total))} left to assign` : "Ready for your first choice"}</p></div>
+      <div className={styles.pictureAmount}><span>{project.mode === "practice" ? "Practice amount" : "Planning amount"}</span><strong>{usdWhole(calculation.investableBudget)}</strong><p>{over ? `${pct(total - 100)} over the available amount` : hasPositions ? `${pct(Math.max(0, 100 - total))} left to assign` : `${ringLabel} assigned`}</p></div>
     </div>
     <p className={styles.allocationDescription}>{hasPositions ? `${pct(total)} of the amount after your cash reserve is assigned to investments.` : "Choose your mix and a fund for each part in Portfolio."}</p>
     <Link href="/studio/portfolio" className={styles.pictureLink}>See your portfolio <StudioIcon name="arrow" /></Link>
@@ -96,7 +108,7 @@ export default function OverviewDashboard({ project, calculation, children }: { 
   );
   return <div className={styles.overview}>
     {/* The greeting comes from the visitor's own clock, so it appears after the first render; the question is there from the start. */}
-    <header className={styles.overviewHeading}><div><p className={styles.eyebrow}>Your investing workspace</p><h1>{hello ? `${hello}. ` : null}What should we work on?</h1></div></header>
+    <header className={styles.overviewHeading}><div><p className={styles.eyebrow}>Your investing workspace</p><h1>{hello ? <span className={styles.greeting}>{hello}. </span> : null}What should we work on?</h1></div></header>
     {children}
     <div className={styles.startGrid}>
       <section className={styles.nextStep} aria-labelledby="overview-next">

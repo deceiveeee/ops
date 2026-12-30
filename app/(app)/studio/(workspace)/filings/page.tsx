@@ -1,3 +1,4 @@
+import StudioObject from "@/components/studio/workspace/StudioObject";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Notice, Panel, StageHeading } from "@/components/studio/shared";
@@ -58,10 +59,13 @@ export default async function CompanyReportsPage({
         <span>Company reports</span>
       </nav>
 
-      <StageHeading as="h1" title="Read what a company actually filed">
-        Annual and quarterly reports from the SEC, split into the sections an investor reads: the business,
-        the risks, management&apos;s account of the results, and the audited numbers.
-      </StageHeading>
+      <div className="studio-report-intro">
+        <StudioObject name="report" />
+        <StageHeading as="h1" title="Read what a company actually filed">
+          Annual and quarterly reports from the SEC, split into the sections an investor reads: the business,
+          the risks, management&apos;s account of the results, and the audited numbers.
+        </StageHeading>
+      </div>
 
       <form action="/studio/filings" method="get" className="flex flex-wrap items-end gap-3">
         <label className="block">
@@ -90,12 +94,12 @@ export default async function CompanyReportsPage({
       ) : null}
 
       {configured && !symbol ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="report-examples grid gap-x-8 sm:grid-cols-2">
           {SUGGESTED.map((suggestion) => (
             <Link
               key={suggestion.ticker}
               href={`/studio/filings?ticker=${suggestion.ticker}`}
-              className="rounded-xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-accent-cyan/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ops-accent-strong)]"
+              className="border-t border-[var(--ops-divider)] py-4 transition-colors hover:border-[var(--brass)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ops-accent-strong)]"
             >
               <div className="text-[15px] font-semibold text-white">{suggestion.ticker}</div>
               <div className="mt-1 text-[13px] leading-5 text-slate-400">{suggestion.note}</div>

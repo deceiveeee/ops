@@ -1,138 +1,308 @@
-/*
- * The Courses page, in the homepage's look: warm paper, indigo for the accent,
- * one pale rounded panel per course, numbered tiles, ink pill buttons and a
- * lime closing panel. Named colours only (app/globals.css, "Homepage palette");
- * no gradients, no capitals, no shadows, left-aligned at every width.
- *
- * Each panel shows what the course teaches, module by module or mission by
- * mission. Its own file, so the course pages that share courses.module.css are
- * untouched.
- */
+/* An ocean panorama opens onto a ruled index. The lesson numbers follow
+   the source order, including the intentional gaps in the curriculum. */
 .page {
-  --ops-accent-strong: var(--ops-indigo);
-  --ops-accent-soft: var(--ops-lavender);
-  padding-bottom: 32px;
-  background: var(--ops-paper-warm);
-  color: var(--ops-text-primary);
+  --ink: var(--ops-text-primary);
+  --muted: var(--ops-text-secondary);
+  --rule: var(--ops-divider);
+  --gutter: var(--coast-edge);
+  --width: min(1460px, 100% - 2 * var(--gutter));
+  background: var(--ops-bg);
+  color: var(--ink);
 }
 .page * { min-width: 0; }
-.page :where(h1, h2, h3, p, ol) { margin: 0; }
-.page :is(a, button):focus-visible { outline: 2px solid var(--ops-accent-strong); outline-offset: 3px; }
-.inner { width: min(1336px, 100% - 64px); margin-inline: auto; }
+:where(.page) :where(h1, h2, h3, p, ol) { margin: 0; }
+.page :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.inner, .spread { width: var(--width); margin-inline: auto; }
 
-/* Intro. */
-.intro { padding-block: 36px 28px; }
-.eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; font-weight: 500; line-height: 1.6; }
-.dot { box-sizing: content-box; width: 8px; height: 8px; flex-shrink: 0; border: 5px solid var(--ops-leaf-soft); border-radius: 50%; background: var(--ops-leaf); background-clip: padding-box; }
-.title {
-  max-width: 18em;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(36px, 3.8vw, 54px);
-  font-weight: 500;
-  line-height: 1.06;
-  letter-spacing: -0.025em;
+/* The video is silent and pausable. Leave the lower right clear of links. */
+.intro {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(311px, 39svh, 500px);
+  padding-block: clamp(90px, 11svh, 130px) clamp(24px, 3.8svh, 58px);
+  background: var(--ink);
+  color: white;
 }
-.accent { color: var(--ops-indigo); }
-.lead { margin-top: 16px; max-width: 62em; font-size: 18px; line-height: 1.6; color: var(--ops-text-secondary); }
+.intro::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  content: "";
+  pointer-events: none;
+  background: var(--photo-shade);
+}
+.spread {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 56% minmax(0, 1fr);
+  align-items: center;
+}
+.intro :global(.ambient-frame) { filter: saturate(.68); object-position: center 50%; }
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+.title {
+  font: 400 clamp(48px, min(5.65vw, 9svh), 106px)/1.01 var(--font-display);
+  letter-spacing: -.043em;
+}
+.accent { display: block; color: inherit; }
 
-/* One wide panel per course: the course on the left, what it teaches on the right. */
-.cards { display: grid; gap: 20px; }
 .card {
   display: grid;
-  grid-template-columns: minmax(300px, 0.85fr) minmax(0, 2fr);
-  gap: 24px 36px;
-  align-items: start;
-  padding: 24px 24px 24px 30px;
-  border: 1px solid var(--ops-lavender-line);
-  border-radius: 28px;
-  background: var(--ops-lavender);
+  grid-template-columns: minmax(310px, .78fr) minmax(0, 2fr);
+  column-gap: clamp(34px, 4.2vw, 72px);
+  padding-block: clamp(28px, 2.35vw, 46px);
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 28px;
 }
-.card[data-tone="sky"] { border-color: var(--ops-sky-line); background: var(--ops-sky); }
-.side { padding-top: 4px; }
-.cardTop { display: flex; align-items: center; gap: 14px; }
-.num { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; border-radius: 16px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--ops-indigo); color: var(--ops-surface); }
-.card[data-tone="sky"] .num { background: var(--ops-lime); color: var(--ops-text-primary); }
-.order { font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--ops-text-secondary); }
-.startHere { margin-left: auto; padding: 3px 12px; border: 1px solid var(--ops-lime-line); border-radius: 30px; background: var(--ops-lime); font-size: 13px; font-weight: 500; line-height: 1.5; }
+.cardTop { display: flex; align-items: center; gap: 13px; }
+.num {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font: 400 23px/1 var(--font-display), Georgia, serif;
+  background: transparent;
+  color: var(--brass);
+  margin-left: -10px;
+}
+.num > span::before { content: "0"; }
+.order, .startHere, .meta { font-size: 14px; font-weight: 500; line-height: 1.5; }
+.order { color: var(--muted); }
+.startHere { display: inline-flex; align-items: center; gap: 13px; color: var(--brass); }
+.startHere::before { content: ""; width: 24px; height: 1px; background: currentColor; }
 .courseName {
   margin-top: 16px;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(26px, 2.1vw, 31px);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
+  font: 400 clamp(31px, 2.65vw, 44px)/1.1 var(--font-display), Georgia, serif;
+  letter-spacing: -.042em;
+  text-wrap: balance;
 }
-.courseName a:hover { color: var(--ops-accent-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
-.summary { margin-top: 8px; font-size: 16px; line-height: 1.55; color: var(--ops-text-secondary); }
-.meta { margin-top: 10px; font-size: 14px; font-weight: 500; line-height: 1.5; font-variant-numeric: tabular-nums; }
-.start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; }
-.startTitle { flex: 1 1 9em; font-size: 14px; line-height: 1.5; color: var(--ops-text-secondary); }
+.courseName a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.summary { margin-top: 9px; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+.meta { margin-top: 9px; font-variant-numeric: tabular-nums; }
+.start { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 16px; margin-top: 21px; }
+.startTitle { flex: 1 1 10em; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .pill, .pillOutline {
   display: inline-flex;
   align-items: center;
-  gap: 16px;
-  min-height: 50px;
-  padding: 13px 24px;
-  border: 1px solid var(--ops-text-primary);
-  border-radius: 100px;
+  gap: 18px;
+  min-height: 46px;
+  color: var(--ink);
   font-size: 15px;
-  font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 6px;
 }
-.pill { background: var(--ops-text-primary); color: var(--ops-surface); }
-.pill:hover { background: var(--ops-indigo-ink); border-color: var(--ops-indigo-ink); }
-.pillOutline { border-color: var(--ops-control-border); background: var(--ops-surface); color: var(--ops-text-primary); }
-.pillOutline:hover { border-color: var(--ops-text-primary); }
+.pill:hover, .pillOutline:hover { color: var(--brass); }
+.page .pill:focus-visible, .page .pillOutline:focus-visible { outline-color: var(--ink); }
 .pill svg, .pillOutline svg { flex-shrink: 0; }
 
-/* What it teaches, on a white sheet. Numbers read top to bottom, column by column. */
-.sheet { padding: 20px 24px 22px; border-radius: 18px; background: var(--ops-surface); }
-.label { font-size: 14px; font-weight: 600; line-height: 1.5; }
-.modules, .missions { list-style: none; padding: 0; margin-top: 12px; columns: 3; column-gap: 28px; }
-.missions { columns: 3; }
-.modules li, .missions li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; break-inside: avoid; }
-.modules li { padding-block: 5px; }
-.missions li { padding-block: 5px; }
-.itemNum { padding-top: 1px; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--ops-indigo); font-variant-numeric: tabular-nums; }
-.itemText { display: grid; gap: 2px; }
-.itemTitle { font-size: 15px; font-weight: 600; line-height: 1.45; }
-.itemTitle:hover { color: var(--ops-accent-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.label {
+  padding-block: 5px 13px;
+  border-bottom: 1px solid var(--rule);
+  font: 400 clamp(20px, 1.6vw, 26px)/1.15 var(--font-display), Georgia, serif;
+  letter-spacing: -.025em;
+}
+.modules, .missions { padding: 0; margin-top: 9px; list-style: none; columns: 3; column-gap: clamp(22px, 1.9vw, 38px); }
+.modules li, .missions li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 9px; padding-block: 6px; break-inside: avoid; }
+.itemNum { padding-top: 1px; font-size: 14px; font-weight: 500; line-height: 1.45; color: var(--brass); font-variant-numeric: tabular-nums; }
+.itemText { display: grid; gap: 3px; }
+.itemTitle { font-size: 15px; font-weight: 500; line-height: 1.36; letter-spacing: -.015em; }
+.itemTitle:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .missions .itemTitle { font-weight: 500; }
-.itemLine { font-size: 14px; line-height: 1.5; color: var(--ops-text-secondary); }
-
-/* Studio, on lime. */
-.after { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 20px; padding: 22px 32px; border: 1px solid var(--ops-lime-line); border-radius: 28px; background: var(--ops-lime); }
+.itemLine { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.after { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding-block: 18px; }
 .after p { flex: 1 1 320px; font-size: 16px; line-height: 1.6; }
 .after p a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.after p a:hover { color: var(--ops-indigo-ink); }
+
+/* The two o's pass the dot to the period, leaving the lettering unchanged. */
+.loop { position: relative; display: inline-block; }
+.loop::after {
+  content: "";
+  position: absolute;
+  width: .16em;
+  height: .16em;
+  border-radius: 50%;
+  left: .745em;
+  top: .65em;
+  background-color: currentColor;
+  pointer-events: none;
+  opacity: 0;
+}
+
+
+/* Keep the pose in view when the pointer moves from one module to another. */
+.num {
+  position: relative;
+  overflow: hidden;
+  --pose: url("/brand/spring/read.svg");
+  --peek: 0;
+}
+.card[data-course="2"] .num { --pose: url("/brand/spring/leap.svg"); }
+.num::after, .after .pill::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: currentColor;
+  mask: var(--pose) center / 82% auto no-repeat;
+}
+.num::after { inset: 0; opacity: var(--peek); }
+.num > span { opacity: calc(1 - var(--peek)); }
+.card:has(a:focus-visible) .num, .num[data-peek] { --peek: 1; }
+
+/* Keep the real ordinal visible. Only annotate the link that can be opened. */
+.itemNum { position: relative; width: 18px; text-align: center; }
+.itemNum svg {
+  position: absolute;
+  left: -8px;
+  top: -2px;
+  width: 34px;
+  height: 28px;
+  pointer-events: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--circle-offset, 1);
+}
+.sheet li:has(.itemTitle:is(:focus-visible, :active)) { --circle-offset: 0; }
+.itemTitle:focus-visible, .courseName a:focus-visible { color: var(--ops-accent-strong); }
+
+.after .pill { position: relative; --pose: url("/brand/spring/ride.svg"); }
+.after .pill::after {
+  right: -6px;
+  width: 32px;
+  height: 36px;
+  opacity: var(--peek, 0);
+  mask-size: 100% auto;
+}
+.after .pill svg { opacity: calc(1 - var(--peek, 0)); }
+.after .pill:focus-visible { --peek: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .num, .after .pill:hover { --peek: 1; }
+  .sheet li:has(.itemTitle:hover) { --circle-offset: 0; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
+  .loop::after { animation: pass 550ms 260ms ease-in-out; }
+  .loop:nth-child(2)::after { animation-delay: 630ms; }
+  .loop:last-child::before {
+    content: "";
+    position: absolute;
+    width: .4em;
+    height: .4em;
+    top: .615em;
+    right: -.1em;
+    border-radius: 50%;
+    border: .033em solid currentColor;
+    pointer-events: none;
+    opacity: 0;
+    animation: catchDot 520ms 1010ms cubic-bezier(.18,.66,.28,1);
+  }
+
+  .num {
+    border-radius: calc(22px - 9px * var(--peek));
+    transition: border-radius 260ms;
+  }
+  .num > span, .num::after, .after .pill svg, .after .pill::after {
+    transition: opacity 160ms ease, transform 380ms cubic-bezier(.26,.78,.22,1.17);
+  }
+  .num > span { transform: translateY(calc(-125% * var(--peek))); }
+  .num::after { transform: translateY(calc(74% * (1 - var(--peek)))) rotate(calc(-10deg * (1 - var(--peek)))); }
+  .card[data-course="2"] .num::after {
+    transform: translate(calc(-35% * (1 - var(--peek))), calc(78% * (1 - var(--peek)))) rotate(calc(16deg * (1 - var(--peek))));
+    transition-timing-function: ease, cubic-bezier(.24,.8,.34,1.32);
+  }
+  .itemNum svg { transition: stroke-dashoffset 320ms cubic-bezier(.35,.04,.2,1); }
+
   .pill, .pillOutline { transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease; }
-  .pill:hover, .pillOutline:hover { transform: translateY(-2px); }
+  :is(.pill, .pillOutline):is(:hover, :focus-visible) { transform: translateY(-2px); }
+  .start svg { transition: transform 230ms ease-out; }
+  .start a:is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
+  .after .pill::after { transform: translateX(calc(-11px * (1 - var(--peek, 0)))) rotate(calc(-14deg * (1 - var(--peek, 0)))); }
+  .after .pill svg { transform: translate(0, calc(-45% * var(--peek, 0))); }
+}
+@keyframes pass {
+  0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.15); }
+  20%, 80% { opacity: 1; }
+  46% { opacity: 1; transform: translate(-50%, -50%) scale(1.19); }
+}
+@keyframes catchDot {
+  0% { opacity: 0; transform: scale(.3); }
+  15% { opacity: .85; }
+  100% { opacity: 0; transform: scale(1.45); }
 }
 
-@media (max-width: 1279px) {
+
+
+@media (max-width: 1230px) {
   .modules, .missions { columns: 2; }
 }
-
 @media (max-width: 1023px) {
-  .card { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .card { grid-template-columns: 1fr; gap: 24px; }
+  .spread { grid-template-columns: 56% minmax(0, 1fr); }
+  .title { font-size: 5.6vw; }
+  .cardTop { gap: 12px; }
+  .courseName { margin-top: 12px; }
+  .start { margin-top: 16px; }
+}
+@media (max-width: 767px) {
+  .intro { min-height: 0; padding-block: 94px 32px; }
+  .spread { grid-template-columns: 1fr; gap: 15px; }
+  .eyebrow { margin-bottom: 12px; }
+  .title { font-size: clamp(31px, 9.75vw, 58px); line-height: 1.06; }
+  .card { padding-block: 26px; gap: 20px; }
+  .modules, .missions { columns: 1; }
+  .missions li { padding-block: 5px; }
+  .itemText { gap: 2px; }
+  .after { padding-block: 20px 26px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spread > div { animation: enter .7s cubic-bezier(.2, .74, .2, 1) both; }
+}
+@keyframes enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-@media (max-width: 767px) {
-  .inner { width: calc(100% - 40px); }
-  .page { padding-bottom: 20px; }
-  .intro { padding-block: 24px 22px; }
-  .eyebrow { margin-bottom: 12px; font-size: 13px; }
-  .lead { margin-top: 12px; font-size: 16px; }
-  .cards { gap: 16px; }
-  .card { padding: 20px 16px 16px; border-radius: 22px; gap: 18px; }
-  .courseName { margin-top: 14px; }
-  .start { margin-top: 16px; }
-  .pill, .pillOutline { min-height: 48px; padding: 11px 20px; }
-  .sheet { padding: 16px 16px 14px; }
-  .modules, .missions { columns: 1; margin-top: 8px; }
-  .modules li { padding-block: 6px; }
-  .missions li { padding-block: 4px; }
-  .after { margin-top: 16px; padding: 18px 20px; border-radius: 22px; }
+.cards { display: grid; }
+.side { align-self: start; }
+
+/* Pull the chosen volume out of the pair. The cover is the link. */
+.bindings {
+  display: flex;
+  isolation: isolate;
+  align-items: center;
+  width: min(98%, 49svh, 510px);
+  justify-self: center;
+  margin-right: 32px;
+  perspective: 1100px;
 }
+.bindings a {
+  width: 50%;
+  flex: none;
+  position: relative;
+  transform: translate(5%, -3%) rotate(-8deg);
+}
+.bindings a + a { transform: translate(-5%, 2%) rotate(7deg); }
+.page .bindings a:focus-visible { outline-color: var(--print-white); }
+.bindings a:is(:hover, :focus-visible) { z-index: 1; }
+@media (max-width: 767px) {
+  .bindings { width: min(57vw, 235px); margin: 0; }
+  .intro { padding-bottom: 20px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bindings a { transition: transform .65s cubic-bezier(.18,.75,.19,1); }
+  .bindings a:first-child span { animation: unstackFirst 1.32s cubic-bezier(.18,.75,.19,1) backwards; }
+  .bindings a + a span { animation: unstackLast 1.34s .09s cubic-bezier(.18,.75,.19,1) backwards; }
+  .bindings a:is(:hover, :focus-visible) { transform: translate(-3%, -5%) rotate(-1deg) rotateY(8deg); }
+  .bindings a + a:is(:hover, :focus-visible) { transform: translate(3%, -4%) rotate(1deg) rotateY(-8deg); }
+}
+@keyframes unstackFirst { from { transform: translate(39%, 6%) rotate(7deg) rotateY(16deg); } }
+@keyframes unstackLast { from { transform: translate(-37%, 2%) rotate(-10deg) rotateY(-10deg); } }

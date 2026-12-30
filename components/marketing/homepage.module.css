@@ -1,154 +1,223 @@
-/*
- * The homepage. Every colour is a named site colour from app/globals.css; no
- * gradients, no drop shadows, no capitals. Rules and reasons:
- * docs/design/anti-template-restructure-plan-2026-11-04.md, section 4.
- *
- * Colour and shape come from the earlier homepage, which read as livelier: a
- * warm paper ground, indigo for the accent, and a pale rounded panel for each
- * part a visitor works in (lavender for the puzzle, sky for the market figure,
- * lime for the closing line). The content and its order are unchanged.
- *
- * The content width matches the header and footer (1336px, 32px gutters; 20px
- * on a phone), so every left edge on the page lines up with the brand.
- */
+/* The book and the clue sheet form one spread. Keep the real text and
+   game separate from the decorative print so both stay accessible. */
 .home {
-  /* Everything on this page that follows the accent follows indigo, the puzzle
-     and the chart included. */
-  --ops-accent-strong: var(--ops-indigo);
-  --ops-accent-soft: var(--ops-lavender);
+  background: var(--ops-bg);
   color: var(--ops-text-primary);
-  background: var(--ops-paper-warm);
-  padding-bottom: 32px;
 }
 .home * { min-width: 0; }
-/* Zero specificity, so each element's own margin below wins over this reset. */
-:where(.home) :where(h1, h2, h3, p) { margin: 0; }
-.home :is(a, button, summary, input):focus-visible { outline: 2px solid var(--ops-accent-strong); outline-offset: 3px; }
-
-.hero, .rates, .contents, .closing { width: min(1336px, 100% - 64px); margin-inline: auto; }
-
-/* Type: Fraunces, upright, for titles; Inter for everything else. */
-.title, .sectionTitle, .puzzleTitle, .closingTitle, .entryName {
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  color: var(--ops-text-primary);
+:where(.home) :where(h1,h2,h3,p) { margin: 0; }
+.home :is(a, button, summary, input):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.hero, .contents, .ratesCanvas {
+  width: min(1350px, 100% - 2 * var(--coast-edge));
+  margin-inline: auto;
 }
-.title { font-size: clamp(40px, 4.7vw, 68px); line-height: 1.04; letter-spacing: -0.025em; max-width: 11em; }
-.accent { color: var(--ops-indigo); }
-.sectionTitle { font-size: clamp(28px, 2.6vw, 36px); line-height: 1.15; max-width: 22em; }
-.puzzleTitle { font-size: 28px; line-height: 1.15; margin-top: 6px; }
-.closingTitle { font-size: clamp(26px, 2.4vw, 34px); line-height: 1.15; }
-
-/* A pill for the page's two main links: ink for the first, an outline for the second. */
+.hero, .ratesCanvas {
+  display: grid;
+  grid-template-columns: minmax(0,.87fr) minmax(0,1fr);
+  gap: 8vw;
+  align-items: center;
+  padding-block: clamp(36px,3.1vw,64px);
+}
+.heroSolo { grid-template-columns: 1fr; }
+.volumes {
+  width: min(90%, 388px);
+  aspect-ratio: 5/4;
+  margin: 0 0 24px 4%;
+  background: url("/brand/atlas/annual-report.webp") center / contain no-repeat;
+}
+.title, .sectionTitle, .puzzleTitle, .entryName {
+  font: 400 clamp(36px,3.4vw,68px)/1.045 var(--font-display);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.title { max-width: 13em; }
+.greeting, .note, .puzzleMeta {
+  font: 400 13px/1.5 var(--font-sans), Arial, sans-serif;
+  color: var(--ops-text-tertiary);
+  margin-bottom: 14px;
+}
+.lead, .puzzleLead { margin-top: 16px; font-size: 16px; line-height: 1.56; max-width: 43ch; color: var(--ops-text-secondary); }
+.puzzleLead { margin-block: 10px 22px; font-size: 15px; max-width: 100%; }
+.puzzleMeta { font-variant-numeric: tabular-nums; }
+.note a, .puzzleMeta a, .margin a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.note { margin: 9px 0 0; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 25px; margin-top: 16px; }
 .pill, .pillOutline {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
-  min-height: 50px;
-  padding: 13px 24px;
-  border-radius: 100px;
-  border: 1px solid var(--ops-text-primary);
+  gap: 12px;
+  min-height: 46px;
+  color: inherit;
   font-size: 15px;
-  font-weight: 500;
-  line-height: 1.5;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
 }
-.pill { background: var(--ops-text-primary); color: var(--ops-surface); }
-.pill:hover { background: var(--ops-indigo-ink); border-color: var(--ops-indigo-ink); }
-.pillOutline { border-color: var(--ops-control-border); color: var(--ops-text-primary); }
-.pillOutline:hover { background: var(--ops-surface); border-color: var(--ops-text-primary); }
-.pill svg, .pillOutline svg { flex-shrink: 0; }
+.pill:hover, .pillOutline:hover, .puzzleMeta a:hover { color: var(--brass); }
+.tryTag { display: none; }
+.puzzleTitle { font-size: clamp(34px, 3.1vw, 58px); }
 
-/* 1. Open a real report. */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: 32px 64px;
-  align-items: start;
-  padding-block: 32px 40px;
+/* One ink ground, without a second box behind the figure. */
+.rates {
+  --ops-text-primary: var(--print-white);
+  --ops-text-secondary: var(--print-grey);
+  --ops-text-tertiary: var(--print-grey);
+  --ops-divider: var(--inverse-rule);
+  --ops-accent-strong: var(--print-white);
+  --ops-accent-soft: var(--inverse-fill);
+  --ops-surface: var(--sea);
+  --ops-indigo: var(--inverse-mark);
+  background: var(--ops-surface);
+  color: var(--ops-text-primary);
 }
-.heroSolo { grid-template-columns: minmax(0, 1fr); }
-/* The report is the taller column; the copy sits level with its middle rather than leaving a block of empty page under it. */
-.heroCopy { align-self: center; padding-bottom: 48px; }
-/* The greeting: a plain hello in the title face, quieter than the title it sits above. No ornament. */
-.greeting { margin-bottom: 18px; font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 400; line-height: 1.35; letter-spacing: -0.01em; color: var(--ops-text-secondary); }
-.lead { margin-top: 24px; max-width: 26em; font-size: 19px; line-height: 1.6; color: var(--ops-text-secondary); }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
-.note { margin-top: 18px; font-size: 14px; line-height: 1.6; color: var(--ops-text-tertiary); }
-/* Under the buttons, the lesson to pick up reads as a link. */
-.note a { color: var(--ops-accent-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.note a:hover { color: var(--ops-indigo-ink); }
+.ratesCanvas { padding-block: clamp(40px, 3vw, 56px); }
+.rateIntro .sectionTitle { font-size: clamp(34px,3.05vw,58px); max-width: 17em; }
+.margin { display: grid; gap: 16px; margin-top: 30px; max-width: 46ch; }
+.margin h3 { font-size: 14px; font-weight: 500; }
+.margin p { color: var(--ops-text-secondary); font-size: 14px; line-height: 1.6; margin-top: 2px; }
+.rates :global(.teaching-visual) { background: transparent; border: none; padding: 0; }
+.rates :global(.teaching-visual) figcaption {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.rates :global(.teaching-visual-kicker) { display: none; }
+.rates :global(.teaching-visual) figcaption strong { font-size: 16px; font-weight: 400; }
+.rates :global(.rate-history-graphic) { height: clamp(134px, 10.3vw, 210px); }
+.rates :global(.rate-history-line) { stroke-width: 1.55; }
+.rates :global(.rate-history-milestones) { margin-block: 12px; }
+.rates :global(.rate-history-milestones) dd { font: 400 clamp(27px,2.8vw,52px)/1.15 var(--font-display); letter-spacing: -.035em; }
+.rates :global(.teaching-visual-explanation) { font-size: 14px; }
+.rates :global(.teaching-visual-source) { padding-top: 4px; }
 
-/* The puzzle sits in a lavender panel, as the experiment did on the earlier page. */
-.puzzle { padding: 24px 28px 28px; border: 1px solid var(--ops-lavender-line); border-radius: 28px; background: var(--ops-lavender); }
-.puzzleTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.puzzleMeta { font-size: 13px; line-height: 1.6; color: var(--ops-text-secondary); font-variant-numeric: tabular-nums; }
-.puzzleMeta a { text-decoration: underline; text-underline-offset: 3px; }
-.puzzleMeta a:hover { color: var(--ops-accent-strong); }
-.tryTag { flex-shrink: 0; padding: 3px 12px; border: 1px solid var(--ops-lime-line); border-radius: 30px; background: var(--ops-lime); font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--ops-text-primary); transform: rotate(5deg); }
-.puzzleLead { margin-block: 6px 16px; font-size: 15px; line-height: 1.6; color: var(--ops-text-secondary); }
-
-/* 2. One real market figure, with notes in the margin, on a sky panel. */
-/* Sections sit 40px apart (28px on a phone): tight enough that a finished puzzle, the tallest
-   state, keeps the page within the design check's budget on its longest day (#17). */
-.rates { padding-block: 0 40px; }
-.ratesCanvas { padding: 32px 40px 36px; border: 1px solid var(--ops-sky-line); border-radius: 28px; background: var(--ops-sky); }
-.tag { display: inline-flex; align-items: center; margin-bottom: 18px; padding: 5px 14px; border: 1px solid var(--ops-lime-line); border-radius: 30px; background: var(--ops-lime); font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--ops-text-primary); }
-.ratesBody { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(220px, 1fr); gap: 32px 48px; align-items: start; margin-top: 28px; }
-.rates :global(.rate-history-graphic) { height: 210px; }
-.margin { display: grid; gap: 28px; padding-top: 8px; border-top: 2px solid var(--ops-indigo); }
-.margin > div { padding-top: 16px; }
-.margin > div + div { border-top: 1px solid var(--ops-sky-line); }
-.margin h3 { font-size: 13px; font-weight: 600; line-height: 1.5; letter-spacing: 0.01em; color: var(--ops-text-primary); }
-.margin p { margin-top: 6px; font-size: 15px; line-height: 1.65; color: var(--ops-text-secondary); }
-.margin a { color: var(--ops-accent-strong); text-decoration: underline; text-underline-offset: 3px; }
-
-/* 3. A contents list: one row per place, each numbered on its own colour. */
-.contents { padding-block: 0 40px; }
-.contentsList { list-style: none; margin: 24px 0 0; padding: 0; border-bottom: 1px solid var(--ops-divider); }
+.contents { padding-block: clamp(35px,2.85vw,72px); }
+.contents .sectionTitle { font-size: clamp(33px, 3.1vw, 58px); }
+.contentsList { list-style: none; margin: 22px 0 0; padding: 0; border-bottom: 1px solid var(--ops-divider); }
 .entry {
   display: grid;
-  grid-template-columns: 48px minmax(200px, 1fr) minmax(0, 1.7fr) minmax(150px, 0.6fr) 24px;
-  gap: 8px 28px;
+  grid-template-columns: 42px minmax(200px, 1fr) minmax(0, 1.6fr) minmax(150px, .6fr) 24px;
+  gap: 6px 26px;
   align-items: center;
-  padding-block: 16px;
+  padding-block: 10px;
   border-top: 1px solid var(--ops-divider);
-  color: var(--ops-text-primary);
 }
 .entryNum {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 16px;
-  font-size: 17px;
-  font-weight: 600;
+  width: 42px;
+  height: 44px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
-  color: var(--ops-text-primary);
-  background: var(--ops-lavender);
+  color: var(--brass);
 }
-.contentsList li:nth-child(4n + 1) .entryNum { background: var(--ops-indigo); color: var(--ops-surface); }
-.contentsList li:nth-child(4n + 2) .entryNum { background: var(--ops-lime); }
-.contentsList li:nth-child(4n + 3) .entryNum { background: var(--ops-text-primary); color: var(--ops-surface); }
-.contentsList li:nth-child(4n + 4) .entryNum { background: var(--ops-lavender-line); }
-.entryName { font-size: 24px; line-height: 1.25; }
-.entryText { font-size: 16px; line-height: 1.6; color: var(--ops-text-secondary); }
-.entryMeta { font-size: 14px; line-height: 1.6; color: var(--ops-text-tertiary); font-variant-numeric: tabular-nums; }
-.entryArrow { font-size: 18px; color: var(--ops-accent-strong); justify-self: end; }
-.entry:hover .entryName { color: var(--ops-accent-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.entryNum span::before { content: "0"; }
+.entryName { font-size: clamp(24px,2vw,34px); letter-spacing: -.028em; }
+.entryText { color: var(--ops-text-secondary); font-size: 15px; line-height: 1.5; }
+.entryMeta { color: var(--ops-text-tertiary); font-size: 13px; line-height: 1.55; }
+.entryArrow { font-size: 24px; }
+.entry:hover .entryName { color: var(--brass); }
+.home[data-home-motion] .rider {
+  width: 34px;
+  height: 42px;
+  background: center / 36px auto no-repeat url("/brand/spring/ride.svg");
+  filter: grayscale(1) brightness(.15);
+}
+.home[data-home-motion] :global(.rate-history-point) {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: var(--dot-aspect, 1) 1;
+}
+@media (max-width: 480px) {
+  .home[data-home-motion] :global(.rate-history-graphic) { margin-left: 14px; }
+  .home[data-home-motion] :global(.rate-history-y) { left: -15px; }
+}
+.rateTip {
+  position: absolute;
+  pointer-events: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--ops-indigo);
+  border: 2px solid var(--ops-surface);
+}
 
-/* 4. One closing line, on lime. */
-.closing { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 28px 40px; border: 1px solid var(--ops-lime-line); border-radius: 28px; background: var(--ops-lime); }
-.closing p { flex: 1 1 280px; font-size: 16px; line-height: 1.6; color: var(--ops-text-primary); }
+/* At rest the numbered directory stays unchanged. Each link has a pose of its own. */
+.contentsList li:nth-child(1) { --pose: url("/brand/spring/read.svg"); }
+.contentsList li:nth-child(2) { --pose: url("/brand/spring/leap.svg"); }
+.contentsList li:nth-child(3) { --pose: url("/brand/spring/ride.svg"); }
+.contentsList li:nth-child(4) { --pose: url("/brand/spring/rest.svg"); }
+.home[data-home-motion] .entryNum { position: relative; overflow: hidden; }
+.home[data-home-motion] .entryNum::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  mask: var(--pose) center / 82% auto no-repeat;
+  opacity: 0;
+}
+.home[data-home-motion] .entry:is(:hover, :focus-visible, :active) .entryNum::after { opacity: 1; }
+.home[data-home-motion] .entry:is(:hover, :focus-visible, :active) .entryNum span { opacity: 0; }
+.entry:focus-visible .entryName { color: var(--ops-indigo); }
 
-/* A link or a row answers the pointer by moving a little; nothing moves by itself. */
 @media (prefers-reduced-motion: no-preference) {
+  .home[data-home-motion] .heroCopy { animation: welcome 560ms cubic-bezier(.2,.68,.25,1) backwards; }
+  .home[data-home-motion] .puzzle [data-clue]:not(:first-child)[data-selected="true"][data-state="shown"] {
+    animation: clue 760ms ease-out;
+  }
   .pill, .pillOutline { transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease; }
-  .pill:hover, .pillOutline:hover { transform: translateY(-2px); }
-  .entryArrow, .entryNum { transition: transform 180ms ease; }
-  .entry:hover .entryArrow { transform: translateX(4px); }
-  .entry:hover .entryNum { transform: scale(1.06); }
+  .pill:is(:hover, :focus-visible), .pillOutline:is(:hover, :focus-visible) { transform: translateY(-2px); }
+  .home[data-home-motion] :is(.pill, .pillOutline) svg { transition: transform 280ms cubic-bezier(.22,.76,.25,1.38); }
+  .home[data-home-motion] :is(.pill, .pillOutline):is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
+  .home[data-home-motion] :is(.pill, .pillOutline):active { transform: translateY(0) scale(.98); }
+
+  /* Each milestone lights up when the pen reaches that month. */
+  .rates :global(.rate-history-graphic)[data-pending] :global(.rate-history-plot) { opacity: .38; }
+  .rates :global(.rate-history-graphic)[data-arrived] :global(.rate-history-point) { animation: dotIn 340ms backwards; }
+  .rates :global(.rate-history-graphic)[data-arrived] :global(.rate-history-point):nth-of-type(2) { animation-delay: 950ms; }
+  .rates :global(.rate-history-graphic)[data-arrived] :global(.rate-history-point):nth-of-type(3) { animation-delay: 1710ms; }
+  .rates :global(.rate-history-graphic)[data-arrived] + :global(.rate-history-milestones) dd { animation: highlight 700ms ease-out; }
+  .rates :global(.rate-history-graphic)[data-arrived] + :global(.rate-history-milestones) div:nth-child(2) dd { animation-delay: 950ms; }
+  .rates :global(.rate-history-graphic)[data-arrived] + :global(.rate-history-milestones) div:nth-child(3) dd { animation-delay: 1710ms; }
+
+  .entryNum[data-arrived] { animation: settle 440ms cubic-bezier(.2,.76,.25,1.18) backwards; }
+  .contentsList li:nth-child(2) .entryNum[data-arrived] { animation-delay: 55ms; }
+  .contentsList li:nth-child(3) .entryNum[data-arrived] { animation-delay: 110ms; }
+  .contentsList li:nth-child(4) .entryNum[data-arrived] { animation-delay: 165ms; }
+  .entryArrow, .entryNum { transition: transform 180ms ease, border-radius 220ms ease; }
+  .entry:is(:hover, :focus-visible) .entryArrow { transform: translateX(4px); }
+  .entry:is(:hover, :focus-visible) .entryNum { transform: scale(1.06); border-radius: 50%; }
+  .entryNum span, .home[data-home-motion] .entryNum::after {
+    transition: transform 300ms cubic-bezier(.24,.72,.18,1.13), opacity 160ms ease;
+  }
+  .home[data-home-motion] .entryNum::after { transform: translateY(65%) rotate(-14deg); }
+  .home[data-home-motion] .entry:is(:hover, :focus-visible, :active) .entryNum::after { transform: none; }
+  .home[data-home-motion] .entry:is(:hover, :focus-visible, :active) .entryNum span { transform: translateY(-115%); }
+  .rider[data-arrived] { animation: coast 800ms cubic-bezier(.24,.69,.26,1); }
+  .rider { transition: rotate 240ms ease; }
+  .pillOutline:is(:hover, :focus-within) .rider { rotate: -10deg; }
+}
+
+@keyframes welcome { from { opacity: .68; transform: translateY(8px); } }
+@keyframes clue { from { background-color: var(--ops-lavender); } to { background-color: transparent; } }
+@keyframes dotIn {
+  from { opacity: 0; transform: scale(.4); }
+  50% { transform: scale(1.3); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes highlight { 20%, 55% { color: var(--ops-indigo); } }
+@keyframes settle { from { transform: translateY(7px) rotate(-6deg) scale(.9); } }
+@keyframes coast {
+  0% { transform: translate(-26px, 1px) rotate(-9deg); opacity: 0; }
+  35% { opacity: 1; }
+  72% { transform: translate(3px, -2px) rotate(5deg); }
+  100% { transform: none; }
+}
+
+@media (max-width: 374px) {
+  .home[data-home-motion] .rider { display: none; }
 }
 
 /* Five columns get cramped before the hero stacks: the facts drop under the description. */
@@ -161,49 +230,36 @@
   .entryArrow { grid-column: 4; grid-row: 1 / span 2; }
 }
 
-/* Below 1024px there is not room for the report beside the copy. */
+
 @media (max-width: 1023px) {
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-block: 40px 48px; }
-  .heroCopy { align-self: start; padding-bottom: 0; }
-  .ratesBody { grid-template-columns: minmax(0, 1fr); }
-  .margin { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-  .margin > div + div { border-top: 0; }
-  .entry { grid-template-columns: 44px minmax(0, 1fr) 24px; gap: 4px 16px; align-items: start; }
-  .entryNum { grid-column: 1; grid-row: 1; width: 44px; height: 44px; border-radius: 14px; }
-  .entryName { grid-column: 2; grid-row: 1; align-self: center; }
-  .entryArrow { grid-column: 3; grid-row: 1; align-self: center; }
-  .entryText { grid-column: 2 / -1; grid-row: 2; }
-  .entryMeta { grid-column: 2 / -1; grid-row: 3; }
-  .closing { flex-direction: column; align-items: start; }
-  .closing p { flex: none; }
+  .hero, .ratesCanvas { grid-template-columns: 1fr; gap: 42px; }
+  .heroCopy, .puzzle, .ratesCanvas { max-width: 690px; margin-inline: auto; width: 100%; }
+  .rates { padding-inline: var(--coast-edge); }
+  .volumes { float: right; width: 38%; margin: 0 0 20px 5%; }
+  .entry { grid-template-columns: 36px 1fr 24px; gap: 4px 12px; padding-block: 16px; }
+  .entryNum { grid-area: 1 / 1; width: 36px; }
+  .entryName { grid-area: 1 / 2; }
+  .entryArrow { grid-area: 1 / 3; }
+  .entryText { grid-area: 2 / 2 / 3 / -1; }
+  .entryMeta { grid-area: 3 / 2 / 4 / -1; }
 }
-
-@media (max-width: 767px) {
-  .hero, .rates, .contents, .closing { width: calc(100% - 40px); }
-  .home { padding-bottom: 20px; }
-  .hero { padding-block: 20px 28px; gap: 24px; }
-  .greeting { margin-bottom: 12px; font-size: 19px; }
-  .lead { margin-top: 16px; font-size: 17px; }
-  .actions { margin-top: 20px; gap: 10px; }
-  .pill, .pillOutline { min-height: 48px; padding: 11px 20px; }
-  .note { margin-top: 14px; }
-  .puzzle { padding: 18px 16px 16px; border-radius: 22px; }
-  .rates { padding-block: 0 28px; }
-  .ratesCanvas { padding: 20px 16px 18px; border-radius: 22px; }
-  .tag { margin-bottom: 14px; }
-  .ratesBody { margin-top: 20px; }
-  .rates :global(.rate-history-graphic) { height: 190px; }
-  .margin { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .margin > div + div { border-top: 1px solid var(--ops-sky-line); }
-  .margin > div { padding-block: 12px; }
-  .contents { padding-block: 0 28px; }
-  .contentsList { margin-top: 18px; }
-  .entry { padding-block: 14px; }
-  .entryName { font-size: 22px; }
-  .entryText { font-size: 15px; }
-  .closing { padding: 20px; border-radius: 22px; }
+@media (max-width: 720px) {
+  .hero { gap: 24px; }
+  .volumes { float: none; width: min(63vw,270px); margin: 0 auto 26px; }
+  .puzzle { padding-top: 24px; border-top: 1px solid var(--ops-divider); }
+  .actions { gap: 0 18px; }
+  .entryText { display: none; }
+  .entry { padding-block: 12px; row-gap: 0; }
+  .entryName { min-height: 30px; display: flex; align-items: center; }
+  .entryNum { height: 30px; }
+  .entryMeta { grid-row: 2; }
+  .entryName { font-size: 23px; }
+  .rates :global(.teaching-visual-source) { gap: 0; }
+  .actions { column-gap: 15px; }
+  .pill, .pillOutline { font-size: 14px; gap: 7px; }
+  .ratesCanvas { gap: 28px; }
+  .margin { margin-top: 22px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .home *, .home *::before, .home *::after { animation: none !important; transition: none !important; }
 }

@@ -8,12 +8,14 @@ import { dateIn, PUZZLE_TIME_ZONE } from "@/lib/daily-puzzle/schedule";
 import { guessId } from "@/lib/daily-puzzle/search";
 import { loadSaved, solvedThisMonth, storeSaved, type Saved } from "@/lib/daily-puzzle/storage";
 import type { DailyPuzzle, GuessableCompany } from "@/lib/daily-puzzle/types";
+import PuzzleHeader from "./PuzzleHeader";
 import ClueSheet from "./ClueSheet";
 import GuessPanel from "./GuessPanel";
 import ResultPanel from "./ResultPanel";
 import styles from "./daily.module.css";
 
 type Props = {
+  eyebrow?: string;
   puzzle: DailyPuzzle;
   isToday: boolean;
   /** The canonical address of this puzzle, for the shared result. */
@@ -31,7 +33,7 @@ type Props = {
  * restored after the page loads; until then the guess box waits, so a guess
  * can never be laid over a game that is about to be restored.
  */
-export default function DailyPuzzleView({ puzzle, isToday, shareUrl, layout = "page" }: Props) {
+export default function DailyPuzzleView({ eyebrow, puzzle, isToday, shareUrl, layout = "page" }: Props) {
   const key = String(puzzle.number);
   const [saved, setSaved] = useState<Saved>({ version: 1, puzzles: {} });
   const [moves, setMoves] = useState<Move[]>([]);
@@ -94,36 +96,40 @@ export default function DailyPuzzleView({ puzzle, isToday, shareUrl, layout = "p
     if (finished && announcement) resultHeading.current?.focus();
   }, [finished, announcement]);
 
+  const shown = finished ? CLUE_COUNT : state.shown;
   return (
-    <div className={`${styles.layout} ${layout === "stacked" ? styles.stacked : ""}`}>
-      <ClueSheet
-        clues={clues}
-        shown={finished ? CLUE_COUNT : state.shown}
-        finished={finished}
-        fresh={fresh}
-        answerName={finished ? puzzle.answer.name : null}
-        source="From its latest annual report (Form 10-K)"
-      />
-      <div>
-        {finished ? (
-          <ResultPanel
-            ref={resultHeading}
-            puzzle={puzzle}
-            state={state}
-            shareUrl={shareUrl}
-            solvedThisMonth={solvedThisMonth(saved, today)}
-            isToday={isToday}
-          />
-        ) : (
-          <GuessPanel state={state} ready={ready} onGuess={guess} onSkip={skip} />
-        )}
-        {unsaved ? (
-          <p className={styles.note}>This browser is not keeping your progress, so it will be lost if you leave the page.</p>
-        ) : null}
-        <p className="sr-only" role="status" aria-live="polite">
-          {announcement}
-        </p>
+    <>
+      {eyebrow && <PuzzleHeader eyebrow={eyebrow} shown={shown} />}
+      <div className={`${styles.layout} ${layout === "stacked" ? styles.stacked : ""}`}>
+        <ClueSheet
+          clues={clues}
+          shown={shown}
+          finished={finished}
+          fresh={fresh}
+          answerName={finished ? puzzle.answer.name : null}
+          source="From its latest annual report (Form 10-K)"
+        />
+        <div>
+          {finished ? (
+            <ResultPanel
+              ref={resultHeading}
+              puzzle={puzzle}
+              state={state}
+              shareUrl={shareUrl}
+              solvedThisMonth={solvedThisMonth(saved, today)}
+              isToday={isToday}
+            />
+          ) : (
+            <GuessPanel state={state} ready={ready} onGuess={guess} onSkip={skip} />
+          )}
+          {unsaved ? (
+            <p className={styles.note}>This browser is not keeping your progress, so it will be lost if you leave the page.</p>
+          ) : null}
+          <p className="sr-only" role="status" aria-live="polite">
+            {announcement}
+          </p>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

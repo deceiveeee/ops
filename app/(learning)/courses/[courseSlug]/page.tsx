@@ -77,8 +77,8 @@ export default function CoursePage({ params }: { params: { courseSlug: string } 
 
   return (
     <div className={styles.page}>
-      <section className={styles.hero} aria-labelledby="course-title">
-        <div>
+      <section className={styles.hero} data-course={course.slug} aria-labelledby="course-title">
+        <div className={styles.intro}>
           <Link href="/courses" className={styles.back}>← All courses</Link>
           <h1 id="course-title" className={styles.title}>{course.title}</h1>
           <p className={styles.lead}>{course.subtitle}</p>
@@ -90,16 +90,19 @@ export default function CoursePage({ params }: { params: { courseSlug: string } 
             </a>
           </div>
           <p className={styles.firstStep}>{isPortfolioBuilder ? `Mission 1: ${start.title}` : `Lesson 1: ${start.title}`}</p>
-          <div className={styles.outcomes}>
-            <h2>By the end you can</h2>
-            <ul className={styles.checklist}>
-              {outcomes.points.map((point) => <li key={point}>{point}</li>)}
-            </ul>
-            <p className={styles.note}>{outcomes.source}</p>
-          </div>
         </div>
         <div className={styles.exercise}>
           {isPortfolioBuilder ? <LossRecoveryVisual /> : <CompoundingTable />}
+        </div>
+        <div className={styles.outcomes}>
+          <div className={styles.plate} data-volume={course.slug} aria-hidden="true">
+            <span className="bound-volume" />
+          </div>
+          <h2>By the end you can</h2>
+          <ul className={styles.checklist}>
+            {outcomes.points.map((point) => <li key={point}>{point}</li>)}
+          </ul>
+          <p className={styles.note}>{outcomes.source}</p>
         </div>
       </section>
 

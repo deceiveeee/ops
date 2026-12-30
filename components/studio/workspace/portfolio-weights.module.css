@@ -26,7 +26,7 @@
 .weightsTable td label { max-width: 120px; margin-left: auto; }
 .weightsTable td input { text-align: right; font-variant-numeric: tabular-nums; }
 .weightsTable td small { display: block; font-size: 12px; line-height: 1.5; color: var(--ops-text-secondary); margin-top: 4px; }
-.allocationBars { margin-top: 15px; padding: 14px 16px; border-radius: 10px; background: #242e28; color: #ecf1e7; }
+.allocationBars { margin-top: 15px; padding: 14px 16px; border-radius: 1px; background: var(--sea); color: #faf8f3; }
 .allocationBars > div + div { margin-top: 10px; }
 .allocationBars > div > div:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
 .bar { height: 7px; display: flex; margin-top: 6px; background: #ffffff16; border-radius: 2px; overflow: hidden; }
@@ -34,7 +34,7 @@
 .bar i { background: #d5dfd0; }
 .allocationBars small { display: block; margin-top: 10px; color: #c0ccbc; font-size: 12px; line-height: 1.5; }
 .pager { display: flex; justify-content: end; align-items: center; gap: 14px; font-size: 12px; margin-top: 8px; }
-.pager button { padding: 4px 12px; border: 1px solid var(--ops-control-border); border-radius: 8px; }
+.pager button { padding: 4px 12px; border: 1px solid var(--ops-control-border); border-radius: 1px; }
 .root button:disabled { cursor: default; opacity: .5; }
 .root .checkPicker { margin-top: 14px; }
 .checksTable td[data-status=not-met] { color: #915414; font-weight: 600; }
@@ -43,14 +43,14 @@
 .explanation button { text-decoration: underline; text-underline-offset: 3px; min-height: 30px; }
 .work .note,.footnote { margin-top: 12px; color: var(--ops-text-secondary); font-size: 12px; line-height: 1.5; }
 .work .shocks { font-size: 12px; line-height: 1.5; color: var(--ops-text-secondary); padding-bottom: 12px; }
-.scenarioHeadline { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 12px; padding: 16px; background: #242e28; color: #ecf1e7; border-radius: 10px; align-items: center; margin-bottom: 14px; }
+.scenarioHeadline { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 12px; padding: 16px; background: var(--sea); color: #faf8f3; border-radius: 1px; align-items: center; margin-bottom: 14px; }
 .scenarioHeadline div { display: grid; gap: 4px; }
 .scenarioHeadline div:last-child { text-align: right; }
 .scenarioHeadline span,.scenarioHeadline small { font-size: 12px; color: #c0ccbc; }
 .scenarioHeadline strong { font-family: var(--font-display),Georgia,serif; font-size: 32px; font-weight: 400; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .scenarioTable small { display: block; font-size: 12px; color: var(--ops-text-secondary); }
 .root .scenarioTable :is(th,td) { padding-block: 8px; }
-.evidence { padding: 18px; margin-top: 16px; border-radius: 10px; background: #242e28; color: #ecf1e7; }
+.evidence { padding: 18px; margin-top: 16px; border-radius: 1px; background: var(--sea); color: #faf8f3; }
 .evidence span,.evidence p { font-size: 12px; color: #c0ccbc; line-height: 1.6; }
 .evidence h3 { font-size: 14px; line-height: 1.5; margin-top: 8px; }
 .evidence strong { display: block; font-family: var(--font-display),Georgia,serif; font-weight: 400; font-size: 26px; margin: 8px 0; }

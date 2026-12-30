@@ -16,7 +16,9 @@ import { test, expect, type Page } from "@playwright/test";
 type Budget = { route: string; screens: Record<number, number> };
 
 const ENFORCED: Budget[] = [
-  { route: "/", screens: { 1440: 3.5, 390: 5 } },
+  // The film is followed by separate introductions to Courses, Studio, reports and
+  // the daily game. visual-refresh also checks the length of every individual spread.
+  { route: "/", screens: { 1440: 4.3, 390: 5 } },
   // Since 2026-11-13 Courses lists every module and mission, so a visitor can see
   // what they would learn; on a phone that single column measures 3.38 screens.
   { route: "/courses", screens: { 1440: 1.5, 390: 3.5 } },

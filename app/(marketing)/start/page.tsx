@@ -10,7 +10,9 @@ export const metadata = {
 export default function StartPage({ searchParams }: { searchParams: { retake?: string } }) {
   return (
     <Suspense fallback={null}>
-      <StartGuide steps={firstSteps()} retake={searchParams.retake === "1"} />
+      <div className="guide-spread">
+        <StartGuide steps={firstSteps()} retake={searchParams.retake === "1"} />
+      </div>
     </Suspense>
   );
 }

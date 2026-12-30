@@ -51,8 +51,7 @@ export default function NumberedPuzzlePage({ params }: { params: { number: strin
   if (!puzzle) notFound();
   return (
     <div className={styles.page}>
-      <PuzzleHeader eyebrow={eyebrow} />
-      <DailyPuzzleView puzzle={puzzle} isToday={number === today} shareUrl={canonicalUrl(`/daily/${number}`, getSiteUrl())} />
+      <DailyPuzzleView eyebrow={eyebrow} puzzle={puzzle} isToday={number === today} shareUrl={canonicalUrl(`/daily/${number}`, getSiteUrl())} />
     </div>
   );
 }

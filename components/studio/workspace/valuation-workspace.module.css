@@ -1,16 +1,16 @@
-.root { --value-ink: #ecf1e7; --value-muted: #bbc8b6; }
+.root { --value-ink: #faf8f3; --value-muted: #e0dcd3; }
 .heading { margin-bottom: 14px; }
 .heading p { margin-top: 4px; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .context { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 12px; }
 .context > label { max-width: 700px; }
 .options { position: relative; font-size: 12px; }
-.options summary { min-height: 44px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--ops-control-border); border-radius: 9px; padding: 10px 13px; cursor: pointer; background: var(--ops-surface); }
+.options summary { min-height: 44px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--ops-control-border); border-radius: 1px; padding: 10px 13px; cursor: pointer; background: var(--ops-surface); }
 .options summary::after { content: "⌄"; }
 .options summary::-webkit-details-marker { display: none; }
 .root summary:focus-visible { outline: 2px solid var(--ops-accent-strong); outline-offset: 3px; }
-.optionList { position: absolute; right: 0; top: calc(100% + 5px); min-width: 185px; padding: 5px; border: 1px solid var(--ops-control-border); background: var(--ops-surface); box-shadow: 0 12px 30px #0002; border-radius: 10px; z-index: 5; display: grid; }
-.optionList button { padding: 10px 12px; text-align: left; border-radius: 6px; }
+.optionList { position: absolute; right: 0; top: calc(100% + 5px); min-width: 185px; padding: 5px; border: 1px solid var(--ops-control-border); background: var(--ops-surface); box-shadow: 0 12px 30px #0002; border-radius: 1px; z-index: 5; display: grid; }
+.optionList button { padding: 10px 12px; text-align: left; border-radius: 1px; }
 .optionList button:hover { background: var(--ops-surface-2); }
 .steps { display: grid; grid-template-columns: repeat(3,1fr); margin-top: 18px; border-bottom: 1px solid var(--ops-divider); }
 .steps button { padding: 12px 10px; font-size: 14px; color: var(--ops-text-secondary); border-bottom: 2px solid transparent; text-align: left; }
@@ -39,7 +39,7 @@
 .priceQuestion { margin-top: 20px; padding: 16px 0; border-block: 1px solid var(--ops-divider); }
 .priceQuestion > span { font-size: 12px; color: var(--ops-text-secondary); }
 .priceQuestion p { margin-top: 8px; font-size: 15px; line-height: 1.6; }
-.result { background: #242e28; color: var(--value-ink); padding: 22px; border-radius: 17px; min-width: 0; }
+.result { background: var(--sea); color: var(--value-ink); padding: 22px; border-radius: 1px; min-width: 0; }
 .resultHeader { display: flex; justify-content: space-between; align-items: start; gap: 12px; font-size: 12px; color: var(--value-muted); }
 .resultHeader > :first-child { overflow-wrap: anywhere; }
 .resultHeader > :last-child { white-space: nowrap; }
@@ -53,7 +53,7 @@
 .profit { display: flex; justify-content: space-between; gap: 14px; font-size: 12px; margin-top: 18px; color: var(--value-muted); }
 .profit strong { color: var(--value-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
 .profitStrip { height: 12px; border-radius: 3px; display: flex; overflow: hidden; background: #d5f39e; margin-top: 10px; }
-.profitStrip span { background: #bfb1e5; border-right: 2px solid #242e28; }
+.profitStrip span { background: #bfb1e5; border-right: 2px solid var(--sea); }
 .split { display: grid; grid-template-columns: .9fr 1.1fr; gap: 14px; margin-top: 12px; }
 .split > div { display: flex; flex-direction: column; gap: 5px; }
 .split span { font-size: 12px; line-height: 1.45; color: var(--value-muted); }
@@ -86,7 +86,7 @@
 .incomplete p { margin-top: 14px; }
 .incomplete ol { list-style: decimal; padding-left: 18px; margin: 22px 0 14px; }
 .incomplete li { padding: 4px 0; }
-.incomplete button { border: 1px solid #71836c; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: #d5f39e; }
+.incomplete button { border: 1px solid #71836c; border-radius: 1px; padding: 8px 12px; font-size: 12px; color: #d5f39e; }
 .layout.compareLayout { grid-template-columns: minmax(0,1fr); }
 .compareSummary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--ops-divider); }
 .compareSummary span,.compareSummary p { font-size: 12px; line-height: 1.5; color: var(--ops-text-secondary); }
@@ -124,17 +124,17 @@
 .sensitivityTable th { font-size: 12px; font-weight: 500; color: var(--ops-text-secondary); }
 .sensitivityTable th:first-child { width: 64px; text-align: left; white-space: nowrap; }
 .sensitivityTable td { vertical-align: middle; }
-.sensitivityTable button { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; height: 75px; padding: 8px 4px; border: 1px solid var(--ops-control-border); border-radius: 8px; background: var(--ops-surface-2); overflow-wrap: anywhere; }
-.sensitivityTable button[aria-pressed=true] { background: #242e28; border-color: #242e28; color: #ecf1e7; box-shadow: 0 0 0 2px var(--ops-surface),0 0 0 3px var(--ops-accent-strong); }
+.sensitivityTable button { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; height: 75px; padding: 8px 4px; border: 1px solid var(--ops-control-border); border-radius: 1px; background: var(--ops-surface-2); overflow-wrap: anywhere; }
+.sensitivityTable button[aria-pressed=true] { background: var(--sea); border-color: var(--sea); color: #faf8f3; box-shadow: 0 0 0 2px var(--ops-surface),0 0 0 3px var(--ops-accent-strong); }
 .sensitivityTable button strong { font-size: 20px; font-weight: 500; }
 .sensitivityTable button span { font-size: 12px; }
-.sensitivityPreview { background: #242e28; color: #ecf1e7; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; align-items: start; justify-content: center; }
-.sensitivityPreview > span { font-size: 12px; color: #bbc8b6; }
-.sensitivityPreview p { font-size: 13px; line-height: 1.55; margin-top: 8px; color: #ecf1e7; }
+.sensitivityPreview { background: var(--sea); color: #faf8f3; border-radius: 1px; padding: 22px; display: flex; flex-direction: column; align-items: start; justify-content: center; }
+.sensitivityPreview > span { font-size: 12px; color: #e0dcd3; }
+.sensitivityPreview p { font-size: 13px; line-height: 1.55; margin-top: 8px; color: #faf8f3; }
 .sensitivityPreview > strong { font-family: var(--font-display),Georgia,serif; font-size: 42px; font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 10px; overflow-wrap: anywhere; max-width: 100%; }
 .sensitivitySave { display: flex; flex-direction: column; align-items: start; gap: 8px; margin-top: 18px; }
-.sensitivitySave button { background: #d5f39e; color: #242e28; border-color: #d5f39e; }
-.sensitivitySave small { font-size: 12px; color: #bbc8b6; }
+.sensitivitySave button { background: #d5f39e; color: var(--sea); border-color: #d5f39e; }
+.sensitivitySave small { font-size: 12px; color: #e0dcd3; }
 .sensitivityPreview .sensitivityRefusal { min-height: 85px; }
 .sensitivityEmpty p { font-size: 13px; margin: 12px 0; }
 @media(max-width:767px) {
@@ -176,7 +176,7 @@
   .steps button { font-size: 12px; padding: 10px 8px; text-align: center; }
   .layout { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
   .desktopResult { display: none; }
-  .work,.result { padding: 16px; border-radius: 13px; }
+  .work,.result { padding: 16px; border-radius: 1px; }
   .stageTitle { min-height: 0; margin-bottom: 4px; }
   .work h2 { font-size: 23px; }
   .work .intro { margin-bottom: 14px; }
@@ -194,7 +194,7 @@
   .valueStage:not(.calculationView) .valueBars > div:not(.barTrack) { align-items: center; }
   .valueStage:not(.calculationView) .valueBars strong { font-size: 22px; }
   .calculationView .work,.calculationView .valueBars { display: none; }
-  .calculationToggle { display: block; border: 1px solid #71836c; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 12px; color: #d5f39e; }
+  .calculationToggle { display: block; border: 1px solid #71836c; border-radius: 1px; padding: 8px 12px; margin-bottom: 12px; font-size: 12px; color: #d5f39e; }
   .priceQuestion { margin-top: 14px; padding: 12px 0; }
   .priceQuestion p { font-size: 13px; line-height: 1.5; }
   .compareSummary { display: block; padding: 6px 0 12px; }

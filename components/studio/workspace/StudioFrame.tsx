@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { motion } from "motion/react";
+import { useBearing } from "@/components/layout/useBearing";
 import { cn } from "@/lib/utils";
 import { STUDIO_GUIDANCE, type StudioGuidanceKey } from "@/lib/studio-guidance";
 import { STUDIO_MODES } from "@/lib/studio-mode";
@@ -169,33 +171,52 @@ function Layout({
   );
 }
 
+const marks = ["I", "II", "III", "IV", "V", "VI"];
+
+function Selector({ position }: { position: number }) {
+  const rotate = useBearing(position * (360 / SECTIONS.length));
+  return (
+    <span aria-hidden="true" className="studio-selector" data-position={position}>
+      <motion.span style={{ rotate }} />
+    </span>
+  );
+}
+
 function SectionLinks({ pathname }: { pathname: string }) {
   const current = sectionFor(pathname);
+  const [preview, setPreview] = useState<number | null>(null);
+  const position = current ? SECTIONS.indexOf(current) : 0;
+  useEffect(() => setPreview(null), [pathname]);
   return (
-    <ul className="space-y-1">
-      {SECTIONS.map((section) => {
-        const active = current?.key === section.key;
-        return (
-          <li key={section.key}>
-            <Link
-              href={section.href}
-              aria-current={active ? (pathname === section.href ? "page" : "true") : undefined}
-              className={cn(
-                "flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium transition-colors",
-                styles.navLink,
-                focusRing,
-                active
-                  ? "bg-[var(--ops-accent-soft)] text-[var(--ops-accent-strong)]"
-                  : "text-[var(--ops-text-secondary)] hover:bg-[var(--ops-surface-2)] hover:text-[var(--ops-text-primary)]",
-              )}
-            >
-              <StudioIcon name={section.key} />
-              {section.label}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="studio-index">
+      <Selector position={preview ?? position} />
+      <ul className="space-y-1" onMouseLeave={() => setPreview(null)} onBlur={() => setPreview(null)}>
+        {SECTIONS.map((section, i) => {
+          const active = current?.key === section.key;
+          return (
+            <li key={section.key}>
+              <Link
+                href={section.href}
+                onMouseEnter={() => setPreview(i)}
+                onFocus={() => setPreview(i)}
+                aria-current={active ? (pathname === section.href ? "page" : "true") : undefined}
+                className={cn(
+                  "flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium transition-colors",
+                  styles.navLink,
+                  focusRing,
+                  active
+                    ? "bg-[var(--ops-accent-soft)] text-[var(--ops-accent-strong)]"
+                    : "text-[var(--ops-text-secondary)] hover:bg-[var(--ops-surface-2)] hover:text-[var(--ops-text-primary)]",
+                )}
+              >
+                <span className="studio-mark" aria-hidden="true">{marks[i]}</span>
+                {section.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -256,7 +277,8 @@ function SectionsMenu({ pathname }: { pathname: string }) {
           focusRing,
         )}
       >
-        <span className="text-[var(--ops-text-tertiary)]">Section</span>
+        <Selector position={current ? SECTIONS.indexOf(current) : 0} />
+        <span className="sr-only">Section</span>
         <span className="font-semibold text-[var(--ops-text-primary)]">{current?.label ?? "Studio"}</span>
         <svg aria-hidden="true" viewBox="0 0 12 12" className={cn("h-3 w-3 text-[var(--ops-text-tertiary)] transition-transform", open && "rotate-180")}>
           <path d="M2 4.5 6 8l4-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

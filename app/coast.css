@@ -1,0 +1,574 @@
+/* Coast. One paper and ink palette for study tools, with full-bleed films at entrances. */
+.site-shell[data-edition="coast"] {
+  --coast-edge: max(6vw, (100vw - 1350px) / 2);
+  --font-display: "Times New Roman", Times, serif;
+  color: var(--ops-text-primary);
+  --sea: #252421;
+  --brass: #842f22;
+  --print-white: #faf8f3;
+  --print-grey: #d6d4cd;
+  --quiet-rule: #25231c36;
+  --bearing-ring: #77746d;
+  --bearing-hover: #655443;
+  --ink-on-paper: #56534d;
+  --inverse-rule: #ffffff40;
+  --inverse-fill: #ffffff0b;
+  --inverse-mark: #e3b6a3;
+  --photo-shade: #11131080;
+  --reporting-paper: #f1e4ca;
+  --ops-bg: #f7f6f2;
+  --ops-surface: #fffefa;
+  --ops-surface-2: #eeece6;
+  --ops-surface-border: #28261f29;
+  --ops-text-primary: #21201e;
+  --ops-text-secondary: #504d47;
+  --ops-text-tertiary: #625e57;
+  --ops-accent-strong: #292622;
+  --ops-accent-soft: #ede8df;
+  --ops-control-border: #827c74;
+  --ops-divider: #d5d1c9;
+  --ops-accent-warm-strong: var(--brass);
+  --ops-accent-warm-soft: #f7ecd9;
+  --ops-white: var(--ops-text-primary);
+  --ops-soft: var(--ops-text-secondary);
+  --ops-quiet: var(--ops-text-tertiary);
+  --ops-paper-warm: var(--ops-bg);
+  --ops-indigo: var(--brass);
+  --ops-indigo-ink: #24211e;
+  --ops-lavender: #f1ede6;
+  --ops-lavender-line: #d3cdc2;
+  --ops-sky: #f3f1eb;
+  --ops-sky-line: #d5d1c9;
+  --ops-lime: #f3ede1;
+  --ops-lime-line: #d5c8b8;
+  --st-canvas: var(--ops-bg);
+  --st-paper: var(--ops-surface);
+  --st-side: var(--ops-surface-2);
+  --st-ink: var(--ops-text-primary);
+  --st-body: #35322e;
+  --st-sub: var(--ops-text-secondary);
+  --st-muted: var(--ops-text-tertiary);
+  --st-faint: #635f59;
+  --st-hair: var(--ops-divider);
+  --st-bound: var(--ops-control-border);
+  --st-select: var(--ops-accent-soft);
+  --st-blue: var(--ops-accent-strong);
+  --st-blue-edge: var(--ops-accent-strong);
+  --st-blue-soft: var(--ops-accent-soft);
+  background: var(--ops-bg);
+}
+@media (prefers-contrast: more) {
+  .site-shell[data-edition="coast"] {
+    --ops-text-secondary: #192c29;
+    --ops-text-tertiary: #273936;
+    --ops-divider: #81918b;
+    --ops-control-border: #465854;
+    --st-faint: #35322e;
+  }
+}
+
+
+/* One masthead for both the film and the reading pages. */
+.site-shell[data-edition="coast"] {
+  --mast-height: clamp(80px, 10vh, 106px);
+  --mast-edge: clamp(24px, 3.5vw, 80px);
+}
+.site-shell[data-edition="coast"] > .site-header .site-header-inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0;
+  padding-inline: var(--mast-edge);
+  max-width: none;
+  min-height: var(--mast-height);
+}
+.site-shell[data-edition="coast"] .site-header .site-brand {
+  grid-column: 2;
+  grid-row: 1;
+  transform-origin: center;
+  transform: scale(.95);
+}
+.site-shell[data-edition="coast"] .site-header .site-menu-button {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: start;
+  display: inline-flex;
+  flex-direction: row-reverse;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  gap: 10px;
+}
+.site-shell[data-edition="coast"] .site-header .site-desktop-action {
+  display: flex;
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  gap: 26px;
+  min-width: 0;
+  max-width: 100%;
+}
+.site-shell[data-edition="coast"] > .site-header .site-desktop-action .ops-btn:is(.variant-primary,.variant-outline) {
+  min-height: 44px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding-inline: 0;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+.site-shell[data-edition="coast"] .site-header .site-desktop-action .ops-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.site-shell[data-edition="coast"] .site-header .site-mobile-nav {
+  position: absolute;
+  inset: 100% auto auto var(--mast-edge);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 26px;
+  border: 1px solid #23211d29;
+  box-shadow: none;
+  background: #f7f6f2;
+  width: min(320px, 100vw - 2 * var(--mast-edge));
+  max-height: calc(100svh - var(--mast-height) - 12px);
+  color: #201f1e;
+}
+.site-shell[data-edition="coast"] .site-mobile-nav :is(a,button) {
+  padding: 13px 0;
+  border-bottom: 1px solid #25231c26;
+  border-radius: 0;
+  font-size: 15px;
+  text-align: left;
+}
+.site-shell[data-edition="coast"] .site-mobile-nav :last-child { border: 0; }
+.site-shell[data-edition="coast"] .site-mobile-nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+
+[data-edition="coast"]:not([data-section="cover"]) .site-header { background: var(--ops-bg); color: var(--ops-text-primary); border: 0; }
+[data-edition="coast"]:not([data-section="cover"]) .site-header .site-brand img { filter: brightness(.09); }
+[data-edition="coast"]:is([data-section="courses"],[data-section="daily"],[data-section="syllabus"],[data-section="plan"]) > .site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  background: transparent;
+  color: white;
+}
+[data-edition="coast"]:is([data-section="courses"],[data-section="daily"],[data-section="syllabus"]) .site-header .site-brand img {
+  filter: brightness(0) invert(1);
+}
+[data-edition="coast"][data-section="plan"] > .site-header { color: var(--ops-text-primary); }
+[data-edition="coast"] .site-header-inner :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+[data-edition="coast"] .site-header .site-account { min-width: 0; }
+[data-edition="coast"] .site-account > button { overflow: hidden; text-overflow: ellipsis; max-width: 100%; background: none; color: inherit; border: 0; }
+[data-edition="coast"] .site-account-menu, [data-edition="coast"] .site-sync { color: var(--ops-text-primary); background: var(--ops-surface); border-radius: 0; }
+[data-edition="coast"] .site-menu-button { color: inherit; }
+[data-edition="coast"] .site-mobile-nav { overflow: auto; }
+[data-edition="coast"] .site-mobile-nav a[aria-current] { color: var(--brass); background: none; text-decoration: none; }
+[data-edition="coast"] .site-mobile-nav a[aria-current]::after { content: "•"; float: right; }
+[data-edition="coast"] .site-main .ops-btn { border-radius: 1px; box-shadow: none; }
+.site-shell[data-edition]:is([data-section="lessons"],[data-section="studio"],[data-section="legal"],[data-section="access"]) { --mast-height: 68px; }
+.site-shell[data-edition]:is([data-section="lessons"],[data-section="studio"],[data-section="legal"]) .site-header { box-shadow: inset 0 -1px var(--ops-divider); }
+@media (max-width: 760px) {
+  .site-shell[data-edition="coast"] { --coast-edge: 21px; }
+}
+
+/* Ambient subjects share the cinema player's visibility and motion policy. */
+.ambient, .ambient-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.ambient-frame { object-fit: cover; z-index: -1; }
+.ambient-control {
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(18px, 2.3vw, 40px);
+  right: var(--coast-edge);
+  width: 42px;
+  height: 42px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background .26s;
+}
+.ambient-control:hover { opacity: .75; }
+.ambient-control:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes coast-arrive { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .plan-front h1, .puzzle-front h1, .guide-dial, [data-section="access"] .glass-panel {
+    animation: coast-arrive .65s cubic-bezier(.24,.78,.23,1) both;
+  }
+}
+
+
+/* The colophon has the same margins as the contents. */
+[data-edition="coast"] .site-footer {
+  padding: 20px var(--coast-edge) 14px;
+  background: var(--ops-bg);
+  border-top: 1px solid var(--ops-divider);
+  color: var(--ops-text-primary);
+}
+[data-edition="coast"] .site-footer-inner img { filter: brightness(.1); }
+[data-edition="coast"] .site-footer-inner p { display: none; }
+[data-edition="coast"] .site-footer-inner nav { font-size: 14px; gap: 0 26px; }
+[data-edition="coast"] .site-footer-inner a:hover { text-underline-offset: 5px; color: var(--brass); }
+[data-edition="coast"] .site-footer-note { color: var(--ops-text-tertiary); border-top: 1px solid var(--ops-divider); padding-top: 10px; margin-top: 12px; }
+[data-edition="coast"] .site-footer-note button { color: inherit; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  [data-edition="coast"] .site-footer-inner nav { display: flex; flex-wrap: wrap; gap: 0 13px; font-size: 13px; }
+  [data-edition="coast"] .site-footer-note { gap: 4px; margin-top: 10px; }
+}
+
+.guide-spread {
+  display: grid;
+  margin-inline: auto;
+  max-width: 1710px;
+  grid-template-columns: minmax(0,1.07fr) minmax(0,1fr);
+  grid-template-rows: minmax(calc(100svh - var(--mast-height)), auto);
+  padding-inline: 4vw;
+}
+.guide-dial { min-width: 0; display: grid; place-items: center; grid-area: 1 / 1; overflow: clip; }
+@media (min-width: 841px) {
+  .guide-dial { align-self: start; min-height: max(380px, 100svh - var(--mast-height)); }
+}
+@media (max-width: 1040px) {
+  .site-shell[data-edition="coast"] .site-header .site-desktop-action > :not(.variant-primary) { display: none; }
+}
+@media (max-width: 840px) {
+  .site-shell[data-edition="coast"] {
+    --mast-height: 70px;
+    --mast-edge: 21px;
+  }
+  .site-shell[data-edition="coast"] .site-header .site-brand { transform: scale(.79); }
+  .site-shell[data-edition="coast"] .site-header .site-menu-button,
+  .site-shell[data-edition="coast"] > .site-header .site-desktop-action .ops-btn.variant-primary {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .guide-spread { display: flex; flex-direction: column; padding-inline: 0; min-height: calc(100svh - var(--mast-height)); }
+  .guide-dial { order: -1; }
+}
+@media (max-width: 364px) {
+  .site-shell[data-edition="coast"] { --mast-edge: 14px; }
+  .site-shell[data-edition="coast"] .site-header .site-menu-button svg { display: none; }
+  .site-shell[data-edition="coast"] .site-header .site-brand { transform: scale(.7); }
+}
+
+@media (max-height: 630px) {
+  .site-shell[data-section="start"] { --mast-height: 56px; }
+  .site-shell[data-section="start"] .site-header .site-brand { height: 56px; }
+}
+@media (min-width: 540px) and (max-height: 500px) {
+  .site-shell[data-section="start"] .site-header { position: relative; }
+  .guide-spread {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    padding-inline: 14px;
+  }
+  .guide-dial {
+    align-self: start;
+    position: sticky;
+    top: 0;
+    min-height: calc(100svh - var(--mast-height));
+  }
+}
+
+
+/* Reading surfaces keep the typography and leave the instruments in colour. */
+[data-section="legal"] .site-main > div { background: var(--ops-bg); }
+[data-section="legal"] .site-main .ops-display {
+  font: 400 clamp(44px, 5vw, 76px)/1.04 var(--font-display);
+  letter-spacing: -.045em;
+}
+[data-section="legal"] .site-main section { padding-top: 20px; border-top: 1px solid var(--ops-divider); }
+[data-section="legal"] .site-main section h2 { font: 400 28px/1.2 var(--font-display); letter-spacing: -.03em; }
+[data-section="access"] .site-main {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  min-height: calc(100svh - 68px);
+  align-items: center;
+}
+[data-section="access"] .site-main::before {
+  content: "";
+  align-self: stretch;
+  background: url('/brand/atlas/sunset.jpg') 43% center / cover;
+}
+[data-section="access"] .site-main > main { min-width: 0; width: 100%; max-width: 485px; margin-inline: auto; padding: 44px 32px; }
+[data-section="access"] .site-main .glass-panel {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  backdrop-filter: none;
+}
+[data-section="access"] .site-main h1 { font: 400 clamp(46px,4vw,64px)/1.03 var(--font-display); letter-spacing: -.045em; }
+[data-section="access"] .site-main :is(form, label, input) { min-width: 0; max-width: 100%; }
+[data-section="access"] .site-main input { background: transparent; border: 0; border-radius: 0; border-bottom: 1px solid var(--ops-control-border); padding-inline: 0; }
+[data-section="access"] .site-main .glass-panel button { border-radius: 0; }
+[data-section="access"] .site-main .glass-panel .justify-between { flex-wrap: wrap; gap: 12px; }
+@media (max-width: 840px) {
+  [data-section="access"] .site-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: clamp(120px, 23svh, 260px) auto; min-height: 0; }
+  [data-section="access"] .site-main > main { padding-inline: var(--mast-edge); }
+}
+
+[data-section="lessons"] .site-main .terminal-grid { display: none; }
+.site-shell[data-section="lessons"] .site-main :is(h1,h2,.ops-section-title,.ops-display) {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -.03em;
+}
+.site-shell[data-section="lessons"] .site-main h1 { letter-spacing: -.04em; }
+[data-section="lessons"] .site-main .ops-eyebrow { color: var(--brass); }
+.site-shell[data-section="lessons"] .site-main :is(.glass-panel,.ops-interactive-frame,.ops-definition-card) {
+  border-color: var(--ops-divider);
+  border-radius: 1px;
+  box-shadow: none;
+}
+.site-shell[data-section="lessons"] .site-main nav.glass-panel[aria-label$="progress"] {
+  background: none;
+  border-width: 1px 0;
+  padding-inline: 0;
+}
+[data-section="lessons"] nav[aria-label$="progress"] > div:nth-child(2) {
+  font: 400 24px/1.1 var(--font-display);
+  letter-spacing: -.03em;
+}
+[data-section="lessons"] nav[aria-label$="progress"] li a { border-radius: 0; min-height: 44px; }
+[data-section="lessons"] nav[aria-label$="progress"] li a:hover { background: var(--ops-surface-2); }
+[data-section="lessons"] nav[aria-label$="progress"] li a:focus-visible { outline: 2px solid var(--ops-accent-strong); }
+.site-shell[data-section="lessons"] nav[aria-label$="progress"] li a[class*="border-accent-"] {
+  border-color: transparent;
+  border-left: 2px solid var(--brass);
+  background: var(--ops-surface-2);
+}
+.site-shell[data-section="lessons"] nav[aria-label$="progress"] li a[class*="border-accent-"] > span:first-child {
+  color: var(--brass); background: transparent; border-color: transparent;
+}
+.site-shell[data-section="lessons"] .site-main a[href^="/courses/"] { color: var(--ops-accent-strong); }
+
+/* The plan has a document-width reading column and a wider illuminated cover. */
+.portfolio-document { padding-bottom: 64px; }
+.portfolio-document > :not(.plan-front) { width: min(900px, 100% - 2 * var(--coast-edge)); margin-inline: auto; }
+.plan-front {
+  isolation: isolate;
+  position: relative;
+  background: #ede0c7;
+  padding: clamp(120px,15svh,166px) var(--coast-edge) clamp(46px,7svh,94px);
+  color: var(--ops-text-primary);
+}
+.plan-front .ambient-frame { object-position: center 39%; filter: saturate(.32); }
+.plan-front::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #f7f6f2ed 0%,#f7f6f2c9 34%, #fff7eb44 53%,transparent 70%),linear-gradient(180deg,#f7f6f2ab,transparent 38%);
+}
+.plan-front .ambient-frame { z-index: -2; }
+.plan-front::before { pointer-events: none; }
+.plan-front .ambient-control { color: var(--ops-text-primary); }
+.plan-front .ambient-control:hover { background: #fff9ec; }
+.site-shell .plan-front .ops-eyebrow { color: var(--ops-text-primary); font-size: 14px; }
+.site-shell .plan-front .ops-eyebrow span:last-child { color: inherit; }
+.site-shell .plan-front .ops-eyebrow span:nth-child(2) { background-color: #916737; }
+.site-shell .plan-front h1.ops-display { color: var(--ops-text-primary); font: 400 clamp(54px,5.9vw,114px)/1.01 var(--font-display); letter-spacing: -.055em; max-width: 8em; }
+.plan-front h1 em { color: var(--ops-text-primary); }
+.site-shell .plan-front p.ops-body { font-size: clamp(16px,1.28vw,21px); color: var(--ops-text-primary); line-height: 1.5; max-width: min(36vw,25em); }
+.site-shell .plan-front .plan-tools { margin-top: 26px; max-width: 45%; }
+.site-shell .plan-front .plan-tools > :is(span,button) {
+  border: none; border-radius: 0; padding-inline: 0;
+  color: var(--ops-text-primary);
+  background: transparent;
+}
+.site-shell .plan-front .plan-tools > button {
+  background: var(--ops-text-primary);
+  color: #fff;
+  padding-inline: 18px;
+}
+.site-shell .plan-front .plan-tools > button:hover { background: var(--brass); }
+.site-shell .portfolio-document > .ops-definition-card { padding: 0; box-shadow: none; border: none; background: none; }
+.site-shell .portfolio-document > .ops-definition-card h2 { font: 400 30px/1.12 var(--font-display); color: var(--ops-text-primary); letter-spacing: -.03em; }
+.site-shell .portfolio-document > .ops-definition-card p { max-width: 62ch; }
+.site-shell .portfolio-document > .ops-definition-card a { background: transparent; border: 0; color: var(--ops-text-primary); font-weight: 400; padding: 12px 0; text-decoration: underline; text-underline-offset: 6px; }
+.site-shell .portfolio-document > .ops-definition-card a:hover { color: var(--brass); }
+.site-shell .portfolio-document section { box-shadow: none; border-radius: 0; }
+@media (max-width: 960px) {
+  .site-shell .plan-front .plan-tools { max-width: 76%; }
+  .site-shell .plan-front p.ops-body { max-width: min(50vw,24em); }
+  .plan-front .ambient-frame { object-position: 30% center; }
+}
+@media (max-width: 650px) {
+  .plan-front { padding-block: 98px 26px; }
+  .plan-front::before { background: linear-gradient(110deg,#f7f6f2ed 5%, #f7f6f2a6 56%, transparent 90%), linear-gradient(180deg,#f7f6f2e6,transparent 39%,#ffeacd77); }
+  .plan-front .ambient-frame { object-position: 46% 45%; }
+  .site-shell .plan-front h1.ops-display { font-size: clamp(41px,11vw,62px); max-width: 7.4em; }
+  .site-shell .plan-front p.ops-body { max-width: 85%; font-size: 15px; line-height: 1.4; }
+  .site-shell .plan-front .ops-eyebrow { font-size: 12px; gap: 7px; flex-wrap: wrap; }
+  .site-shell .plan-front .ops-eyebrow span:nth-child(2) { width: 15px; }
+  .site-shell .plan-front .plan-tools { margin-top: 18px; max-width: calc(100% - 50px); }
+  .site-shell .plan-front .plan-tools > :is(span,button) { padding: 6px 10px; font-size: 12px; }
+  .site-shell .portfolio-document > .ops-definition-card { margin-top: 28px; }
+}
+
+/* The clue sheet stays on paper while a changing tide frames the question. */
+.puzzle-front {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(104px,12svh,145px) var(--coast-edge) clamp(28px,3.7svh,44px);
+  background: var(--sea);
+  color: #fffdf4;
+}
+.puzzle-front::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg,#11110ed1, #15161444 70%,#15161422), linear-gradient(180deg,#12110faa,transparent 63%);
+  pointer-events: none;
+}
+.puzzle-front .ambient-frame { z-index: -2; filter: saturate(.58); }
+.puzzle-front > p:first-of-type { color: white; font-size: 14px; font-weight: 400; }
+.puzzle-front h1 { font: 400 clamp(48px,5.25vw,88px)/1.05 var(--font-display); letter-spacing: -.052em; margin: 18px 0 14px; }
+.puzzle-front p:last-child { max-width: min(65%, 35em); color: #f6f4ed; font-size: clamp(16px,1.22vw,19px); line-height: 1.5; }
+.puzzle-front :is(a,button):focus-visible { outline: 2px solid white; outline-offset: 4px; }
+@media (max-width: 760px) {
+  .puzzle-front { padding-block: 90px 24px; }
+  .puzzle-front h1 { font-size: clamp(38px,8vw,53px); margin-block: 12px; max-width: 10em; }
+  .puzzle-front p:last-child { max-width: calc(100% - 50px); font-size: 14px; }
+  .puzzle-front > p:first-of-type { font-size: 12px; }
+}
+@media print {
+  .site-shell[data-edition] > .site-header, .site-shell[data-edition] > .site-footer, .ambient { display: none; }
+  .plan-front { padding-top: 0; }
+}
+
+
+@media (min-width: 1150px) {
+  .site-shell .plan-front .plan-tools { max-width: min(55%, 740px); gap: 8px; }
+  .site-shell .plan-front .plan-tools > span { padding-inline: 0 14px; }
+}
+@media (max-width: 650px) {
+  .site-shell .plan-front .plan-tools { gap: 8px 12px; align-items: center; }
+  .site-shell .plan-front .plan-tools > span { padding: 0; border: 0; line-height: 1.6; font-weight: 500; background: none; }
+  .site-shell .plan-front .plan-tools > span:nth-child(2) {
+    border-radius: 0;
+    border-left: 1px solid #98704c;
+    padding-inline-start: 12px;
+  }
+  .site-shell .plan-front .plan-tools > button { padding-inline: 18px; min-height: 42px; font-size: 14px; }
+}
+
+.puzzle-front h1, .puzzle-front p { text-wrap: balance; }
+@media (max-width: 760px) {
+  .puzzle-front h1 { text-wrap: initial; max-width: none; font-size: clamp(32px,8.7vw,50px); }
+  .puzzle-front p:last-child { font-size: 14px; line-height: 1.45; max-width: calc(100% - 54px); text-wrap: pretty; }
+}
+
+/* Compact reference links under the workbench keep saved projects close at hand. */
+[data-edition="coast"][data-section="studio"] .site-footer { padding: 12px 3vw 14px; }
+[data-edition="coast"][data-section="studio"] .site-footer-note { margin-top: 8px; padding-top: 10px; }
+[data-edition="coast"][data-section="studio"] .site-footer-inner p { display: none; }
+[data-edition="coast"][data-section="studio"] .site-footer-inner nav { gap: 0 22px; }
+@media (max-width: 1050px) {
+  [data-edition="coast"][data-section="studio"] .site-footer-inner > div { display: none; }
+  [data-edition="coast"][data-section="studio"] .site-footer-note { flex-direction: column; gap: 3px; }
+  [data-edition="coast"][data-section="studio"] .site-footer-inner nav { flex-wrap: wrap; gap: 0 18px; font-size: 13px; }
+  [data-edition="coast"][data-section="studio"] .studio-app { padding-bottom: 28px; }
+}
+@media (max-width: 410px) {
+  [data-edition="coast"][data-section="studio"] .site-footer-inner nav { gap: 0 10px; font-size: 12px; }
+}
+
+
+.site-shell .portfolio-document > div > section[aria-labelledby^="artifact-"] {
+  margin-block: 0;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--ops-divider);
+  padding-inline: 0;
+}
+.portfolio-document summary .ops-section-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+.portfolio-document summary span, .portfolio-document .plan-tools > span { border-radius: 0; }
+@media (max-width: 390px) {
+  .site-shell .plan-front .plan-tools { max-width: 100%; gap: 8px; }
+  .site-shell .plan-front .plan-tools > span:nth-child(2) { padding-inline-start: 8px; }
+  .site-shell .plan-front .plan-tools > button:last-child { margin-right: 50px; }
+}
+
+/* Keep lesson wayfinding quiet. The diagrams retain their colour keys. */
+.site-shell[data-section="lessons"] .site-main {
+  --ops-tone-teal: #345954;
+  --ops-tone-teal-soft: #eaf0ed;
+  --ops-tone-blue: #364d65;
+  --ops-tone-blue-soft: #eaeef2;
+  --ops-tone-plum: #63465b;
+  --ops-tone-plum-soft: #f2ecef;
+  --ops-tone-ochre: #7d5429;
+  --ops-tone-ochre-soft: #f6efdf;
+}
+.site-shell[data-section="lessons"] .site-main :is(nav,details.glass-panel > summary) .text-accent-cyan {
+  color: var(--ops-text-secondary);
+}
+.site-shell[data-section="lessons"] .site-main details.glass-panel > summary .text-accent-cyan {
+  border: 0;
+  background: none;
+}
+.site-shell[data-section="lessons"] .site-main :is(.ops-interactive-title, h2.ops-section-title) {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -.02em;
+}
+.site-shell[data-section="lessons"] .site-main [aria-labelledby="lens-question"] button {
+  background: var(--ops-surface);
+  border: none;
+  border-top: 1px solid var(--ops-control-border);
+  border-radius: 0;
+}
+.site-shell[data-section="lessons"] .site-main [aria-labelledby="lens-question"] button:is(:hover,[aria-pressed="true"]) {
+  border-color: var(--brass);
+  background: var(--ops-surface-2);
+}
+.site-shell[data-section="lessons"] .site-main [aria-labelledby="lens-question"] button:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+[aria-labelledby="lens-question"] .ops-interactive-title > span[aria-hidden] {
+  background: transparent;
+  border: 1px solid var(--ops-control-border);
+}
+[aria-labelledby="lens-question"] button[aria-pressed="true"] .ops-interactive-title > span[aria-hidden] {
+  border-color: var(--brass);
+  background: var(--brass);
+}
+[aria-labelledby="lens-question"] [role="status"] { border-radius: 0; }
+
+/* Reduce the amount of furniture around the investment exercises. */
+[data-section="lessons"] .site-main :is(.shadow-panel, section > .ops-definition-card) {
+  box-shadow: none;
+  border-radius: 1px;
+}
+[data-section="lessons"] .site-main section:has(> div > h1) > .pointer-events-none.absolute.inset-0 {
+  background-image: none;
+}
+[data-section="lessons"] .site-main section:has(> div > h1) .flex-wrap > span.rounded-full.border {
+  border: none;
+  border-radius: 0;
+  padding-inline: 0 12px;
+  color: var(--ops-text-secondary);
+}
+[data-section="lessons"] .site-main section:has(> div > h1) .ops-definition-card :is(a,button).rounded-full {
+  border-radius: 0;
+  background: transparent;
+  color: var(--ops-text-primary);
+  border: none;
+  padding-inline: 0;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+[data-section="access"] .site-main .glass-panel a { color: var(--ops-text-primary); text-underline-offset: 5px; text-decoration: underline; }

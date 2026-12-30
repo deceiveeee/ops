@@ -4,6 +4,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import "./refresh.css";
+import "./coast.css";
+import "./house.css";
 import SiteShell from "@/components/layout/SiteShell";
 import VisitCounts from "@/components/counts/VisitCounts";
 import { SessionProvider } from "@/lib/supabase/session";

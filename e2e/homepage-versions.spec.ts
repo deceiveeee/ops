@@ -11,7 +11,7 @@ import { HOMEPAGE } from "../lib/homepage-version";
  * before November 2026, kept whole so switching back is one line.
  */
 const TITLES = {
-  current: "Learn investing, then practice on real company reports.",
+  current: "Courses",
   // A line break, not a space, separates the two sentences in the heading.
   classic: /^Your money\.\s*Your move\.$/,
 } as const;

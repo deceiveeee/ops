@@ -11,6 +11,8 @@ import { scanSource } from "./scan";
  */
 const ENFORCED = [
   "components/marketing/HomePage.tsx",
+  "components/marketing/cover.module.css",
+  "components/marketing/ExpandedHomePage.tsx",
   "components/marketing/HomeContents.tsx",
   "components/marketing/HomePuzzle.tsx",
   "components/marketing/homepage.module.css",

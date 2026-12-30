@@ -27,6 +27,7 @@ describe("StartGuide", () => {
 
     fireEvent.click(screen.getByRole("radio", { name: "Learn how investing works" }));
     expect(screen.queryByRole("alert")).toBeNull();
+    expect(document.querySelector(".guide-dial")).toHaveAttribute("data-heading", "-65");
     expect(screen.getByText(/That is Courses/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Next/ }));
 
@@ -35,6 +36,7 @@ describe("StartGuide", () => {
     fireEvent.click(screen.getByRole("button", { name: /Next/ }));
 
     expect(screen.getByRole("heading", { level: 1, name: "Your first step" })).toBeVisible();
+    expect(document.querySelector(".guide-dial [data-lit='true'][data-place]")).toHaveTextContent("Finance Foundations");
     expect(screen.getByText("Lesson 1: What Is Finance? · 25 min")).toBeVisible();
     expect(screen.getByRole("link", { name: /Start lesson 1/ })).toHaveAttribute("href", "/lessons/l1");
     const path = screen.getByRole("list");
@@ -47,6 +49,7 @@ describe("StartGuide", () => {
     fireEvent.click(screen.getByRole("button", { name: /Next/ }));
     fireEvent.click(screen.getByRole("radio", { name: "I know the basics, or I have invested" }));
     fireEvent.click(screen.getByRole("button", { name: /Next/ }));
+    expect(document.querySelector(".guide-dial")).toHaveAttribute("data-destination", "daily");
     expect(screen.getByRole("link", { name: /Play today's puzzle/ })).toHaveAttribute("href", "/daily");
   });
 
@@ -62,7 +65,11 @@ describe("StartGuide", () => {
     localStorage.setItem("ops-start-guide-v1", JSON.stringify({ answers: { goal: "build", start: "some" }, completedAt: "2026-11-13T10:00:00.000Z", updatedAt: "2026-11-13T10:00:00.000Z" }));
     renderGuide();
     expect(await screen.findByRole("link", { name: /Start mission 1/ })).toHaveAttribute("href", "/lessons/m1");
+    const compass = document.querySelector(".guide-dial");
+    expect(compass).toHaveAttribute("data-destination", "investment-foundations");
     fireEvent.click(screen.getByRole("button", { name: "Change my answers" }));
+    expect(document.querySelector(".guide-dial")).toBe(compass);
+    expect(compass).not.toHaveAttribute("data-destination");
     expect(screen.getByRole("radio", { name: "Try building a portfolio" })).toBeChecked();
   });
 

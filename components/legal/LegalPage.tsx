@@ -19,7 +19,8 @@ export function LegalPage({
   children: ReactNode;
 }) {
   return (
-    <div className="relative w-full">
+    <div className="relative w-full legal-document">
+      <div className="legal-plate" aria-hidden="true" />
       <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
         <h1 className="ops-display text-3xl leading-tight text-white sm:text-4xl">{title}</h1>
         <p className="mt-2 text-[13px] text-slate-500">Last updated {updated}</p>

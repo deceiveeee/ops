@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" role="img" aria-label="Investing Studio">
+<title>Investing Studio</title>
+<rect width="480" height="480" rx="103" fill="#103BFF"/>
+<g transform="translate(60 59) scale(1)">
+<g transform="translate(10 0) scale(1)">
+<g fill="#FFFFFF">
+<circle cx="32" cy="32" r="32"/>
+<path d="M251 10 C204.9 54.005 146 73 76 82 C29 88.043 0 114 0 156 C0 218 48 243.36 110 226 L235 191 C258 184.56 275 189.5 275 203 C275 236 160 282 44 301 C26.5 303.866 15 316 15 332 C15 349.12 28.88 363 46 363 Q49 363 52 362.5 C210 336.167 337 281 337 201 C337 148 290 116.806 220 136 L96 170 C73 176.307 62 170 62 157 C62 146 70 140.9 89 138 C179 124.263 246 98.864 293 54 C305.15 42.402 305.598 23.15 294 11 C282.402 -1.15 263.15 -1.598 251 10Z"/>
+</g>
+</g>
+</g>
+</svg>

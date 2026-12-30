@@ -1,10 +1,8 @@
 /**
  * Which homepage the site shows at "/".
  *
- * "current" is the homepage built in November 2026: the daily company puzzle,
- * one real market figure and a contents list. "classic" is the earlier one
- * ("Your money. Your move."), kept whole in components/marketing/classic so it
- * can come back with this one line.
+ * "current" introduces each feature in a short spread below the film. The longer
+ * interactive study lives at /cinema. "classic" is the earlier homepage.
  *
  * Both can be seen at any time, whichever is live, at /homepage/current and
  * /homepage/classic. Those two addresses ask search engines not to index them,

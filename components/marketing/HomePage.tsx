@@ -1,77 +1,91 @@
+"use client";
+
 import Link from "next/link";
 import type { LearningPath } from "@/lib/next-step";
 import type { FirstSteps } from "@/lib/onboarding/types";
-import FedRateChart from "./FedRateChart";
-import HomeContents from "./HomeContents";
-import HomeGreeting, { HomeNextLine } from "./HomeGreeting";
-import HomePuzzle, { type HomePuzzleData } from "./HomePuzzle";
-import styles from "./homepage.module.css";
+import useLearningStep from "./useLearningStep";
+import useCoverMotion from "./useCoverMotion";
+import styles from "./cover.module.css";
 
 function Arrow() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M5 19 19 5M7 5h12v12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <span aria-hidden="true" className={styles.mark}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M3 12h17m-7-7 7 7-7 7" stroke="currentColor" strokeWidth="1.4" />
+      </svg>
+    </span>
   );
 }
 
-/**
- * The homepage: a real annual report to work on, one real market figure, a
- * contents list and one closing line. Each part has its own shape, and every
- * number on it is either verified source data or labelled as an example.
- *
- * The look is the earlier homepage's (warm paper, indigo, a pale rounded panel
- * for each part a visitor works in, pill links), put back because the page
- * read as plain without it. The content and its order did not change.
- *
- * Design rules: docs/design/anti-template-restructure-plan-2026-11-04.md.
- */
-export default function HomePage({ puzzle, path, steps }: { puzzle: HomePuzzleData | null; path: LearningPath; steps: FirstSteps }) {
+export default function HomePage({ path, steps }: { path: LearningPath; steps: FirstSteps }) {
+  const { books, disc, report, coin } = useCoverMotion();
+  const { loaded, first, next } = useLearningStep(path, steps);
+  // Keep both course paths available even when there is a lesson to resume.
+  const course = first?.href === "/daily" ? null : first;
+  const resume = next ?? course;
+
   return (
-    <div className={styles.home}>
-      <section className={`${styles.hero} ${puzzle ? "" : styles.heroSolo}`} aria-labelledby="home-title">
-        <div className={styles.heroCopy}>
-          <HomeGreeting path={path} steps={steps} />
-          <h1 id="home-title" className={styles.title}>Learn investing, then practice on <span className={styles.accent}>real company reports.</span></h1>
-          <p className={styles.lead}>Interactive lessons, a daily company puzzle and a workspace for building your own portfolio.</p>
+    <>
+      <section className={styles.spread} aria-labelledby="home-title">
+        <div className={styles.copy}>
+          <h1 id="home-title">Courses</h1>
+          <p>Learn how markets work, then build <Link href="/plan">your investment plan</Link>.</p>
           <div className={styles.actions}>
-            <Link href="/start" className={styles.pill}>Find where to start <Arrow /></Link>
-            <Link href="/courses" className={styles.pillOutline}>See both courses <Arrow /></Link>
+            <Link className={styles.action} href="/courses" data-next-line={!resume ? (loaded ? "ready" : "loading") : undefined}>
+              Explore courses <Arrow />
+            </Link>
+            {resume && (
+              <Link className={styles.secondary} href={resume.href} title={resume.title} data-next-line="ready">
+                {next ? "Continue learning" : course?.action}
+              </Link>
+            )}
           </div>
-          <HomeNextLine path={path} steps={steps} />
         </div>
-        {puzzle ? <HomePuzzle {...puzzle} /> : null}
-      </section>
-
-      <section className={styles.rates} aria-labelledby="rates-title">
-        <div className={styles.ratesCanvas}>
-          <p className={styles.tag}>Real data</p>
-          <h2 id="rates-title" className={styles.sectionTitle}>Banks’ overnight borrowing rate rose from 0.08% to 5.33% in 19 months</h2>
-          <div className={styles.ratesBody}>
-            <FedRateChart overview />
-            <aside className={styles.margin} aria-label="About this rate">
-              <div>
-                <h3>What it measures</h3>
-                <p>Overnight borrowing between banks. Changes can influence other borrowing rates.</p>
-              </div>
-              <div>
-                <h3>Where to learn it</h3>
-                <p>
-                  <Link href="/courses/finance-foundations#module-3">Fixed-income securities</Link>, module 3 of Finance Foundations, shows how a bond is priced from interest rates.
-                </p>
-              </div>
-            </aside>
-          </div>
+        <div className={styles.books} ref={books}>
+          <Link className={styles.finance} href="/courses/finance-foundations" aria-label="Finance Foundations" />
+          <Link className={styles.investment} href="/courses/investment-foundations" aria-label="Investment Foundations" />
         </div>
       </section>
 
-      <HomeContents />
-
-      <section className={styles.closing} aria-labelledby="closing-title">
-        <h2 id="closing-title" className={styles.closingTitle}>Not sure which course fits?</h2>
-        <p>Answer two questions to find out.</p>
-        <Link href="/start" className={styles.pill}>Find where to start <Arrow /></Link>
+      <section id="studio" className={styles.studio} aria-labelledby="studio-title">
+        <div className={styles.spread}>
+          <div className={styles.weights} aria-hidden="true">
+            <video ref={disc} muted playsInline disablePictureInPicture preload="auto" />
+          </div>
+          <div className={styles.copy}>
+            <h2 id="studio-title">Studio</h2>
+            <p>Research companies, estimate their value and build a practice portfolio.</p>
+            <div className={styles.actions}>
+              <Link className={styles.action} href="/studio">Open Studio <Arrow /></Link>
+            </div>
+          </div>
+        </div>
       </section>
-    </div>
+
+      <section id="reports" className={styles.spread} aria-labelledby="reports-title">
+        <div className={styles.copy}>
+          <h2 id="reports-title">Company reports</h2>
+          <p>Read annual and quarterly reports from the SEC, one section at a time.</p>
+          <div className={styles.actions}>
+            <Link className={styles.action} href="/studio/filings">Find a company <Arrow /></Link>
+          </div>
+        </div>
+        <div className={styles.report} aria-hidden="true">
+          <video ref={report} muted playsInline disablePictureInPicture preload="auto" />
+        </div>
+      </section>
+
+      <section id="puzzle" className={styles.puzzle} aria-labelledby="home-puzzle-title">
+        <div className={styles.puzzleSpread}>
+          <div className={styles.copy}>
+            <h2 id="home-puzzle-title">Six clues. <span>One company.</span></h2>
+            <div className={styles.actions}>
+              <Link className={styles.action} href="/daily" prefetch={false}>Play the daily puzzle <Arrow /></Link>
+            </div>
+          </div>
+          <canvas ref={coin} className={styles.coin} width="1240" height="1240" aria-hidden="true" />
+        </div>
+      </section>
+    </>
   );
 }

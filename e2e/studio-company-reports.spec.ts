@@ -33,6 +33,7 @@ test("company reports open inside the workspace, under Research", async ({ page 
   await expect(sections.getByRole("link", { name: "Research" })).toHaveAttribute("aria-current", "true");
 
   // Company reports sits inside Studio, so both match the path. Only one may be current.
+  await page.getByRole("banner").getByRole("button", { name: "Menu", exact: true }).click();
   const main = page.getByRole("navigation", { name: "Main navigation" });
   await expect(main.getByRole("link", { name: "Company reports" })).toHaveAttribute("aria-current", "page");
   await expect(main.getByRole("link", { name: "Studio", exact: true })).not.toHaveAttribute("aria-current", "page");

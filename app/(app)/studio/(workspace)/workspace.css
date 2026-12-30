@@ -1,7 +1,7 @@
 /*
  * Studio's own components were drawn for the dark theme with cyan accents,
  * which the light theme turns teal. Inside the workspace they take the site's
- * blue instead, so Studio matches every other page.
+ * ink colours instead, so Studio matches every other page.
  *
  * Scoped to .studio-app: nothing outside the workspace changes, and the
  * light-theme mappings in globals.css stay as they are for the lessons that
@@ -18,13 +18,13 @@
 
 .ops-theme-light .studio-app .border-accent-cyan\/25,
 .ops-theme-light .studio-app .border-accent-cyan\/30 {
-  border-color: rgb(0 102 204 / 0.28);
+  border-color: rgb(75 66 55 / 0.28);
 }
 
 .ops-theme-light .studio-app .border-accent-cyan\/40,
 .ops-theme-light .studio-app .border-accent-cyan\/50,
 .ops-theme-light .studio-app .hover\:border-accent-cyan\/50:hover {
-  border-color: rgb(0 102 204 / 0.55);
+  border-color: rgb(75 66 55 / 0.55);
 }
 
 .ops-theme-light .studio-app .bg-accent-cyan\/10,
@@ -34,7 +34,7 @@
 }
 
 .ops-theme-light .studio-app .hover\:bg-accent-cyan\/20:hover {
-  background-color: #d7e7fa;
+  background-color: var(--ops-accent-soft);
 }
 
 .ops-theme-light .studio-app .focus\:border-accent-cyan\/50:focus {
@@ -42,5 +42,142 @@
 }
 
 .ops-theme-light .studio-app .focus-visible\:ring-accent-cyan\/40:focus-visible {
-  --tw-ring-color: rgb(0 102 204 / 0.4);
+  --tw-ring-color: rgb(75 66 55 / 0.4);
+}
+
+
+
+/* Keep status colours and focus rings. Use the same rules on worktables and forms. */
+.site-shell[data-section="studio"] .studio-app h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.site-shell[data-section="studio"] .studio-app :is(.rounded-2xl,.rounded-xl,.rounded-lg, .glass-panel) {
+  border-radius: 1px;
+}
+.site-shell[data-section="studio"] .studio-app :is(button,a,summary).rounded-full {
+  border-radius: 2px;
+}
+.site-shell[data-section="studio"] .studio-app :is(.glass-panel, .bg-st-paper) {
+  box-shadow: none;
+}
+.studio-report-intro { border-bottom: 1px solid var(--ops-divider); padding-block: 16px 32px; }
+.site-shell[data-section="studio"] .studio-report-intro h1.ops-display {
+  font-size: clamp(38px,3.8vw,60px);
+  line-height: 1.02;
+  max-width: 14em;
+}
+.site-shell[data-section="studio"] .studio-report-intro p.ops-body {
+  max-width: 51ch;
+  color: var(--ops-text-secondary);
+  font-size: 15px;
+  line-height: 1.55;
+}
+@media (min-width: 760px) {
+  .studio-report-intro {
+    padding-right: 37%;
+    position: relative;
+    min-height: min(24vw, 265px);
+    display: grid;
+    align-content: center;
+  }
+}
+.site-shell[data-section="studio"] .studio-report-intro + form { padding-block: 4px; }
+.site-shell[data-section="studio"] .studio-report-intro + form button { border-radius: 1px; padding-inline: 20px; }
+@media (max-width: 600px) {
+  .studio-report-intro + form label { flex: 1 1 128px; }
+  .studio-report-intro + form input { width: 100%; }
+}
+
+.site-shell[data-section="studio"] .report-examples > a > div:first-child {
+  font: 400 24px/1.15 var(--font-display);
+  letter-spacing: -.03em;
+}
+.site-shell[data-section="studio"] .report-examples > a:hover > div:first-child { color: var(--brass); }
+.site-shell[data-section="studio"] .studio-report-intro + form input {
+  background-color: transparent;
+  border-width: 0 0 1px;
+  padding-inline: 0;
+}
+
+/* Leave space for Find beside the reader's search field on a narrow phone. */
+.studio-app form[role="search"] { min-width: 0; max-width: 100%; }
+.studio-app form[role="search"] label { min-width: 0; }
+.studio-app form[role="search"] button { flex-shrink: 0; }
+
+.studio-selector {
+  display: block;
+  flex: none;
+  width: 38px;
+  aspect-ratio: 1;
+  background: url("/brand/atlas/selector.webp") center / contain no-repeat;
+}
+.studio-selector > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("/brand/atlas/hand.webp") center / contain no-repeat;
+}
+.studio-index > .studio-selector { display: none; }
+.studio-mark {
+  flex: none;
+  width: 2em;
+  font: 400 14px/1 var(--font-display);
+  color: var(--ops-text-tertiary);
+}
+.studio-index a:is([aria-current],:hover,:focus-visible) .studio-mark { color: var(--brass); }
+@media (min-width: 1024px) and (min-height: 685px) {
+  .studio-index > .studio-selector {
+    display: block;
+    width: min(20vh, 182px);
+    margin: -8px auto 12px;
+  }
+}
+.studio-object {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  pointer-events: none;
+  background: center / contain no-repeat;
+}
+.studio-object video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.studio-object[data-study="allocation"] {
+  width: 108%;
+  margin-inline: -4%;
+  background-image: url("/brand/atlas/portfolio.webp");
+}
+.studio-object[data-study="report"] {
+  width: min(52%, 175px);
+  margin: 0 auto;
+  background-image: url("/brand/atlas/annual-report.webp");
+}
+.studio-object[data-study="report"] video {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  max-width: none;
+  height: 110%;
+}
+@media (min-width: 760px) {
+  .studio-object[data-study="report"] {
+    position: absolute;
+    width: 35%;
+    top: 50%;
+    right: 1%;
+    transform: translateY(-50%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-object video[data-started] { opacity: 1; }
+  .studio-index a { transition: color .2s, background .2s; }
+  .studio-index a .studio-mark { transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+  .studio-index a:is(:hover,:focus-visible) .studio-mark { transform: translateX(4px); }
+  .studio-app .report-examples > a > div:first-child { transition: transform .3s; }
+  .studio-app .report-examples > a:is(:hover,:focus-visible) > div:first-child { transform: translateX(5px); }
 }

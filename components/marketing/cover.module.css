@@ -1,0 +1,276 @@
+/* Each subject gets a single short caption with its own illustration. */
+.spread, .puzzle {
+  display: grid;
+  align-items: center;
+  min-height: clamp(530px, 78svh, 960px);
+  padding-block: clamp(62px, 8svh, 120px);
+  color: var(--ops-text-primary);
+}
+
+.spread {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: min(5vw, 88px);
+  width: min(86%, 1350px);
+  margin-inline: auto;
+}
+
+.copy { max-width: 100%; min-width: 0; }
+.spread > .copy:first-child { padding-left: clamp(0px, 3vw, 50px); }
+
+.copy h1, .copy h2 {
+  margin: 0;
+  font: 400 clamp(58px, 6.5vw, 112px)/.98 var(--font-display);
+  letter-spacing: -.052em;
+  text-wrap: balance;
+}
+
+.copy p {
+  margin: clamp(20px, 1.65vw, 30px) 0 0;
+  font-size: clamp(16px, 1.19vw, 21px);
+  line-height: 1.54;
+  max-width: 35ch;
+  text-wrap: pretty;
+  color: var(--caption, var(--ops-text-secondary));
+}
+
+.copy p a {
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.copy p a:hover { color: var(--brass); }
+
+.books {
+  position: relative;
+  display: flex;
+  align-items: center;
+  aspect-ratio: 1.43;
+  margin-inline: -2%;
+  isolation: isolate;
+}
+
+.books a {
+  display: block;
+  width: 51%;
+  flex: none;
+  aspect-ratio: 20 / 23;
+  background: center / contain no-repeat;
+  position: relative;
+}
+
+.books .finance {
+  background-image: url("/brand/atlas/finance-volume.webp");
+  transform: translateY(-6%) rotate(-6deg);
+}
+.books .investment {
+  background-image: url("/brand/atlas/investment-volume.webp");
+  margin-left: -3%;
+  transform: translateY(6%) rotate(5deg);
+}
+
+.studio, .puzzle {
+  --action-fill: var(--print-white);
+  --action-text: var(--sea);
+  --caption: var(--print-grey);
+  background: var(--sea);
+}
+.studio .spread, .puzzle { color: var(--print-white); }
+.studio { --pose: url("/brand/spring/leap.svg"); }
+.studio .copy { margin-left: 5%; }
+.weights, .report { position: relative; width: 100%; aspect-ratio: 5 / 4; }
+.weights { background: url("/brand/atlas/portfolio.webp") center / contain no-repeat; }
+.weights video, .report video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+.report { background: url("/brand/atlas/annual-report.webp") center / contain no-repeat; width: 88%; justify-self: center; }
+/* The raised corner and the open spread extend beyond the closed cover. */
+.report video { inset: -5%; width: 110%; max-width: none; height: 110%; }
+
+.puzzle {
+  --pose: url("/brand/spring/ride.svg");
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(400px, 61svh, 860px);
+  padding: clamp(30px, 4.5svh, 82px) var(--coast-edge);
+  background: var(--sea) url("/brand/atlas/foam.jpg") center 56% / cover no-repeat;
+}
+.puzzle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--photo-shade);
+  z-index: -1;
+}
+.puzzleSpread {
+  width: min(100%, 1350px);
+  margin-inline: auto;
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.puzzle .copy { padding-left: min(3vw, 50px); }
+.coin {
+  display: block;
+  width: min(35vw, 52svh, 550px);
+  aspect-ratio: 1;
+  height: auto;
+  justify-self: center;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 16px var(--photo-shade));
+  background: url("/brand/atlas/puzzle-face.webp") center / 77% no-repeat;
+}
+.coin[data-painted] { background-image: none; }
+.puzzle h2 { font-size: clamp(50px, 5.6vw, 96px); }
+.puzzle h2 span { display: block; }
+.puzzle .actions { margin-top: clamp(30px, 3vw, 50px); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px clamp(20px, 2.3vw, 40px);
+  margin-top: clamp(22px, 2.1vw, 34px);
+  font-size: clamp(14px, 1.03vw, 17px);
+}
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(48px, 3.5em);
+}
+
+.action {
+  gap: clamp(18px, 2.1vw, 36px);
+  padding: 0 1.35em;
+  background: var(--action-fill, var(--ops-text-primary));
+  color: var(--action-text, var(--ops-bg));
+  border: 1px solid transparent;
+  text-decoration: none;
+}
+
+.mark {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+}
+
+.mark svg, .mark::after { grid-area: 1 / 1; }
+
+.mark::after {
+  content: "";
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  mask: var(--pose, url("/brand/spring/read.svg")) center / contain no-repeat;
+  background: currentColor;
+}
+
+.secondary {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+
+.copy a:focus-visible, .books a:focus-visible {
+  outline: 2px solid var(--action-fill, var(--brass));
+  outline-offset: 5px;
+}
+
+.secondary:is(:hover, :focus-visible) { color: var(--brass); }
+.action:is(:hover, :focus-visible) { background: var(--brass); color: var(--print-white); }
+.action:is(:hover, :focus-visible) .mark svg { opacity: 0; }
+.action:is(:hover, :focus-visible) .mark::after { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .action, .secondary { transition: color .25s, background-color .25s; }
+  .mark svg, .mark::after { transition: transform .32s cubic-bezier(.22,.76,.25,1), opacity .2s; }
+  .mark::after { transform: translate(-8px, 4px) rotate(-15deg); }
+  .action:is(:hover, :focus-visible) .mark svg { transform: translateX(8px); }
+  .action:is(:hover, :focus-visible) .mark::after { transform: none; }
+  /* Keep the scroll pose separate from the lift on hover and keyboard focus. */
+  .books .finance {
+    translate: calc(31% * var(--finance-offset, 0)) calc(6% * var(--finance-offset, 0));
+    rotate: calc(12deg * var(--finance-offset, 0));
+  }
+  .books .investment {
+    translate: calc(-27% * var(--investment-offset, 0)) calc(-2% * var(--investment-offset, 0));
+    rotate: calc(-10deg * var(--investment-offset, 0));
+  }
+  .weights video[data-ready], .report video[data-ready] { opacity: 1; }
+  /* Use a high-resolution print at rest so small figures stay sharp on narrow screens. */
+  .report:has(video[data-ready="end"])::after {
+    content: "";
+    position: absolute;
+    inset: -5%;
+    pointer-events: none;
+    background: url("/brand/atlas/report-spread.webp") center / contain no-repeat;
+  }
+  .books a, .report, .weights { transition: transform .55s cubic-bezier(.22,.76,.25,1); }
+  .finance:focus-visible { z-index: 1; }
+  .finance:is(:hover, :focus-visible) { transform: translateY(-12%) rotate(-3deg); }
+  .investment:is(:hover, :focus-visible) { transform: translateY(-1%) rotate(2deg); }
+  .spread:has(.action:is(:hover, :focus-visible)) .report { transform: rotate(1.5deg) translateY(-5px); }
+  .spread:has(.action:is(:hover, :focus-visible)) .weights { transform: translateY(-6px); }
+}
+
+@media (max-width: 1040px) {
+  .spread { gap: 3vw; width: 91%; }
+  .spread > .copy:first-child { padding-left: 1vw; }
+  .actions { column-gap: 20px; }
+  .action { padding-inline: 1em; gap: 12px; }
+  .report { width: 100%; }
+}
+
+@media (max-width: 740px), (max-width: 970px) and (orientation: portrait) {
+  .spread {
+    grid-template-columns: minmax(0,1fr);
+    align-content: center;
+    justify-items: center;
+    gap: clamp(24px, 4svh, 52px);
+    width: 88%;
+    min-height: 82svh;
+    padding-block: clamp(52px, 7svh, 92px);
+  }
+  .spread > .copy:first-child, .puzzle .copy { padding-left: 0; }
+  .spread .copy, .puzzle .copy { width: min(100%, 448px); margin: 0 auto; }
+  .books, .weights, .report { grid-row: 1; width: min(87vw, 52svh, 490px); }
+  .report { width: min(72vw, 43svh, 420px); }
+  .copy h1, .copy h2 { font-size: clamp(42px, 12.4vw, 68px); }
+  .copy p { margin-top: 16px; }
+  .actions { gap: 8px 18px; }
+  .puzzle { min-height: 55svh; padding: clamp(32px, 5svh, 60px) 6%; }
+  .puzzleSpread { grid-template-columns: minmax(0, 1fr); gap: clamp(14px, 2.5svh, 32px); }
+  .coin { grid-row: 1; width: min(76vw, 36svh, 340px); }
+}
+
+@media (max-width: 380px) {
+  .actions { column-gap: 12px; font-size: 13px; }
+  .action { gap: 8px; padding-inline: 12px; }
+}
+
+@media (min-width: 560px) and (max-height: 550px) and (orientation: landscape) {
+  .spread {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    width: 90%;
+    gap: 5vw;
+    padding-block: 32px;
+    min-height: 94svh;
+  }
+  .books, .weights, .report { grid-row: auto; width: 100%; }
+  .copy h1, .copy h2 { font-size: clamp(39px, 6vw, 62px); }
+  .actions { gap: 4px 15px; margin-top: 14px; font-size: 13px; }
+  .action { gap: 8px; }
+  .copy p { font-size: 15px; margin-top: 12px; }
+  .puzzle { min-height: 85svh; padding-block: 34px; }
+  .puzzleSpread { grid-template-columns: 55% 45%; gap: 0; }
+  .coin { grid-row: auto; width: min(36vw, 65svh); }
+}

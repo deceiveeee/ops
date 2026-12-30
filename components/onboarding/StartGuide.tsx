@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { GUIDE_QUESTIONS } from "@/lib/onboarding/questions";
 import { useOnboarding } from "@/lib/onboarding/store";
-import type { FirstSteps, GuideGoal, GuideStart, QuestionId } from "@/lib/onboarding/types";
+import type { FirstSteps, GuideGoal, GuideStart } from "@/lib/onboarding/types";
+import GuideCompass, { destinationNames } from "./GuideCompass";
 import styles from "./start-guide.module.css";
 
 const STEPS = 3;
@@ -36,7 +37,10 @@ export default function StartGuide({ steps, retake }: { steps: FirstSteps; retak
 
   // Move focus to the new question after Next or Back, not on first load.
   useEffect(() => {
-    if (moved.current) heading.current?.focus();
+    if (!moved.current) return;
+    heading.current?.focus({ preventScroll: true });
+    // On small screens Next may have been below the fold. Keep the dial in view.
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
   }, [index]);
 
   const go = (next: number) => {
@@ -45,20 +49,73 @@ export default function StartGuide({ steps, retake }: { steps: FirstSteps; retak
     setIndex(next);
   };
 
-  if (index === null) return <div className={styles.page} aria-busy="true" />;
+  const answers = guide.snapshot?.answers ?? {};
+  const destination = index === 2 ? guide.firstStep ?? "finance-foundations" : null;
+  const question = index === null ? undefined : GUIDE_QUESTIONS[index];
+  const chosen = question && answers[question.id];
+  const explains = question?.options.find((option) => option.id === chosen)?.explains;
 
-  if (index === 2) {
-    const id = guide.firstStep ?? "finance-foundations";
-    const first = steps[id];
-    return (
-      <div className={styles.page}>
-        <div className={styles.sheet}>
-          <p className={styles.count}>Find where to start · Step 3 of {STEPS}</p>
-          <h1 ref={heading} tabIndex={-1} className={styles.title}>Your first step</h1>
-          <div className={styles.first}>
-            <p className={styles.firstTitle}>{first.title}</p>
-            <Link href={first.href} className={styles.pill}>{first.action} <span aria-hidden="true">→</span></Link>
+  const next = () => {
+    if (!chosen) { setMissing(true); return; }
+    if (index === 1) { guide.complete(); go(2); return; }
+    go(1);
+  };
+
+  return (
+    <>
+      <div className={styles.page} aria-busy={index === null}>
+        {index !== null && (
+          <div className={styles.sheet}>
+            <p className={styles.count}>Find where to start · Step {index + 1} of {STEPS}</p>
+            <h1 ref={heading} tabIndex={-1} id={question && `guide-${question.id}`} className={destination ? styles.resultHeading : styles.title}>
+              {question?.prompt ?? "Your first step"}
+            </h1>
+            {destination ? (
+              <>
+                <div className={styles.first}>
+                  <div className={styles.firstCopy} data-volume={destination}>
+                    <span className="bound-volume" aria-hidden="true" />
+                    <p className={styles.firstName}>{destinationNames[destination]}</p>
+                    <p className={styles.firstTitle}>{steps[destination].title}</p>
+                  </div>
+                  <Link href={steps[destination].href} className={styles.pill}>
+                    {steps[destination].action} <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+                <div className={styles.actions}>
+                  <button type="button" className={styles.textButton} onClick={() => { guide.reopen(); go(0); }}>Change my answers</button>
+                </div>
+              </>
+            ) : question && (
+              <>
+                <div role="radiogroup" aria-labelledby={`guide-${question.id}`} className={styles.options}>
+                  {question.options.map((option) => (
+                    <label key={option.id} className={styles.option}>
+                      <input
+                        type="radio"
+                        name={question.id}
+                        value={option.id}
+                        checked={chosen === option.id}
+                        onChange={() => { setMissing(false); guide.setAnswer(question.id, option.id as GuideGoal | GuideStart); }}
+                      />
+                      <span>{option.label}</span>
+                    </label>
+                  ))}
+                </div>
+                <p className={styles.explains} aria-live="polite">{explains ?? ""}</p>
+                {missing ? <p className={styles.error} role="alert">Pick one to continue.</p> : null}
+                <div className={styles.actions}>
+                  <button type="button" className={styles.pill} onClick={next}>Next <span aria-hidden="true">→</span></button>
+                  {index > 0 ? <button type="button" className={styles.textButton} onClick={() => go(index - 1)}>Back</button> : null}
+                </div>
+              </>
+            )}
           </div>
+        )}
+      </div>
+      <GuideCompass choice={chosen ?? (index === 1 ? answers.goal : undefined)} destination={destination} />
+      {destination && (
+        <section className={styles.further}>
           <h2 className={styles.subTitle}>How the site fits together</h2>
           <ol className={styles.path}>
             <li><Link href="/courses/finance-foundations">Finance Foundations</Link><span>How value, risk, markets and portfolios connect. Start here if finance is new to you.</span></li>
@@ -68,50 +125,9 @@ export default function StartGuide({ steps, retake }: { steps: FirstSteps; retak
             <Link href="/studio">Studio</Link> and the <Link href="/daily">daily puzzle</Link> are open at any time, with no course needed.
             Your answers and progress are saved in this browser. An account is optional; it carries your finished lessons to another device.
           </p>
-          <div className={styles.actions}>
-            <button type="button" className={styles.textButton} onClick={() => { guide.reopen(); go(0); }}>Change my answers</button>
-            <Link href="/courses" className={styles.textLink}>See both courses</Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const question = GUIDE_QUESTIONS[index];
-  const chosen = guide.snapshot?.answers[question.id as QuestionId];
-  const explains = question.options.find((option) => option.id === chosen)?.explains;
-  const next = () => {
-    if (!chosen) { setMissing(true); return; }
-    if (index === 1) { guide.complete(); go(2); return; }
-    go(index + 1);
-  };
-
-  return (
-    <div className={styles.page}>
-      <div className={styles.sheet}>
-        <p className={styles.count}>Find where to start · Step {index + 1} of {STEPS}</p>
-        <h1 ref={heading} tabIndex={-1} id={`guide-${question.id}`} className={styles.title}>{question.prompt}</h1>
-        <div role="radiogroup" aria-labelledby={`guide-${question.id}`} className={styles.options}>
-          {question.options.map((option) => (
-            <label key={option.id} className={styles.option}>
-              <input
-                type="radio"
-                name={question.id}
-                value={option.id}
-                checked={chosen === option.id}
-                onChange={() => { setMissing(false); guide.setAnswer(question.id, option.id as GuideGoal | GuideStart); }}
-              />
-              <span>{option.label}</span>
-            </label>
-          ))}
-        </div>
-        <p className={styles.explains} aria-live="polite">{explains ?? ""}</p>
-        {missing ? <p className={styles.error} role="alert">Pick one to continue.</p> : null}
-        <div className={styles.actions}>
-          <button type="button" className={styles.pill} onClick={next}>Next <span aria-hidden="true">→</span></button>
-          {index > 0 ? <button type="button" className={styles.textButton} onClick={() => go(index - 1)}>Back</button> : null}
-        </div>
-      </div>
-    </div>
+          <Link href="/courses" className={styles.textLink}>See both courses</Link>
+        </section>
+      )}
+    </>
   );
 }

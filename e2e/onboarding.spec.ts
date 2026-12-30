@@ -82,19 +82,19 @@ test.describe("Greetings", () => {
   // What to do next is the line under the buttons, not part of the hello.
   const nextLine = (page: Page) => page.locator('[data-next-line="ready"]');
 
-  test("the homepage greets a first-time visitor by the time of day and points to the guide", async ({ page }) => {
+  test("the cinema preview greets a first-time visitor by the time of day and points to the guide", async ({ page }) => {
     await page.clock.setFixedTime(at(9));
-    await page.goto("/");
+    await page.goto("/cinema");
     await expect(greeting(page)).toHaveText("Good morning, and welcome.");
     await expect(nextLine(page)).toHaveText("Two questions, then your first step. Free, and no account needed.");
   });
 
-  test("after the guide, the homepage offers the first step it chose", async ({ page }) => {
+  test("after the guide, the cinema preview offers the first step it chose", async ({ page }) => {
     await page.clock.setFixedTime(at(14));
     await page.goto("/start");
     await answer(page, "Look inside a real company");
     await answer(page, "I am new to finance");
-    await page.goto("/");
+    await page.goto("/cinema");
     await expect(greeting(page)).toHaveText("Good afternoon, welcome back.");
     await expect(nextLine(page)).toHaveText("Your first step: Play today's puzzle");
     await expect(nextLine(page).getByRole("link", { name: "Play today's puzzle" })).toHaveAttribute("href", "/daily");
@@ -105,7 +105,7 @@ test.describe("Greetings", () => {
     const done = steps.findIndex((step) => step.requires[0] === "present-value-cashflows-assets-npv");
     const next = steps[done + 1];
     await page.clock.setFixedTime(at(21));
-    await page.goto("/");
+    await page.goto("/cinema");
     await page.evaluate(([key, slug]) => localStorage.setItem(key, JSON.stringify({ [slug]: true })), [steps[done].key, steps[done].requires[0]]);
     await page.reload();
     await expect(greeting(page)).toHaveText("Good evening, welcome back.");
@@ -118,4 +118,32 @@ test.describe("Greetings", () => {
     await page.goto("/studio");
     await expect(page.getByRole("heading", { level: 1, name: "Good evening. What should we work on?" })).toBeVisible();
   });
+});
+
+test("a puzzle recommendation does not duplicate the game button", async ({ page }) => {
+  await page.goto("/start");
+  await answer(page, "Look inside a real company");
+  await answer(page, "I am new to finance");
+  await page.goto("/");
+  await expect(page.locator('[data-next-line="ready"]')).toHaveText("Explore courses");
+  await expect(page.locator('main a[href="/daily"]')).toHaveCount(1);
+});
+
+test("the course link uses the guide and then resumes saved work", async ({ page }) => {
+  await page.goto("/start");
+  await answer(page, "Learn how investing works");
+  await answer(page, "I am new to finance");
+  await page.goto("/");
+  const link = page.locator('[data-next-line="ready"]');
+  await expect(link).toHaveText("Start lesson 1");
+  await expect(link).toHaveAttribute("href", "/lessons/what-is-finance-value-time-risk");
+  const path = learningPath()["finance-foundations"];
+  const index = path.findIndex((step) => step.requires[0] === "present-value-cashflows-assets-npv");
+  const completed = path[index];
+  await page.evaluate(({ key, requires }) => localStorage.setItem(key, JSON.stringify({ [requires[0]]: true })), completed);
+  await page.reload();
+  await expect(link).toHaveText("Continue learning");
+  await expect(page.getByRole("link", { name: "Explore courses" })).toHaveAttribute("href", "/courses");
+  await expect(link).toHaveAttribute("href", path[index + 1].href);
+  await expect(link).toHaveAttribute("title", path[index + 1].title);
 });

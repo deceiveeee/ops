@@ -49,7 +49,7 @@ export default function HomeContents() {
         {entries.map((entry, index) => (
           <li key={entry.href}>
             <Link href={entry.href} className={styles.entry}>
-              <span className={styles.entryNum} aria-hidden="true">{index + 1}</span>
+              <span className={styles.entryNum} aria-hidden="true"><span>{index + 1}</span></span>
               <span className={styles.entryName}>{entry.name}</span>
               <span className={styles.entryText}>{entry.text}</span>
               <span className={styles.entryMeta}>{entry.meta}</span>

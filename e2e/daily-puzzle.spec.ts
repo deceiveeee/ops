@@ -158,6 +158,7 @@ test("past puzzles list how each went without naming an answer", async ({ page }
 
 test("today's puzzle is in the main navigation and opens", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("banner").getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Daily puzzle" }).click();
   // Generous for the dev server, which compiles the page on its first visit.
   await expect(page).toHaveURL(/\/daily$/, { timeout: 30_000 });

@@ -169,9 +169,9 @@ export default function GoalsWorkspace({ plan, calculation, update }: StageProps
               : <>
                 <div className={styles.amountHeadline}><span>After setting cash aside</span><strong>{usdWhole(available)}</strong><p>Available to plan your investments</p></div>
                 <svg className={styles.moneyDiagram} viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true">
-                  <defs><pattern id="cash-reserve-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8 8 0" stroke="#818878" strokeWidth="2" /></pattern></defs>
-                  <rect x="0" y="0" width="400" height="46" rx="8" fill="#424a3d" />
-                  <rect x="0" y="0" width={400 * (1 - reserveShare)} height="46" rx="8" fill={budget > 0 ? "#d5f39e" : "#424a3d"} />
+                  <defs><pattern id="cash-reserve-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8 8 0" stroke="#b5ac9c" strokeWidth="2" /></pattern></defs>
+                  <rect x="0" y="0" width="400" height="46" rx="1" fill="#494640" />
+                  <rect x="0" y="0" width={400 * (1 - reserveShare)} height="46" rx="1" fill={budget > 0 ? "var(--reporting-paper)" : "#494640"} />
                   <rect x={400 * (1 - reserveShare)} y="0" width={400 * reserveShare} height="46" fill="url(#cash-reserve-hatch)" />
                 </svg>
                 <dl className={styles.moneyLegend}><div><dt><i />For investments</dt><dd>{usdWhole(available)}</dd></div><div><dt><i />Cash set aside</dt><dd>{usdWhole(cashReserve)}</dd></div></dl>

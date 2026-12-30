@@ -1,4 +1,6 @@
+import ClueMedal from "@/components/daily/ClueMedal";
 import type { Metadata } from "next";
+import AmbientFilm from "@/components/layout/AmbientFilm";
 import Link from "next/link";
 import PastPuzzles from "@/components/daily/PastPuzzles";
 import styles from "@/components/daily/daily.module.css";
@@ -22,15 +24,17 @@ export default function PastPuzzlesPage() {
   }));
   return (
     <div className={styles.page}>
-      <header>
+      <header className="puzzle-front">
+        <AmbientFilm name="tide" />
+        <ClueMedal />
         <p className={styles.eyebrow}>
           <Link href="/daily" className="underline underline-offset-4">
-            Today&apos;s puzzle
+            Latest puzzle
           </Link>
         </p>
-        <h1 className={styles.title}>Past puzzles</h1>
+        <h1 className={styles.title}>Past <em>puzzles</em></h1>
         <p className={styles.lead}>
-          Every puzzle so far, newest first. A new one opens each day at midnight, New York time. How you did is kept in this browser.
+          Every puzzle so far, newest first. How you did is kept in this browser.
         </p>
       </header>
       {puzzles.length ? <PastPuzzles puzzles={puzzles} /> : <p className={styles.lead}>The first puzzle has not opened yet.</p>}

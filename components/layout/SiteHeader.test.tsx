@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SessionProvider } from "@/lib/supabase/session";
 import { ProgressProvider } from "@/lib/progress/store";
@@ -42,6 +42,7 @@ function renderHeader({ guestOnly = false } = {}) {
 describe("SiteHeader public beta navigation", () => {
   it("exposes only complete beta surfaces", () => {
     renderHeader();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     expect(screen.getAllByText("Courses").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Your plan").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Company reports").length).toBeGreaterThan(0);
@@ -103,12 +104,49 @@ describe("SiteHeader public beta navigation", () => {
   });
 });
 
+describe("Spring brand", () => {
+  it("animates the complete homepage logo only when the visitor allows motion", () => {
+    route.pathname = "/";
+    renderHeader();
+    const home = screen.getByRole("link", { name: "Investing Studio home" });
+    expect(home).toHaveAttribute("href", "/");
+    const intro = home.querySelector("picture source");
+    expect(intro).toHaveAttribute("media", "(prefers-reduced-motion: no-preference)");
+    expect(intro).toHaveAttribute("type", "image/webp");
+    expect(intro).toHaveAttribute("srcset", "/brand/spring/one-dot.webp");
+    const fallback = within(home).getByRole("img", { name: "Investing Studio" });
+    expect(fallback).toHaveAttribute("src", "/brand/spring/one-dot.svg");
+    expect(fallback).toHaveAttribute("width", "142");
+    expect(fallback).toHaveAttribute("height", "66");
+    expect(home.querySelectorAll("img")).toHaveLength(1);
+  });
+
+  it.each([
+    ["/courses", "read"],
+    ["/lessons/example", "read"],
+    ["/studio", "ride"],
+    ["/daily/1", "leap"],
+    ["/plan", "rest"],
+  ])("keeps a home link and the correct static pose on %s", (pathname, pose) => {
+    route.pathname = pathname;
+    renderHeader();
+    const home = screen.getByRole("link", { name: "Investing Studio home" });
+    expect(home).toHaveAttribute("href", "/");
+    expect(home.querySelector("img")).toHaveAttribute("src", "/brand/spring/" + pose + ".svg");
+    expect(within(home).getByRole("img", { name: "Investing Studio" })).toHaveAttribute(
+      "src", "/brand/spring/wordmark.svg",
+    );
+    expect(home.querySelector("source")).toBeNull();
+  });
+});
+
 describe("SiteHeader current page", () => {
   // Company reports lives inside Studio, so both links match its path. A header
   // that marked both would tell a screen-reader user they are in two places.
   it("marks only Company reports as current on a report, though it sits under Studio", () => {
     route.pathname = "/studio/filings/0001666138/0001628280-25-054049";
     renderHeader();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     const main = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(main).getByRole("link", { name: "Company reports" })).toHaveAttribute("href", "/studio/filings");
     expect(within(main).getByRole("link", { name: "Company reports" })).toHaveAttribute("aria-current", "page");
@@ -118,6 +156,7 @@ describe("SiteHeader current page", () => {
   it("still marks Studio as current everywhere else in Studio", () => {
     route.pathname = "/studio/investigate";
     renderHeader();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     const main = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(main).getByRole("link", { name: "Studio" })).toHaveAttribute("aria-current", "page");
     expect(within(main).getByRole("link", { name: "Company reports" })).not.toHaveAttribute("aria-current");

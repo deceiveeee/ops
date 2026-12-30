@@ -1,0 +1,243 @@
+/* The same bound volumes follow the reader from the index to the lesson. */
+.bound-volume {
+  display: block;
+  aspect-ratio: 20 / 23;
+  width: 100%;
+  background: url("/brand/atlas/finance-volume.webp") center / contain no-repeat;
+}
+[data-volume="investment-foundations"] .bound-volume {
+  background-image: url("/brand/atlas/investment-volume.webp");
+}
+.site-shell[data-section="lessons"] .site-main a[data-volume] {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+[data-section="lessons"] a[data-volume] .bound-volume {
+  width: clamp(35px, 3.3vw, 48px);
+  flex: none;
+  transform: rotate(-8deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-section="lessons"] a[data-volume] .bound-volume { transition: transform .55s ease; }
+  [data-section="lessons"] a[data-volume]:is(:hover,:focus-visible) .bound-volume { transform: rotate(0) translateY(-4px); }
+}
+@media (max-width: 580px) {
+  .site-shell[data-section="lessons"] .site-main a[data-volume] { font-size: 12px; gap: 6px; }
+}
+
+/* One turn per published clue. The text, archive and film controls keep
+   their own space, even if the motion is disabled. */
+.clue-medal {
+  pointer-events: none;
+  position: absolute;
+  top: calc(50% + 24px);
+  right: calc(var(--coast-edge) + 8%);
+  width: min(28vw, 88%, 310px);
+  max-height: 94%;
+  object-fit: contain;
+  transform: translateY(-50%);
+  background: url("/brand/atlas/puzzle-face.webp") center / 77% auto no-repeat;
+}
+.clue-medal[data-painted] { background-image: none; }
+@media (min-width: 761px) {
+  .puzzle-front :is(h1, p:last-child) { max-width: min(61%, 35em); }
+  .puzzle-front .clue-medal { width: min(26vw, 305px); height: calc(100% - 54px); }
+}
+@media (max-width: 760px) {
+  .clue-medal {
+    right: 2%;
+    top: calc(50% + 14px);
+    width: min(26vw, 134px);
+    height: min(26vw, 134px);
+    max-height: calc(100% - 138px);
+  }
+  .puzzle-front h1 { max-width: min(72%, 9em); text-wrap: balance; }
+  .puzzle-front p:last-child { max-width: 72%; }
+  .puzzle-front > p:first-of-type { width: fit-content; }
+  .puzzle-front .ambient-control { bottom: 10px; }
+}
+
+/* A narrow panorama leaves the working space and its scroll position intact. */
+@media screen {
+  .site-shell[data-edition="coast"]:is([data-section="studio"],[data-section="lessons"]) > .site-header {
+    color: var(--print-white);
+    background: var(--sea);
+    box-shadow: none;
+  }
+  .site-shell:is([data-section="studio"],[data-section="lessons"]) > .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/brand/atlas/headland.jpg") center 59% / cover;
+    filter: saturate(.62) brightness(.49);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .site-shell[data-section="lessons"] > .site-header::before {
+    background-image: url("/brand/atlas/surf.jpg");
+    background-position: center 45%;
+  }
+  .site-shell[data-edition]:is([data-section="studio"],[data-section="lessons"]) .site-header .site-brand img {
+    filter: brightness(0) invert(1);
+  }
+}
+
+/* The menu is a small illustrated index. Previews change on keyboard focus too. */
+.menu-plate { display: none; }
+.site-shell[data-edition="coast"] > .site-header:has(#site-mobile-nav)::after {
+  content: "";
+  position: fixed;
+  inset: var(--mast-height) 0 0;
+  background: var(--photo-shade);
+  z-index: -1;
+  pointer-events: none;
+}
+.site-shell[data-edition="coast"] .site-header .site-mobile-nav :is(a,button) {
+  flex-shrink: 0;
+  font: 400 clamp(24px, 2.15vw, 33px)/1.08 var(--font-display);
+  letter-spacing: -.035em;
+  border-color: var(--ops-divider);
+}
+.site-shell[data-edition="coast"] .site-header .site-mobile-nav :is(a,button):is(:hover,:focus-visible) {
+  background: none;
+  color: var(--brass);
+  text-decoration: none;
+}
+.site-shell[data-edition="coast"] .site-header .site-mobile-nav :is(a,button):focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+@media (min-width: 800px) and (min-height: 590px) {
+  .site-shell[data-edition="coast"] .site-header .site-mobile-nav {
+    width: min(76vw, 755px);
+    padding: 26px clamp(28px,3.2vw,48px) 26px min(40vw, 390px);
+  }
+  .menu-plate {
+    display: block;
+    position: absolute;
+    width: 46%;
+    inset: 0 auto 0 0;
+    overflow: hidden;
+    background: var(--ops-surface-2);
+  }
+  .menu-plate::before, .menu-plate::after {
+    position: absolute;
+    content: "";
+    inset: 0;
+    background: center / cover no-repeat url("/brand/atlas/isles.jpg");
+  }
+  .menu-plate::before { filter: saturate(.78) brightness(.7); }
+  .menu-plate::after { background-image: none; }
+  .site-mobile-nav:has(a[href="/courses"]:is(:hover,:focus-visible)) .menu-plate::after {
+    background: url("/brand/atlas/finance-volume.webp") 9% 41% / 49% auto no-repeat,
+                url("/brand/atlas/investment-volume.webp") 92% 60% / 49% auto no-repeat;
+    transform: rotate(-8deg);
+  }
+  .site-mobile-nav:has(a[href="/studio"]:is(:hover,:focus-visible)) .menu-plate::after {
+    background: url("/brand/atlas/portfolio.webp") center / 94% auto no-repeat var(--sea);
+  }
+  .site-mobile-nav:has(a[href="/studio/filings"]:is(:hover,:focus-visible)) .menu-plate::after {
+    background: url("/brand/atlas/report-spread.webp") center / 97% auto no-repeat var(--ops-bg);
+  }
+  .site-mobile-nav:has(a[href="/plan"]:is(:hover,:focus-visible)) .menu-plate::after {
+    background-image: url("/brand/cinema/strata.jpg");
+  }
+  .site-mobile-nav:has(a[href="/daily"]:is(:hover,:focus-visible)) .menu-plate::after {
+    background: url("/brand/atlas/puzzle-face.webp") center / 57% auto no-repeat;
+    transform: rotate(-8deg);
+  }
+  .site-mobile-nav:has(a[href="/login"]:is(:hover,:focus-visible)) .menu-plate::after {
+    background-image: url("/brand/atlas/sunset.jpg");
+  }
+}
+
+/* Documents use a running rule like the ribbon sewn into each course book. */
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .site-shell:is([data-section="lessons"],[data-section="legal"],[data-section="plan"]) .site-main::after {
+      position: fixed;
+      z-index: 40;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      pointer-events: none;
+      content: "";
+      background: var(--brass);
+      transform-origin: left;
+      animation: reading-line linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes reading-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.portfolio-document details { position: relative; }
+.portfolio-document details::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--brass);
+  width: 2px;
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.portfolio-document details[open]::before { transform: scaleY(1); }
+.portfolio-document summary:is(:hover,:focus-visible) h2 { color: var(--brass); }
+.site-shell .portfolio-document summary h2.ops-section-title { font-size: clamp(20px, 2vw, 30px); line-height: 1.12; }
+.site-shell .portfolio-document summary span.rounded-full { border: 0; background: transparent; }
+[data-section="access"] .site-main::before { content: none; }
+.access-film { position: relative; align-self: stretch; isolation: isolate; background: var(--sea); }
+.access-film .ambient-frame { object-position: 42% center; }
+.access-film .ambient-control { right: var(--mast-edge); background: var(--photo-shade); }
+.site-shell[data-section="access"] .site-main .glass-panel input {
+  background: transparent;
+  border-bottom: 1px solid var(--ops-control-border);
+}
+.site-shell[data-section="access"] .site-main .glass-panel input:focus { border-bottom-color: var(--brass); }
+.legal-document { counter-reset: chapter; }
+.legal-document section { counter-increment: chapter; }
+.legal-document section h2::before {
+  content: counter(chapter, decimal-leading-zero);
+  color: var(--brass);
+  display: inline-block;
+  padding-right: 14px;
+  font-size: 16px;
+  letter-spacing: 0;
+  vertical-align: .23em;
+}
+@media screen and (min-width: 980px) {
+  .legal-document {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(570px, 690px);
+    padding-inline: var(--coast-edge);
+    gap: 5vw;
+    align-items: start;
+  }
+  .legal-plate {
+    position: sticky;
+    top: calc(var(--mast-height) + 32px);
+    margin-block: 48px;
+    height: min(72svh, 800px);
+    background: url("/brand/atlas/break.jpg") center / cover;
+    filter: saturate(.68);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-document details::before { transition: transform .48s cubic-bezier(.2,.7,.2,1); }
+  .portfolio-document details[open] > summary + div,
+  [data-section="lessons"] details[open] > summary + div { animation: coast-arrive .4s ease-out; }
+  .portfolio-document summary h2 { transition: transform .42s ease; }
+  .portfolio-document summary:is(:hover,:focus-visible) h2 { transform: translateX(4px); }
+  [data-section="access"] .site-main > main { animation: coast-arrive .8s cubic-bezier(.2,.7,.2,1); }
+  .site-shell > .site-header:has(#site-mobile-nav)::after { animation: veil .3s ease; }
+  .site-shell .site-mobile-nav { animation: open-index .36s cubic-bezier(.2,.7,.2,1); }
+  .menu-plate::after { transition: transform .66s cubic-bezier(.2,.7,.2,1); }
+}
+@keyframes veil { from { opacity: 0; } }
+@keyframes open-index { from { opacity: 0; transform: translateY(-6px); } }
+@media print {
+  .access-film, .legal-plate, .studio-selector, .clue-medal, .portfolio-document details::before { display: none; }
+}

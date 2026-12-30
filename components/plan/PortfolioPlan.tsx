@@ -1,4 +1,5 @@
 "use client";
+import AmbientFilm from "@/components/layout/AmbientFilm";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -1253,8 +1254,9 @@ export default function PortfolioPlan() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-8 sm:px-8 sm:py-12">
-      <header>
+    <div className="portfolio-document">
+      <header className="plan-front">
+        <AmbientFilm name="strata" />
         <div className="ops-eyebrow flex items-center gap-3 text-xs">
           <span>Investment Foundations</span>
           <span className="h-px w-8 bg-white/30" />
@@ -1267,7 +1269,7 @@ export default function PortfolioPlan() {
          * The words are unchanged; only the type scale and rhythm are.
          */}
         <h1 className="ops-display mt-4 text-3xl leading-[1.05] sm:mt-5 sm:text-5xl">
-          Your portfolio plan
+          Your <em>portfolio plan</em>
         </h1>
         <p className="ops-body mt-3 text-[15px] leading-7 text-slate-200 sm:mt-5 sm:text-lg sm:leading-8">
           Every decision you have saved, in one place. Each mission adds one more you
@@ -1281,7 +1283,7 @@ export default function PortfolioPlan() {
          * "artifacts". Nothing is abbreviated into something a reader has to
          * decode, and desktop reads exactly as it did.
          */}
-        <div className="mt-5 flex flex-wrap items-center gap-2 sm:mt-7 sm:gap-3">
+        <div className="plan-tools mt-5 flex flex-wrap items-center gap-2 sm:mt-7 sm:gap-3">
           <span className="rounded-full border border-white/15 px-3 py-1.5 text-[13px] text-slate-300 sm:px-4 sm:py-2 sm:text-sm">
             <span className="hidden sm:inline">Showing </span>
             {modeLabel(activeMode)}
