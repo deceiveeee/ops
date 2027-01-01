@@ -891,9 +891,9 @@ const specs: LessonSpec[] = [
     shortTitle: "Empirical Properties of Returns",
     title: "Empirical Properties of Stock Returns",
     subtitle:
-      "Historical risk-return patterns, co-movement, predictability, volatility regimes, fat tails, return anomalies, and why asset-pricing models are needed.",
+      "Historical risk-return patterns, co-movement, predictability, volatility regimes, fat tails, Value at Risk (VaR), and return anomalies.",
     description:
-      "Examine what historical stock-return data actually show, from risk-return relationships to fat tails and anomalies.",
+      "Explore historical stock returns, fat tails and anomalies. Interpret a one-day Value at Risk (VaR) estimate and see how losses can exceed it.",
     type: "interactive",
     lessonType: "Interactive Lesson",
     estimatedMinutes: 35,
@@ -902,6 +902,7 @@ const specs: LessonSpec[] = [
     skills: [
       "Historical Evidence",
       "Fat Tails",
+      "Value at Risk (VaR)",
       "Volatility Clustering",
       "Return Anomalies",
     ],
@@ -911,6 +912,7 @@ const specs: LessonSpec[] = [
       "Distinguish same-period co-movement from return predictability.",
       "Describe volatility clustering and regime dependence.",
       "Recognize fat tails and limitations of the normal model.",
+      "Interpret a one-day Value at Risk (VaR) estimate and explain why losses can exceed it.",
       "Interpret historical return anomalies and why they are not guaranteed.",
     ],
   },

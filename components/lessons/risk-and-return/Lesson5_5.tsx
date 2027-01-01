@@ -13,7 +13,9 @@ import {
   type MasteryQuestion,
   LessonSummary,
   MasteryCheck,
+  RR_SOURCES,
 } from "./shared";
+import ValueAtRisk from "./ValueAtRisk";
 import { AnswerInput } from "./AnswerInput";
 import RRLayout from "./RRLayout";
 import RRSourcePanel from "./RRSourcePanel";
@@ -22,12 +24,14 @@ import { useReportRRComplete } from "@/lib/rr-progress";
 import { cn } from "@/lib/utils";
 import { useMemo, useState } from "react";
 
+const VAR_OBJECTIVE = "Interpret a one-day Value at Risk (VaR) estimate.";
 const LEARNING_OBJECTIVES = [
   "Interpret historical risk-return data and its limitations as a forecast.",
   "Explain why individual stocks are riskier than diversified indexes.",
   "Recognize same-period co-movement (beta) versus lagged predictability.",
   "Describe volatility clustering and regime-dependent volatility.",
   "Identify fat tails and why the normal model is only approximate.",
+  VAR_OBJECTIVE,
   "Evaluate historical anomalies critically — they are not guaranteed free money.",
   "Preview how CAPM and APT organize these empirical questions.",
 ];
@@ -39,6 +43,7 @@ const SUMMARY_POINTS = [
   "Short-term returns show limited obvious linear predictability.",
   "Volatility is regime-dependent, not constant.",
   "Stock returns have fat tails — the normal model is a useful approximation, not complete.",
+  "One-day Value at Risk (VaR) at 95% gives a loss cutoff. The model puts about 5% of outcomes beyond it, and those losses can be much larger.",
   "Historical anomalies challenge simple models but do not guarantee future outperformance.",
   "These empirical questions motivate formal asset-pricing models like CAPM and APT.",
 ];
@@ -137,7 +142,7 @@ export default function Lesson5_5() {
         index="5.5"
         eyebrow="Lesson 5.5 · Module 5 — Risk and Return"
         heading="Empirical Properties of Stock Returns"
-        subheading="Historical risk-return patterns, co-movement, predictability, volatility regimes, fat tails, and why asset-pricing models are needed."
+        subheading="Explore how stock returns move together, why volatility changes, and what Value at Risk can tell you about extreme losses."
         bullets={[
           "Higher-volatility categories historically had higher average returns",
           "Individual stocks are riskier than diversified indexes",
@@ -168,7 +173,9 @@ export default function Lesson5_5() {
                   {i + 1}
                 </span>
                 <span className="ops-body text-[15px] leading-7 text-slate-200">
-                  {o}
+                  {o === VAR_OBJECTIVE ? (
+                    <a href="#value-at-risk" className="underline underline-offset-4">{o}</a>
+                  ) : o}
                 </span>
               </li>
             ))}
@@ -526,6 +533,9 @@ export default function Lesson5_5() {
       <Reveal className="mt-5">
         <HistogramInterpretation />
       </Reveal>
+      <Reveal className="mt-5">
+        <ValueAtRisk />
+      </Reveal>
 
       {/* =================================================================== */}
       {/* SECTION 8 — Empirical Return Patterns                               */}
@@ -786,7 +796,12 @@ export default function Lesson5_5() {
       {/* SOURCES                                                             */}
       {/* =================================================================== */}
       <Reveal className="mt-8">
-        <RRSourcePanel />
+        <RRSourcePanel
+          sources={[
+            ...RR_SOURCES,
+            "Value at Risk supplement by Investing Studio. See Basel Framework MAR10.17 and Lehman Brothers Holdings Inc., February 2007 Form 10-Q, pp. 70–71. The 100 scenarios are fictional.",
+          ]}
+        />
       </Reveal>
     </RRLayout>
   );
