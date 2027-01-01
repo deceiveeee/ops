@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useIntroCheck } from "./useIntroProgress";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { SIX_PRINCIPLES } from "./lessonContent";
 import { Feedback, InteractiveFrame, TryItTag } from "./shared";
@@ -53,20 +53,21 @@ const SCENARIOS: {
   },
 ];
 
+const CHECKS = SCENARIOS.map((item) => ({
+  id: item.id,
+  options: SIX_PRINCIPLES.map((p) => p.id),
+  correctId: item.correct,
+}));
+
 export default function MarketLogicConsole({
   onComplete,
 }: {
   onComplete?: () => void;
 }) {
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const { answers, choose, done: allDone } = useIntroCheck(
+    "principles-v1", CHECKS, onComplete,
+  );
   const reduce = useReducedMotion();
-  const allDone = SCENARIOS.every((item) => answers[item.id] === item.correct);
-
-  const choose = (sid: string, pid: string) => {
-    const next = { ...answers, [sid]: pid };
-    setAnswers(next);
-    if (SCENARIOS.every((item) => next[item.id] === item.correct)) onComplete?.();
-  };
 
   return (
     <div className="space-y-5">

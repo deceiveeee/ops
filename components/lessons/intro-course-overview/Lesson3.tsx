@@ -1,7 +1,8 @@
 "use client";
 import FieldCase from "../field/FieldCase";
 
-import { useState } from "react";
+import { QuizSyncOption } from "@/lib/progress/quiz";
+import { useIntroProgress } from "./useIntroProgress";
 import ModuleIntroLayout from "./ModuleIntroLayout";
 import ChapterHero from "./ChapterHero";
 import ObjectiveTracker from "./ObjectiveTracker";
@@ -13,15 +14,8 @@ import LessonSummary from "./LessonSummary";
 import { Reveal, SectionHeading, Panel } from "./shared";
 import { MODULE_OBJECTIVES } from "./lessonContent";
 
-/** The module objective this lesson covers, by position in MODULE_OBJECTIVES. */
-const LESSON_OBJECTIVES = [0] as const;
-
 export default function Lesson3() {
-  const [covered, setCovered] = useState<boolean[]>(
-    MODULE_OBJECTIVES.map(() => false),
-  );
-  const mark = (i: number) =>
-    setCovered((prev) => prev.map((v, idx) => (idx === i ? true : v)));
+  const { covered, objectives, mark } = useIntroProgress(3);
 
   return (
     <ModuleIntroLayout>
@@ -46,7 +40,7 @@ export default function Lesson3() {
           with different objectives.
         </p>
         <div className="mt-3">
-          <CorporatePersonalCashFlowToggle onComplete={() => mark(0)} />
+          <CorporatePersonalCashFlowToggle onComplete={() => mark("cashflows")} />
         </div>
       </div>
 
@@ -61,7 +55,7 @@ export default function Lesson3() {
         <ObjectiveTracker
           objectives={MODULE_OBJECTIVES}
           covered={covered}
-          inThisLesson={LESSON_OBJECTIVES}
+          inThisLesson={objectives}
         />
       </Reveal>
 
@@ -110,6 +104,7 @@ export default function Lesson3() {
           className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3"
         >
           <MiniCheck
+            draftKey="investment"
             question="Tesla builds a new factory. Which type of decision is this?"
             choices={[
               { id: "real", label: "Real investment" },
@@ -120,6 +115,7 @@ export default function Lesson3() {
             feedback="Building a factory is a real investment decision about assets and operations."
           />
           <MiniCheck
+            draftKey="financing"
             question="A company issues bonds to raise cash. Which type of decision is this?"
             choices={[
               { id: "real", label: "Real investment" },
@@ -130,6 +126,7 @@ export default function Lesson3() {
             feedback="Issuing bonds is a financing decision about how to raise money."
           />
           <MiniCheck
+            draftKey="payout"
             question="A company pays dividends. Which type of decision is this?"
             choices={[
               { id: "real", label: "Real investment" },
@@ -161,7 +158,7 @@ export default function Lesson3() {
           </Panel>
         </Reveal>
         <Reveal delay={0.05} className="mt-6">
-          <PersonalCashFlowBuilder onComplete={() => mark(0)} />
+          <PersonalCashFlowBuilder onComplete={() => mark("builder")} />
         </Reveal>
 
         <Reveal delay={0.05} className="mt-6">
@@ -194,6 +191,7 @@ export default function Lesson3() {
       </Reveal>
 
       <Reveal className="mt-8">
+        <QuizSyncOption />
         <LessonTakeaway
           takeaway="Corporations and households run on the same cash-flow logic — raise, invest, generate, reinvest, return — with different objectives."
           points={[

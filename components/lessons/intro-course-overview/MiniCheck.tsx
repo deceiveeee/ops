@@ -1,23 +1,29 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useIntroCheck } from "./useIntroProgress";
 import { Feedback } from "./shared";
 import { cn } from "@/lib/utils";
 
 export type MiniCheckChoice = { id: string; label: string };
 
 export default function MiniCheck({
+  draftKey = "mini",
   question,
   choices,
   correctId,
   feedback,
 }: {
+  draftKey?: string;
   question: ReactNode;
   choices: MiniCheckChoice[];
   correctId: string;
   feedback: ReactNode;
 }) {
-  const [picked, setPicked] = useState<string | null>(null);
+  const { answers, choose } = useIntroCheck("mini-v1", [
+    { id: draftKey, options: choices.map((c) => c.id), correctId },
+  ]);
+  const picked = answers[draftKey] ?? null;
   const answered = picked !== null;
   const correct = picked === correctId;
 
@@ -43,7 +49,7 @@ export default function MiniCheck({
               key={c.id}
               type="button"
               disabled={correct}
-              onClick={() => setPicked(c.id)}
+              onClick={() => choose(draftKey, c.id)}
               className={cn(
                 "rounded-full border px-4 py-2 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 disabled:cursor-default",
                 !correct && !isPicked &&

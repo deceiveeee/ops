@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useQuizDraft } from "@/lib/progress/quiz";
 import { stories } from "./stories";
 import { photographs } from "./photographs";
 import styles from "./field.module.css";
@@ -20,7 +20,9 @@ export function Credit({ photo }: { photo: keyof typeof photographs }) {
 export default function FieldCase({name}: {name: keyof typeof stories}) {
   const item = stories[name];
   const asset = photographs[item.photo];
-  const [picked, pick] = useState<number | null>(null);
+  const { values, save } = useQuizDraft("field-v1");
+  const selected = values.answer?.[0];
+  const picked = selected !== undefined && item.answers[selected] !== undefined ? selected : null;
   const correct = picked === item.right;
   return (
     <section className={styles.field} id="field-case" aria-labelledby="field-title">
@@ -36,7 +38,7 @@ export default function FieldCase({name}: {name: keyof typeof stories}) {
         <p>{item.body}</p>
         <div role="group" aria-label={item.title} className={styles.actions}>
           {item.answers.map((answer, i) => (
-            <button type="button" key={answer} aria-pressed={picked === i} onClick={() => pick(i)}>{answer}</button>
+            <button type="button" key={answer} aria-pressed={picked === i} onClick={() => save("answer", [i])}>{answer}</button>
           ))}
         </div>
         <div aria-live="polite" aria-atomic="true">

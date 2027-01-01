@@ -61,7 +61,10 @@ export default function SiteHeader() {
   // specific wins, and only one place is ever marked as current.
   const active = nav.filter((item) => matches(item.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const current = (href: string) => href === active;
-  const signOut = () => void client.auth.signOut();
+  const loginHref = pathname?.startsWith("/lessons/")
+    ? "/login?next=" + encodeURIComponent(pathname)
+    : "/login";
+  const signOut = () => void client.auth.signOut({ scope: "local" });
 
   return (
     <header className="site-header" onKeyDown={(event) => {
@@ -75,7 +78,7 @@ export default function SiteHeader() {
           {accountsOffered && <SyncChip status={syncStatus} />}
           {accountsOffered && (signedIn
             ? <AccountMenu email={user!.email ?? ""} onSignOut={signOut} />
-            : <Button href="/login" variant="outline">Sign in</Button>)}
+            : <Button href={loginHref} variant="outline">Sign in</Button>)}
           <Button href="/studio">Open Studio</Button>
         </div>
         <button ref={menuButton} type="button" className="site-menu-button" aria-expanded={open} aria-controls="site-mobile-nav" onClick={() => setOpen(!open)}>
@@ -88,7 +91,7 @@ export default function SiteHeader() {
         {nav.map((item) => <Link key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={current(item.href) ? "page" : undefined}>{item.label}</Link>)}
         {accountsOffered && (signedIn
           ? <button type="button" className="site-mobile-account" onClick={() => { setOpen(false); signOut(); }}>Sign out</button>
-          : <Link href="/login" onClick={() => setOpen(false)}>Sign in</Link>)}
+          : <Link href={loginHref} onClick={() => setOpen(false)}>Sign in</Link>)}
       </nav>}
     </header>
   );

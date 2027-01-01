@@ -9,7 +9,7 @@ export default function SiteFooter() {
         <div><SpringBrand /><p>Interactive finance courses and portfolio tools.</p></div>
         <nav aria-label="Footer"><Link href="/courses">Courses</Link><Link href="/studio">Studio</Link><Link href="/studio/filings">Company reports</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
       </div>
-      <div className="site-footer-note"><span>© {new Date().getFullYear()} Investing Studio<ReportProblem /></span><span>Educational use. Not investment advice. Progress stays in this browser.</span></div>
+      <div className="site-footer-note"><span>© {new Date().getFullYear()} Investing Studio<ReportProblem /></span><span>Educational use. Not investment advice. Sign in to sync finished lessons.</span></div>
     </footer>
   );
 }

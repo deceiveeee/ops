@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useIntroCheck } from "./useIntroProgress";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Feedback, InteractiveFrame, TryItTag } from "./shared";
 import { cn } from "@/lib/utils";
@@ -112,24 +112,22 @@ const QUESTIONS: Q[] = [
   },
 ];
 
+const CHECKS = QUESTIONS.map((item) => ({
+  id: item.id,
+  options: item.choices.map((c) => c.id),
+  correctId: item.correctId,
+}));
+
 export default function AppliedDiagnostic({
   onComplete,
 }: {
   onComplete?: () => void;
 }) {
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const { answers, choose, done } = useIntroCheck(
+    "diagnostic-v1", CHECKS, onComplete,
+  );
   const reduce = useReducedMotion();
-  const correctCount = QUESTIONS.filter(
-    (q) => answers[q.id] === q.correctId,
-  ).length;
-
-  const done = correctCount === QUESTIONS.length;
-
-  const choose = (qid: string, cid: string) => {
-    const next = { ...answers, [qid]: cid };
-    setAnswers(next);
-    if (QUESTIONS.every((q) => next[q.id] === q.correctId)) onComplete?.();
-  };
+  const correctCount = QUESTIONS.filter((q) => answers[q.id] === q.correctId).length;
 
   return (
     <div className="space-y-4">

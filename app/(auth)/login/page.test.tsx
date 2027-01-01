@@ -1,20 +1,6 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
-/**
- * Signing in with a provider the project has not turned on.
- *
- * "Continue with Google" used to hand the browser to Supabase's authorize
- * endpoint and let it redirect. Against this project, which has `google` off,
- * that endpoint answers 400 with `{"msg":"Unsupported provider: provider is not
- * enabled"}` — so pressing the button took the learner off the site to a page
- * of raw JSON, with the back button as the only way home. Verified against the
- * live project on 2026-09-19.
- *
- * Two things follow, and both are tested here: a provider that is off is not
- * offered at all, and a failure that still happens stays on this page in words.
- */
-
 const push = vi.fn();
 const signInWithOAuth = vi.fn();
 const signInWithPassword = vi.fn();
@@ -58,7 +44,8 @@ describe("what the sign-in page offers", () => {
 
     // Email is what this project has, so it is what the page asks for.
     expect(screen.getByLabelText("Email")).toBeInTheDocument();
-    await waitFor(() => expect(googleButton()).toBeNull());
+    expect(await screen.findByText(/Google sign-in is unavailable/i)).toBeInTheDocument();
+    expect(googleButton()).toBeNull();
   });
 
   it("offers it where the project has it", async () => {
@@ -69,17 +56,36 @@ describe("what the sign-in page offers", () => {
     await waitFor(() => expect(googleButton()).toBeInTheDocument());
   });
 
-  /**
-   * A check that could not run is not evidence that signing in would fail, and
-   * withholding a working button because the network hiccuped would be its own
-   * failure. The click path below is what catches it if it really is off.
-   */
-  it("keeps offering it when the check could not run", async () => {
+  it("checks again before leaving the site if the service was unreachable", async () => {
     providers.mockResolvedValue(null);
 
     render(<LoginPage />);
 
     await waitFor(() => expect(googleButton()).toBeInTheDocument());
+    fireEvent.click(googleButton()!);
+    await waitFor(() => expect(providers).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(googleButton()).toBeEnabled());
+    expect(screen.getByText(/reach the sign-in service/i)).toBeInTheDocument();
+    expect(signInWithOAuth).not.toHaveBeenCalled();
+    expect(location.assign).not.toHaveBeenCalled();
+  });
+
+  it("stays here when the provider is turned off after the page loads", async () => {
+    providers.mockResolvedValueOnce(new Set(["google"])).mockResolvedValueOnce(new Set(["email"]));
+    render(<LoginPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Continue with Google" }));
+    expect(await screen.findByText(/Google sign-in is unavailable/i)).toBeInTheDocument();
+    expect(signInWithOAuth).not.toHaveBeenCalled();
+    expect(location.assign).not.toHaveBeenCalled();
+  });
+
+  it("uses a safe fallback on password sign-in", async () => {
+    params.value = new URLSearchParams("next=//other.invalid");
+    providers.mockResolvedValue(new Set(["email"]));
+    signInWithPassword.mockResolvedValue({ error: null });
+    render(<LoginPage />);
+    fireEvent.submit(screen.getByLabelText("Password").closest("form")!);
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
   });
 });
 
@@ -87,7 +93,7 @@ describe("when the provider refuses", () => {
   beforeEach(() => {
     push.mockReset();
     signInWithOAuth.mockReset();
-    providers.mockResolvedValue(null);
+    providers.mockResolvedValue(new Set(["google"]));
     params.value = new URLSearchParams("next=/courses");
     vi.stubGlobal("location", { origin: "https://ops.invalid", assign: vi.fn() });
   });
@@ -112,6 +118,7 @@ describe("when the provider refuses", () => {
   });
 
   it("goes to the provider when it answers with somewhere to go", async () => {
+    providers.mockResolvedValueOnce(null).mockResolvedValueOnce(new Set(["google"]));
     signInWithOAuth.mockResolvedValue({
       data: { url: "https://project.supabase.invalid/auth/v1/authorize?provider=google" },
       error: null,
@@ -126,8 +133,10 @@ describe("when the provider refuses", () => {
         "https://project.supabase.invalid/auth/v1/authorize?provider=google",
       ),
     );
-    // The address is asked for first, so nothing is navigated to on trust.
-    expect(signInWithOAuth.mock.calls[0][0].options.skipBrowserRedirect).toBe(true);
+    expect(signInWithOAuth).toHaveBeenCalledWith({
+      provider: "google",
+      options: { redirectTo: "https://ops.invalid/auth/callback", skipBrowserRedirect: true },
+    });
   });
 
   /**

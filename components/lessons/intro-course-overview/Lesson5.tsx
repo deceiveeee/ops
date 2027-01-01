@@ -1,7 +1,8 @@
 "use client";
 import FieldCase from "../field/FieldCase";
 
-import { useState } from "react";
+import { QuizSyncOption } from "@/lib/progress/quiz";
+import { useIntroProgress } from "./useIntroProgress";
 import ModuleIntroLayout from "./ModuleIntroLayout";
 import ChapterHero from "./ChapterHero";
 import ObjectiveTracker from "./ObjectiveTracker";
@@ -14,12 +15,8 @@ import LessonSummary from "./LessonSummary";
 import { Reveal, SectionHeading } from "./shared";
 import { MODULE_OBJECTIVES } from "./lessonContent";
 
-/** The module objective this lesson covers, by position in MODULE_OBJECTIVES. */
-const LESSON_OBJECTIVES = [6] as const;
-
 export default function Lesson5() {
-  const [covered, setCovered] = useState<boolean[]>(MODULE_OBJECTIVES.map(() => false));
-  const mark = (i: number) => setCovered((prev) => prev.map((v, idx) => (idx === i ? true : v)));
+  const { covered, objectives, mark } = useIntroProgress(5);
 
   return (
     <ModuleIntroLayout>
@@ -57,7 +54,7 @@ export default function Lesson5() {
         <ObjectiveTracker
           objectives={MODULE_OBJECTIVES}
           covered={covered}
-          inThisLesson={LESSON_OBJECTIVES}
+          inThisLesson={objectives}
         />
       </Reveal>
 
@@ -75,7 +72,7 @@ export default function Lesson5() {
           <SectionHeading emphasis index="02" eyebrow="Final check" title="Applied Diagnostic" />
         </Reveal>
         <Reveal delay={0.05} className="mt-6">
-          <AppliedDiagnostic onComplete={() => mark(6)} />
+          <AppliedDiagnostic onComplete={() => mark("diagnostic")} />
         </Reveal>
       </div>
 
@@ -89,6 +86,7 @@ export default function Lesson5() {
       </div>
 
       <Reveal className="mt-12">
+        <QuizSyncOption />
         <LessonTakeaway
           takeaway="Finance is the study of valuation and management under time and risk."
           points={[

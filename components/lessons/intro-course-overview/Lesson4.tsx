@@ -1,7 +1,8 @@
 "use client";
 import FieldCase from "../field/FieldCase";
 
-import { useState } from "react";
+import { QuizSyncOption } from "@/lib/progress/quiz";
+import { useIntroProgress } from "./useIntroProgress";
 import ModuleIntroLayout from "./ModuleIntroLayout";
 import ChapterHero from "./ChapterHero";
 import ObjectiveTracker from "./ObjectiveTracker";
@@ -12,15 +13,8 @@ import LessonSummary from "./LessonSummary";
 import { Reveal, SectionHeading, Panel } from "./shared";
 import { MODULE_OBJECTIVES } from "./lessonContent";
 
-/** The module objectives this lesson covers, by position in MODULE_OBJECTIVES. */
-const LESSON_OBJECTIVES = [5, 6] as const;
-
 export default function Lesson4() {
-  const [covered, setCovered] = useState<boolean[]>(
-    MODULE_OBJECTIVES.map(() => false),
-  );
-  const mark = (i: number) =>
-    setCovered((prev) => prev.map((v, idx) => (idx === i ? true : v)));
+  const { covered, objectives, mark } = useIntroProgress(4);
 
   return (
     <ModuleIntroLayout>
@@ -40,7 +34,7 @@ export default function Lesson4() {
         />
 
         <div className="mt-4 sm:mt-6">
-          <TimeRiskSimulator onComplete={() => mark(5)} />
+          <TimeRiskSimulator onComplete={() => mark("timing")} />
         </div>
       </div>
 
@@ -55,7 +49,7 @@ export default function Lesson4() {
         <ObjectiveTracker
           objectives={MODULE_OBJECTIVES}
           covered={covered}
-          inThisLesson={LESSON_OBJECTIVES}
+          inThisLesson={objectives}
         />
       </Reveal>
 
@@ -136,7 +130,7 @@ export default function Lesson4() {
           />
         </Reveal>
         <Reveal delay={0.05} className="mt-6">
-          <MarketLogicConsole onComplete={() => mark(6)} />
+          <MarketLogicConsole onComplete={() => mark("principles")} />
         </Reveal>
       </div>
 
@@ -151,6 +145,7 @@ export default function Lesson4() {
       </Reveal>
 
       <Reveal className="mt-8">
+        <QuizSyncOption />
         <LessonTakeaway
           takeaway="Time and risk make finance difficult; six principles give it a working logic."
           points={[

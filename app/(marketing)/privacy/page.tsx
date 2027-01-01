@@ -4,93 +4,55 @@ import { LegalPage, Section } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
   title: "Privacy — Investing Studio",
-  description:
-    "What Investing Studio does with your data: accounts are optional, your plan and research never leave your browser, and signing in syncs only which lessons you have finished.",
+  description: "How Investing Studio saves completed lessons, optional quiz progress and work kept on your device.",
 };
 
-/**
- * Written from an audit of what the application actually does, not from a
- * template. Every claim below was checked against the code.
- *
- * Rewritten on 7 September 2026 when accounts were offered again. The three
- * claims that changed are named here so the next person can check them rather
- * than trust them: an account now exists and holds an email address; signing in
- * sets a session cookie; and one record -- which lessons are finished --
- * reaches the server. Everything else a learner writes is still local, which is
- * verifiable in `lib/progress/store.tsx`: `completion` is the only column
- * written.
- *
- * Revised on 8 November 2026 for six anonymous counts of learner actions, sent
- * through the Vercel Analytics script already on every page. What each count
- * may carry is fixed in `lib/counts/events.ts` (`toPayload`), and what it
- * means is in docs/marketing/ops-learner-counts-2026-11-08.md. Two notes are
- * kept in the browser and never sent: the last visit's date
- * (`lib/counts/visit.ts`) and the keys already counted (`lib/counts/count.ts`).
- * Share links carry `?via=` (`lib/share.ts`). A count that carries anything
- * more than those details makes "What we do measure" false.
- *
- * If a second record starts syncing, or any browser-side third-party script is
- * added, this page stops being true and must be rewritten before that ships.
- *
- * 16 November 2026: "Report a problem" added a second thing that reaches the
- * server, and only when the visitor presses Send. The four fields stored are
- * listed in `lib/problem-report.ts` and `supabase/migrations/0003_problem_reports.sql`;
- * the "If you report a problem" section below names the same four.
- */
+// Cloud fields are defined in lib/progress/snapshot.ts. Keep this disclosure
+// in step with forCloud and the per-lesson consent control.
 export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy"
-      updated="16 November 2026"
-      summary="An account is optional. Everything works without one, your plan and your research never leave your browser either way, and signing in syncs only which lessons you have finished."
+      updated="1 January 2027"
+      summary="You can learn without an account. Signing in carries finished lessons across devices. You decide whether to sync unfinished quizzes, one lesson at a time."
     >
       <Section heading="An account is optional">
         <p>
-          Every course, lesson, plan and Studio tool works without one. Nothing is held back behind
-          signing in, and nothing asks you to make an account before you can continue.
+          You can use the courses and Studio as a guest. If you sign in, Supabase handles
+          authentication and stores your account email and learning progress. When Google sign-in
+          is available and you choose it, Google shares the account information shown on its
+          consent screen with the sign-in service.
         </p>
         <p>
-          If you do make one, we ask for an email address and a password and nothing else. No name,
-          no age, no address, no payment details. Accounts are handled for us by Supabase, which
-          stores your email address and a scrambled form of your password that cannot be turned
-          back into it. We can see the email address you signed up with. We cannot see your
-          password, and neither can they.
-        </p>
-        <p>
-          The only thing an account does is carry your finished lessons between your devices. That
-          is the whole of its purpose.
+          When you sign in, completed lessons on this browser join those already on your account.
+          After signing out, you can see that account’s progress again by signing back in.
         </p>
       </Section>
-
-      <Section heading="Your work stays in your browser">
+      <Section heading="Resuming a quiz">
         <p>
-          Everything you write or build here — your answers in a lesson, your investment plan, the
-          companies you investigate, the figures you enter and the conclusions you record — is
-          saved by your own browser, on your own device, using its local storage.
+          Supported quizzes remember your selections in this browser. To continue on another
+          device, check “Sync quiz progress” in that lesson and sign in. The setting starts off.
+          When you enable it, your existing and future multiple-choice selections and activity
+          checkpoints for that lesson can be saved to your account. We record lesson and question
+          identifiers, option numbers and update times. These can reveal which answers you chose.
         </p>
         <p>
-          None of it is sent to us, whether or not you have an account. We could not read it if we
-          wanted to. It follows that we cannot recover it for you either: clearing your
-          browser&rsquo;s site data for this site deletes it permanently, and it does not travel
-          with you to another device or another browser. Studio can export your work to a file,
-          which is the way to keep a copy or move it.
+          Uncheck the setting while signed in to remove that lesson’s quiz selections from the
+          sync record the next time it saves. We keep the off setting and its time so another
+          device does not upload an old copy. Your completed lessons and copies already saved
+          on your devices remain.
         </p>
         <p>
-          Signing in changes exactly one thing. A list of which lessons you have finished is stored
-          against your account so it follows you to another device. Not your answers, not your
-          plan, not the companies you looked at, not the figures you entered — only which lessons
-          are marked done.
+          Written responses, personal preferences, notes, research and portfolio plans are outside
+          quiz sync. Some activities only hold your work while the page is open. Export a copy of
+          your plan from Studio before clearing this site’s data.
         </p>
       </Section>
-
-      <Section heading="Cookies, only if you sign in">
+      <Section heading="Signing in">
         <p>
-          Reading the site sets no cookies at all. No cookie is set until you choose to sign in,
-          and nothing here follows you between sites.
-        </p>
-        <p>
-          Signing in sets one cookie, which is what keeps you signed in from page to page. It is
-          not used for advertising or tracking, it is not shared, and signing out removes it.
+          Sign-in cookies keep your session active. If you start Google sign-in, a short-lived
+          cookie also remembers the page to return to for up to ten minutes. Signing out ends
+          your session on that device. These cookies are not used for advertising.
         </p>
       </Section>
 
@@ -174,17 +136,15 @@ export default function PrivacyPage() {
 
       <Section heading="Your control">
         <p>
-          Your work is on your device. To delete it, clear this site&rsquo;s data in your browser
-          settings; to keep it, export it from Studio first. That is true whether or not you have
-          an account, and it is not something you need to ask us for.
+          Clearing this site’s data in your browser removes the local copy, including unsynced
+          progress. It does not delete data already saved to your account.
         </p>
         <p>
-          If you have an account, the email address and the list of finished lessons are the only
-          things we hold that are tied to you. Write to the address on the{" "}
+          To request deletion of your account and its saved progress, write to the address on the{" "}
           <Link href="/terms" className="text-accent-cyan hover:underline">
             terms page
           </Link>{" "}
-          and we will delete both. There is no self-service delete button yet, which is a gap we
+          and we will delete your account and its progress. There is no self-service delete button yet, which is a gap we
           would rather name than hide.
         </p>
         <p>

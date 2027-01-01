@@ -96,14 +96,20 @@ function makeSignedClient(startUser: { id: string } | null = null) {
         eq: (_col: string, _val: string) => {
           const run = async () => ({
             data: table === "user_progress" && state.user && state.rows[state.user.id]
-              ? { user_id: state.user.id, completion: state.rows[state.user.id] }
+              ? { user_id: state.user.id, completion: state.rows[state.user.id], updated_at: "2026-01-01T00:00:00Z" }
               : null,
             error: null,
           });
           return { single: run, maybeSingle: run };
         },
       }),
-      upsert: (payload: UpsertPayload) => {
+      update: (payload: UpsertPayload) => ({
+        eq: () => ({ eq: () => ({ select: () => ({ maybeSingle: async () => {
+          state.rows[payload.user_id] = payload.completion;
+          return { data: { updated_at: payload.updated_at }, error: null };
+        } }) }) }),
+      }),
+      insert: (payload: UpsertPayload) => {
         if (table !== "user_progress" || !state.user) {
           return Promise.resolve({ error: { message: "no user" } });
         }
@@ -154,7 +160,7 @@ describe("ProgressProvider (signed-in)", () => {
     });
   });
 
-  it("optimistically marks complete then upserts to cloud", async () => {
+  it("optimistically marks complete then saves to cloud", async () => {
     const client = makeSignedClient({ id: "u2" });
     const { result } = renderHook(() => useProgressStore(), {
       wrapper: signedWrapper(client),
@@ -173,7 +179,7 @@ describe("ProgressProvider (signed-in)", () => {
     const client = makeSignedClient({ id: "u3" });
     (client.from as unknown) = (_t: string) => ({
       select: () => ({ eq: () => ({ single: async () => ({ data: null, error: null }), maybeSingle: async () => ({ data: null, error: null }) }) }),
-      upsert: () => Promise.resolve({ error: { message: "boom" } }),
+      insert: () => Promise.resolve({ error: { message: "boom" } }),
     });
     const { result } = renderHook(() => useProgressStore(), {
       wrapper: signedWrapper(client),
@@ -184,11 +190,11 @@ describe("ProgressProvider (signed-in)", () => {
     await waitFor(() => expect(result.current.syncStatus).toBe("error"));
   });
 
-  it("marks sync error when merge write-back upsert fails", async () => {
+  it("marks sync error when merge write-back insert fails", async () => {
     const client = makeSignedClient({ id: "u4" });
     (client.from as unknown) = (_t: string) => ({
       select: () => ({ eq: () => ({ single: async () => ({ data: null, error: null }), maybeSingle: async () => ({ data: null, error: null }) }) }),
-      upsert: () => Promise.resolve({ error: { message: "boom" } }),
+      insert: () => Promise.resolve({ error: { message: "boom" } }),
     });
     const { result } = renderHook(() => useProgressStore(), {
       wrapper: signedWrapper(client),
@@ -207,7 +213,7 @@ describe("ProgressProvider (signed-in)", () => {
           maybeSingle: async () => ({ data: null, error: null }),
         }),
       }),
-      upsert: (payload: UpsertPayload) => {
+      insert: (payload: UpsertPayload) => {
         rows[payload.user_id] = payload.completion;
         return Promise.resolve({ error: null });
       },

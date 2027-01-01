@@ -25,6 +25,10 @@ vi.mock("@/lib/supabase/client", () => ({
   getSupabaseBrowser: () => ({ auth: { signUp } }),
 }));
 
+vi.mock("@/lib/supabase/providers", () => ({
+  enabledProviders: async () => new Set(["email"]),
+}));
+
 import SignupPage from "./page";
 
 function fillAndSubmit() {

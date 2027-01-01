@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { QuizSyncOption, useQuizDraft } from "@/lib/progress/quiz";
 import { cn } from "@/lib/utils";
 import { InteractiveFrame, TryItTag, Feedback } from "@/components/lessons/intro-course-overview/shared";
 import Button from "@/components/ui/Button";
@@ -52,7 +53,19 @@ export default function MasteryCheck({
   onSkillsMastered?: () => void;
 }) {
   const reduce = useReducedMotion();
-  const [answers, setAnswers] = useState<Record<string, unknown>>({});
+  const draft = useQuizDraft("mastery-v1");
+  const [written, setWritten] = useState<Record<string, string>>({});
+  const [graded, setGraded] = useState<Record<string, unknown> | null>(null);
+  const answers: Record<string, unknown> = graded ?? { ...written };
+  if (!graded) {
+    questions.forEach((question, index) => {
+      if (question.type === "explain") return;
+      const picks = draft.values["q" + index] ?? [];
+      const ids = Array.from(new Set(picks.map(i => question.choices[i]?.id).filter(Boolean)));
+      if (question.type === "multi") answers[question.id] = ids;
+      else if (ids.length === 1) answers[question.id] = ids[0];
+    });
+  }
   const [submitted, setSubmitted] = useState(false);
   const [passed, setPassed] = useState(false);
 
@@ -76,10 +89,12 @@ export default function MasteryCheck({
   const allAnswered = scored.every((s) => s.answered);
 
   const submit = () => {
+    setGraded(answers);
     setSubmitted(true);
     const ok = correctCount >= passCount;
     setPassed(ok);
     if (ok) {
+      draft.clear();
       onComplete?.();
       onSkillsMastered?.();
     }
@@ -88,24 +103,19 @@ export default function MasteryCheck({
   const retry = () => {
     setSubmitted(false);
     setPassed(false);
-    setAnswers({});
+    setWritten({});
+    setGraded(null);
+    draft.clear();
   };
 
-  const setSingle = (qid: string, cid: string) =>
-    setAnswers((p) => ({ ...p, [qid]: submitted ? (p[qid] ?? cid) : cid }));
-
-  const toggleMulti = (qid: string, cid: string) => {
+  const choose = (qi: number, option: number) => {
     if (submitted) return;
-    setAnswers((p) => {
-      const cur = (p[qid] as string[] | undefined) ?? [];
-      const next = cur.includes(cid) ? cur.filter((x) => x !== cid) : [...cur, cid];
-      return { ...p, [qid]: next };
-    });
-  };
-
-  const setExplain = (qid: string, v: string) => {
-    if (submitted) return;
-    setAnswers((p) => ({ ...p, [qid]: v }));
+    const key = "q" + qi;
+    const selected = draft.values[key] ?? [];
+    if (questions[qi].type === "single") draft.save(key, [option]);
+    else draft.save(key, selected.includes(option)
+      ? selected.filter(value => value !== option)
+      : [...selected, option]);
   };
 
   return (
@@ -123,6 +133,7 @@ export default function MasteryCheck({
         Answer all questions, then check your work. You can retry any time — mastery is based on correctness, not speed.
       </p>
 
+      <QuizSyncOption />
       <ol className="mt-6 space-y-6">
         {questions.map((q, qi) => {
           const s = scored[qi];
@@ -137,7 +148,7 @@ export default function MasteryCheck({
 
                   {q.type === "single" && (
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {q.choices.map((c) => {
+                      {q.choices.map((c, ci) => {
                         const picked = answers[q.id] === c.id;
                         const isCorrect = c.id === q.correctId;
                         return (
@@ -145,7 +156,8 @@ export default function MasteryCheck({
                             key={c.id}
                             type="button"
                             disabled={submitted}
-                            onClick={() => setSingle(q.id, c.id)}
+                            aria-pressed={picked}
+                            onClick={() => choose(qi, ci)}
                             className={cn(
                               "rounded-full border px-4 py-2 text-left text-[14px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 disabled:cursor-default",
                               !submitted &&
@@ -171,7 +183,7 @@ export default function MasteryCheck({
 
                   {q.type === "multi" && (
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {q.choices.map((c) => {
+                      {q.choices.map((c, ci) => {
                         const chosen = ((answers[q.id] as string[] | undefined) ?? []).includes(c.id);
                         const isCorrect = q.correctIds.includes(c.id);
                         return (
@@ -179,7 +191,8 @@ export default function MasteryCheck({
                             key={c.id}
                             type="button"
                             disabled={submitted}
-                            onClick={() => toggleMulti(q.id, c.id)}
+                            aria-pressed={chosen}
+                            onClick={() => choose(qi, ci)}
                             className={cn(
                               "rounded-full border px-4 py-2 text-left text-[14px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 disabled:cursor-default",
                               !submitted &&
@@ -203,7 +216,7 @@ export default function MasteryCheck({
                     <textarea
                       aria-label={`Question ${qi + 1} written answer`}
                       value={String(answers[q.id] ?? "")}
-                      onChange={(e) => setExplain(q.id, e.target.value)}
+                      onChange={(e) => setWritten({ ...written, [q.id]: e.target.value })}
                       disabled={submitted}
                       rows={2}
                       placeholder="Type your answer…"

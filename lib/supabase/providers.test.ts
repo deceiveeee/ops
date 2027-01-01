@@ -56,6 +56,25 @@ describe("which providers a project has", () => {
     expect(await enabledProviders()).toBeNull();
   });
 
+  it("treats a malformed settings response as unknown", async () => {
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({})));
+    expect(await enabledProviders()).toBeNull();
+  });
+
+  it("bounds an unresponsive settings check", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubGlobal("fetch", (_url: string, { signal }: RequestInit) => new Promise((_, reject) => {
+        signal?.addEventListener("abort", () => reject(new Error("timeout")));
+      }));
+      const providers = enabledProviders();
+      await vi.advanceTimersByTimeAsync(6000);
+      expect(await providers).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("asks nothing at all without a project to ask", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
     const fetcher = vi.fn();

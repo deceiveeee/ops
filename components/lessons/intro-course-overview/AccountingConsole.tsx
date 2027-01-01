@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useIntroCheck } from "./useIntroProgress";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import MiniCheck from "./MiniCheck";
 import { Feedback, InteractiveFrame, TryItTag } from "./shared";
@@ -30,22 +31,23 @@ const CLASSIFY: { id: string; label: string; side: Statement }[] = [
   { id: "profit-flow", label: "Gross profit: $233,602", side: "income" },
 ];
 
+const CHECKS = CLASSIFY.map((item) => ({
+  id: item.id,
+  options: ["balance", "income"],
+  correctId: item.side,
+}));
+
 export default function AccountingConsole({
   onComplete,
 }: {
   onComplete?: () => void;
 }) {
   const [tab, setTab] = useState<Statement>("balance");
-  const [answers, setAnswers] = useState<Record<string, Statement>>({});
+  const { answers, choose: classify, done: allClassified } = useIntroCheck(
+    "accounting-v1", CHECKS, onComplete,
+  );
   const reduce = useReducedMotion();
   const items = tab === "balance" ? BS : IS;
-  const allClassified = CLASSIFY.every((item) => answers[item.id] === item.side);
-
-  const classify = (id: string, side: Statement) => {
-    const next = { ...answers, [id]: side };
-    setAnswers(next);
-    if (CLASSIFY.every((item) => next[item.id] === item.side)) onComplete?.();
-  };
 
   return (
     <div className="space-y-6">
@@ -202,6 +204,7 @@ export default function AccountingConsole({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <MiniCheck
+          draftKey="balance"
           question="Which statement tells you what the company owns right now?"
           choices={[
             { id: "bs", label: "Balance sheet" },
@@ -211,6 +214,7 @@ export default function AccountingConsole({
           feedback="The balance sheet shows assets, liabilities, and equity at a point in time."
         />
         <MiniCheck
+          draftKey="income"
           question="Which statement tells you whether the company made money during the month?"
           choices={[
             { id: "bs", label: "Balance sheet" },

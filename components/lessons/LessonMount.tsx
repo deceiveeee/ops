@@ -1,5 +1,6 @@
 "use client";
 
+import { QuizLesson } from "@/lib/progress/quiz";
 import dynamic from "next/dynamic";
 // Keep photo bounds in the initial route CSS while individual lessons load.
 import "./field/field.module.css";
@@ -173,5 +174,5 @@ function lessonComponent(slug: string): ComponentType | undefined {
 export default function LessonMount({ slug }: { slug: string }) {
   const Lesson = lessonComponent(slug);
   if (!Lesson) return null;
-  return <Lesson />;
+  return <QuizLesson slug={slug}><Lesson /></QuizLesson>;
 }

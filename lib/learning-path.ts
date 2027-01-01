@@ -13,8 +13,8 @@ import type { LearningPath } from "@/lib/next-step";
  *
  * Finance Foundations records completion per module under
  * `ops-m{order}-completion-v1` (the same key components/courses/CourseModules
- * reads). Module 1's five lessons record none, so a learner who has done only
- * those reads as not started. Investment Foundations records every lesson
+ * reads). Module 1 records a lesson when its required activities are done.
+ * Investment Foundations records every lesson
  * under one key, and a mission is done when its required lessons are.
  */
 export function learningPath(): LearningPath {

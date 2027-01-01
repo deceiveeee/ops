@@ -1,22 +1,17 @@
 "use client";
 
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
+  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode,
 } from "react";
 import { count } from "@/lib/counts/count";
 import { useSession } from "@/lib/supabase/session";
-import { unionDocs, type ModuleCompletion, type ProgressDoc } from "./merge";
+import type { ModuleCompletion, ProgressDoc } from "./merge";
+import { changeQuiz, decode, merge, moduleKey, type Snapshot } from "./snapshot";
+import { DraftContext } from "./quiz";
+import { syncProgress } from "./sync";
 
 export type { ModuleCompletion, ProgressDoc };
 export type SyncStatus = "guest" | "synced" | "saving" | "error" | "offline";
-
 interface ProgressValue {
   ready: boolean;
   syncStatus: SyncStatus;
@@ -24,186 +19,169 @@ interface ProgressValue {
   isComplete: (moduleKey: string, slug: string) => boolean;
   markComplete: (moduleKey: string, slug: string) => void;
 }
-
-const MODULE_KEY_RE = /^ops-.*-completion-v\d+$/;
-const CHANGE_EVENT = "ops-progress-change";
-
 const Ctx = createContext<ProgressValue | null>(null);
+const guestDrafts = "ops-guest-quizzes-v1";
+const accountKey = (id: string) => "ops-account-progress-v1:" + id;
+const empty = (): Snapshot => ({ completion: {}, quizzes: {} });
 
-function readLocal(): ProgressDoc {
-  if (typeof window === "undefined") return {};
-  const doc: ProgressDoc = {};
-  for (let i = 0; i < window.localStorage.length; i++) {
-    const key = window.localStorage.key(i);
-    if (!key || !MODULE_KEY_RE.test(key)) continue;
-    const raw = window.localStorage.getItem(key);
-    if (!raw) continue;
-    try {
-      doc[key] = JSON.parse(raw) as ModuleCompletion;
-    } catch {
+function read(key: string) {
+  try { return JSON.parse(localStorage.getItem(key) ?? "null"); }
+  catch { return null; }
+}
+function readDevice(uid: string | null): Snapshot {
+  if (uid) return decode(read(accountKey(uid)));
+  const raw: Record<string, unknown> = { quiz_v1: read(guestDrafts) };
+  try {
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index);
+      if (key && moduleKey.test(key)) raw[key] = read(key);
     }
-  }
-  return doc;
+  } catch { /* A browser can deny access to storage. */ }
+  return decode(raw);
 }
-
-/** Whether this browser already holds `slug` as finished, read from storage rather than from the copy in memory. */
-function isCompleteLocal(moduleKey: string, slug: string): boolean {
+function persist(uid: string | null, snapshot: Snapshot) {
   try {
-    const raw = window.localStorage.getItem(moduleKey);
-    return Boolean(raw && (JSON.parse(raw) as ModuleCompletion)[slug]);
-  } catch {
-    return false;
-  }
+    if (uid) {
+      localStorage.setItem(accountKey(uid), JSON.stringify({ ...snapshot.completion, quiz_v1: snapshot.quizzes }));
+    } else {
+      for (const [key, flags] of Object.entries(snapshot.completion)) {
+        localStorage.setItem(key, JSON.stringify(flags));
+      }
+      localStorage.setItem(guestDrafts, JSON.stringify(snapshot.quizzes));
+    }
+    return true;
+  } catch { return false; }
 }
-
-function writeModuleLocal(moduleKey: string, mod: ModuleCompletion) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(moduleKey, JSON.stringify(mod));
-    window.dispatchEvent(new Event(CHANGE_EVENT));
-  } catch {
-  }
-}
-
-const isOnline = () =>
-  typeof navigator === "undefined" ? true : navigator.onLine;
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
-  const session = useSession();
-  const supabase = session.client;
-  const liveUserId = session.user?.id ?? null;
-
-  const [doc, setDoc] = useState<ProgressDoc>({});
+  const { client, user, status } = useSession();
+  const uid = user?.id ?? null;
+  const [state, setState] = useState<Snapshot>(empty);
   const [ready, setReady] = useState(false);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("guest");
-  const docRef = useRef<ProgressDoc>({});
-  const userIdRef = useRef<string | null>(liveUserId);
-  useEffect(() => {
-    userIdRef.current = liveUserId;
-    setSyncStatus(liveUserId ? "saving" : "guest");
-  }, [liveUserId]);
+  const current = useRef(state);
+  const owner = useRef<string | null>(null);
+  const schedule = useRef<() => void>(() => {});
 
-  const refreshFromLocal = useCallback(() => {
-    const next = readLocal();
-    docRef.current = next;
-    setDoc(next);
+  const apply = useCallback((next: Snapshot) => {
+    current.current = next;
+    setState(next);
   }, []);
 
   useEffect(() => {
+    if (status === "loading") return;
     let active = true;
-    const tick = setTimeout(() => {
-      if (!active) return;
-      refreshFromLocal();
-      setReady(true);
-    }, 0);
-    const onChange = () => refreshFromLocal();
-    const onOnline = () => setSyncStatus(userIdRef.current ? "synced" : "guest");
-    const onOffline = () => setSyncStatus("offline");
-    window.addEventListener("storage", onChange);
-    window.addEventListener(CHANGE_EVENT, onChange);
-    window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
+    let running = false;
+    let requested = false;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    let delay = 3000;
+    const previous = owner.current;
+    owner.current = uid;
+    const guest = readDevice(null);
+    const device = uid ? merge(readDevice(uid), guest) : guest;
+    // Import a guest session only once. A later sign-in on a shared browser
+    // must not absorb the previous learner's progress.
+    const initial = previous === uid || previous === null ? merge(device, current.current) : device;
+    if (uid && persist(uid, initial)) {
+      try {
+        for (const key of Object.keys(guest.completion)) localStorage.removeItem(key);
+        localStorage.removeItem(guestDrafts);
+      } catch { /* Storage may be disabled. */ }
+    }
+    apply(initial);
+    setReady(!uid);
+    setSyncStatus(uid ? "saving" : "guest");
+
+    const save = async () => {
+      if (!active || !uid) return;
+      requested = true;
+      if (running) return;
+      clearTimeout(retry);
+      running = true;
+      try {
+        while (active && requested) {
+          if (!navigator.onLine) { setSyncStatus("offline"); break; }
+          requested = false;
+          setSyncStatus("saving");
+          await syncProgress(client, uid, () => current.current, () => active, merged => {
+            if (!active) return;
+            apply(merged);
+            persist(uid, merged);
+          });
+          if (!active) return;
+          delay = 3000;
+          if (!requested) setSyncStatus(navigator.onLine ? "synced" : "offline");
+        }
+      } catch {
+        if (!active) return;
+        setSyncStatus(navigator.onLine ? "error" : "offline");
+        retry = setTimeout(save, delay);
+        delay = Math.min(60000, delay * 2);
+      } finally {
+        running = false;
+        if (active) setReady(true);
+      }
+    };
+    schedule.current = save;
+    const refresh = () => {
+      const next = merge(current.current, readDevice(uid));
+      if (JSON.stringify(next) !== JSON.stringify(current.current)) {
+        apply(next);
+        void save();
+      }
+    };
+    const wake = () => { refresh(); void save(); };
+    const offline = () => { if (uid) setSyncStatus("offline"); };
+    const visibility = () => { if (!document.hidden) wake(); };
+    window.addEventListener("storage", refresh);
+    window.addEventListener("online", wake);
+    window.addEventListener("offline", offline);
+    window.addEventListener("focus", wake);
+    document.addEventListener("visibilitychange", visibility);
+    void save();
     return () => {
       active = false;
-      clearTimeout(tick);
-      window.removeEventListener("storage", onChange);
-      window.removeEventListener(CHANGE_EVENT, onChange);
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
+      clearTimeout(retry);
+      schedule.current = () => {};
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("online", wake);
+      window.removeEventListener("offline", offline);
+      window.removeEventListener("focus", wake);
+      document.removeEventListener("visibilitychange", visibility);
     };
-  }, [refreshFromLocal]);
+  }, [apply, client, status, uid]);
 
-  useEffect(() => {
-    if (!liveUserId) return;
-    let cancelled = false;
-    (async () => {
-      const { data, error } = await supabase
-        .from("user_progress")
-        .select("completion")
-        .eq("user_id", liveUserId)
-        .maybeSingle();
-      if (cancelled) return;
-      const cloud = (!error && data?.completion) ? (data.completion as ProgressDoc) : {};
-      const merged = unionDocs(readLocal(), cloud);
-      docRef.current = merged;
-      setDoc(merged);
-      for (const key of Object.keys(merged)) {
-        writeModuleLocal(key, merged[key]);
-      }
-      let upsertError: unknown = null;
-      if (!error) {
-        ({ error: upsertError } = await supabase
-          .from("user_progress")
-          .upsert({
-            user_id: liveUserId,
-            completion: merged,
-            updated_at: new Date().toISOString(),
-          }));
-      }
-      if (!cancelled) setSyncStatus(error || upsertError ? "error" : "synced");
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [liveUserId, supabase]);
+  const commit = useCallback((next: Snapshot) => {
+    apply(next);
+    persist(owner.current, next);
+    schedule.current();
+  }, [apply]);
+  const update = useCallback((slug: string, change: boolean | Record<string, number[]>) => {
+    const base = merge(current.current, readDevice(owner.current));
+    commit(changeQuiz(base, slug, change));
+  }, [commit]);
+  const markComplete = useCallback((key: string, slug: string) => {
+    const base = merge(current.current, readDevice(owner.current));
+    const mod = base.completion[key] ?? {};
+    if (mod[slug] || !moduleKey.test(key)) return;
+    commit({ ...base, completion: { ...base.completion, [key]: { ...mod, [slug]: true } } });
+    count({ name: "Lesson finished", lesson: slug });
+  }, [commit]);
 
-  const markComplete = useCallback(
-    (moduleKey: string, slug: string) => {
-      const prevMod = docRef.current[moduleKey] ?? {};
-      if (prevMod[slug]) return;
-      // A finished lesson reopened before this store has read storage would look new
-      // in memory; storage is the record, so it decides whether this is the first finish.
-      const firstFinish = !isCompleteLocal(moduleKey, slug);
-      const nextMod: ModuleCompletion = { ...prevMod, [slug]: true };
-      const nextDoc: ProgressDoc = { ...docRef.current, [moduleKey]: nextMod };
-      docRef.current = nextDoc;
-      setDoc(nextDoc);
-      writeModuleLocal(moduleKey, nextMod);
-      if (firstFinish) count({ name: "Lesson finished", lesson: slug });
-
-      const uid = userIdRef.current;
-      if (!uid) return;
-      if (!isOnline()) {
-        setSyncStatus("offline");
-        return;
-      }
-      setSyncStatus("saving");
-      Promise.resolve(
-        supabase
-          .from("user_progress")
-          .upsert({
-            user_id: uid,
-            completion: nextDoc,
-            updated_at: new Date().toISOString(),
-          }),
-      )
-        .then(({ error }: { error: unknown }) => {
-          setSyncStatus(error ? "error" : "synced");
-        })
-        .catch(() => setSyncStatus("error"));
-    },
-    [supabase],
-  );
-
-  const getModuleCompletion = useCallback(
-    (moduleKey: string) => doc[moduleKey] ?? {},
-    [doc],
-  );
-  const isComplete = useCallback(
-    (moduleKey: string, slug: string) => Boolean((doc[moduleKey] ?? {})[slug]),
-    [doc],
-  );
-
-  const value = useMemo<ProgressValue>(
-    () => ({ ready, syncStatus, getModuleCompletion, isComplete, markComplete }),
-    [ready, syncStatus, getModuleCompletion, isComplete, markComplete],
-  );
-
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  const value = useMemo<ProgressValue>(() => ({
+    ready, syncStatus, markComplete,
+    getModuleCompletion: key => state.completion[key] ?? {},
+    isComplete: (key, slug) => Boolean(state.completion[key]?.[slug]),
+  }), [ready, syncStatus, state.completion, markComplete]);
+  const drafts = useMemo(() => ({ quizzes: state.quizzes, account: uid, update }), [state.quizzes, uid, update]);
+  return <Ctx.Provider value={value}><DraftContext.Provider value={drafts}>{children}</DraftContext.Provider></Ctx.Provider>;
 }
 
+export function useOptionalProgressStore() {
+  return useContext(Ctx);
+}
 export function useProgressStore(): ProgressValue {
-  const v = useContext(Ctx);
-  if (!v) throw new Error("useProgressStore must be used within <ProgressProvider>");
-  return v;
+  const value = useOptionalProgressStore();
+  if (!value) throw new Error("useProgressStore must be used within <ProgressProvider>");
+  return value;
 }

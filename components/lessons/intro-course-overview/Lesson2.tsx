@@ -1,7 +1,8 @@
 "use client";
 import FieldCase from "../field/FieldCase";
 
-import { useState } from "react";
+import { QuizSyncOption } from "@/lib/progress/quiz";
+import { useIntroProgress } from "./useIntroProgress";
 import ModuleIntroLayout from "./ModuleIntroLayout";
 import ChapterHero from "./ChapterHero";
 import ObjectiveTracker from "./ObjectiveTracker";
@@ -13,15 +14,8 @@ import LessonSummary from "./LessonSummary";
 import { Reveal, SectionHeading, Panel } from "./shared";
 import { MODULE_OBJECTIVES } from "./lessonContent";
 
-/** The module objectives this lesson covers, by position in MODULE_OBJECTIVES. */
-const LESSON_OBJECTIVES = [3, 4] as const;
-
 export default function Lesson2() {
-  const [covered, setCovered] = useState<boolean[]>(
-    MODULE_OBJECTIVES.map(() => false),
-  );
-  const mark = (i: number) =>
-    setCovered((prev) => prev.map((v, idx) => (idx === i ? true : v)));
+  const { covered, objectives, mark } = useIntroProgress(2);
 
   return (
     <ModuleIntroLayout>
@@ -41,7 +35,7 @@ export default function Lesson2() {
         />
 
         <section aria-label="Mystery auction" className="mt-4 sm:mt-6">
-          <AuctionBoxSimulation onComplete={() => mark(3)} />
+          <AuctionBoxSimulation onComplete={() => mark("auction")} />
         </section>
         <Reveal delay={0.05} className="mt-6">
           <Panel>
@@ -64,7 +58,7 @@ export default function Lesson2() {
         <ObjectiveTracker
           objectives={MODULE_OBJECTIVES}
           covered={covered}
-          inThisLesson={LESSON_OBJECTIVES}
+          inThisLesson={objectives}
         />
       </Reveal>
 
@@ -115,7 +109,7 @@ export default function Lesson2() {
         </Reveal>
         <Reveal delay={0.05} className="mt-6">
           <FieldCase name="books" />
-      <AccountingConsole onComplete={() => mark(3)} />
+          <AccountingConsole onComplete={() => mark("accounting")} />
         </Reveal>
       </div>
 
@@ -139,7 +133,7 @@ export default function Lesson2() {
           </Panel>
         </Reveal>
         <Reveal delay={0.05} className="mt-6">
-          <StockFlowVisualizer onComplete={() => mark(4)} />
+          <StockFlowVisualizer onComplete={() => mark("stockflow")} />
         </Reveal>
       </div>
 
@@ -155,6 +149,7 @@ export default function Lesson2() {
       </Reveal>
 
       <Reveal className="mt-8">
+        <QuizSyncOption />
         <LessonTakeaway
           takeaway="Markets discover prices under uncertainty; accounting is the language that measures what those prices mean."
           points={[

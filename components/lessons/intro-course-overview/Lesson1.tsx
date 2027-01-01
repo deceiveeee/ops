@@ -1,7 +1,8 @@
 "use client";
 import FieldCase from "../field/FieldCase";
 
-import { useState } from "react";
+import { QuizSyncOption } from "@/lib/progress/quiz";
+import { useIntroProgress } from "./useIntroProgress";
 import ModuleIntroLayout from "./ModuleIntroLayout";
 import ChapterHero from "./ChapterHero";
 import ObjectiveTracker from "./ObjectiveTracker";
@@ -14,16 +15,8 @@ import LessonSummary from "./LessonSummary";
 import { Reveal, SectionHeading, Panel } from "./shared";
 import { MODULE_OBJECTIVES } from "./lessonContent";
 
-/** The module objectives this lesson covers, by position in MODULE_OBJECTIVES. */
-const LESSON_OBJECTIVES = [0, 1, 2] as const;
-
 export default function Lesson1() {
-  // objectives 0,1,2 are addressed in this lesson
-  const [covered, setCovered] = useState<boolean[]>(
-    MODULE_OBJECTIVES.map(() => false),
-  );
-  const mark = (i: number) =>
-    setCovered((prev) => prev.map((v, idx) => (idx === i ? true : v)));
+  const { covered, objectives, mark } = useIntroProgress(1);
 
   return (
     <ModuleIntroLayout activityFirst>
@@ -42,7 +35,7 @@ export default function Lesson1() {
         />
 
         <div className="mt-4 sm:mt-6">
-          <FinanceLensSelector onSelected={() => mark(0)} />
+          <FinanceLensSelector onSelected={() => mark("lens")} />
         </div>
       </div>
 
@@ -60,7 +53,7 @@ export default function Lesson1() {
         <ObjectiveTracker
           objectives={MODULE_OBJECTIVES}
           covered={covered}
-          inThisLesson={LESSON_OBJECTIVES}
+          inThisLesson={objectives}
           intro="This lesson introduces the core framework used throughout finance: valuation, management, accounting, time, risk, and market prices."
         />
       </Reveal>
@@ -136,10 +129,11 @@ export default function Lesson1() {
           </p>
         </Reveal>
         <Reveal delay={0.05} className="mt-5 sm:mt-6">
-          <FinancialSystemFlow onAllVisited={() => mark(1)} />
+          <FinancialSystemFlow onAllVisited={() => mark("participants")} />
         </Reveal>
         <Reveal delay={0.05} className="mt-6">
           <MiniCheck
+            draftKey="capital"
             question="A company wants to raise money by issuing stock. Which part of the diagram is most directly involved?"
             choices={[
               { id: "labor", label: "Labor markets" },
@@ -206,7 +200,7 @@ export default function Lesson1() {
         </Reveal>
         <Reveal delay={0.05} className="mt-6">
           <FieldCase name="redeem" />
-      <ValuationManagementDecisionEngine onComplete={() => mark(2)} />
+          <ValuationManagementDecisionEngine onComplete={() => mark("decisions")} />
         </Reveal>
       </div>
 
@@ -222,6 +216,7 @@ export default function Lesson1() {
       </Reveal>
 
       <Reveal className="mt-8">
+        <QuizSyncOption />
         <LessonTakeaway
           takeaway="Finance studies value, time, and risk — and splits every business activity into valuation and management."
           points={[

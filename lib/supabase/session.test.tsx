@@ -1,15 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { render, renderHook, act } from "@testing-library/react";
+import { renderHook, act } from "@testing-library/react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SessionProvider, useSession } from "./session";
 
 type Listener = (event: string, session: { user?: { id: string } } | null) => void;
 
-function makeFakeClient(user?: { id: string }) {
+function makeFakeClient(
+  user?: { id: string },
+  getUser = async () => ({ data: { user: user ?? null } }),
+) {
   const listeners: Listener[] = [];
   const client = {
     auth: {
-      getUser: async () => ({ data: { user: user ?? null } }),
+      getUser,
       onAuthStateChange: (cb: Listener) => {
         listeners.push(cb);
         return { data: { subscription: { unsubscribe: () => {
@@ -53,6 +56,26 @@ describe("SessionProvider", () => {
     });
     expect(result.current.status).toBe("authenticated");
     expect(result.current.user?.id).toBe("u1");
+  });
+
+  it.each(["SIGNED_IN", "SIGNED_OUT"])("keeps %s when a stale initial lookup finishes", async (event) => {
+    let finish!: () => void;
+    const gate = new Promise<void>((done) => { finish = done; });
+    const client = makeFakeClient(undefined, async () => {
+      await gate;
+      return { data: { user: event === "SIGNED_IN" ? null : { id: "old" } } };
+    });
+    const { result } = renderHook(() => useSession(), { wrapper: wrapper(client) });
+    act(() => client.__emit(event, event === "SIGNED_IN" ? { user: { id: "new" } } : null));
+    await act(async () => { finish(); await gate; });
+    expect(result.current.user?.id ?? null).toBe(event === "SIGNED_IN" ? "new" : null);
+  });
+
+  it("leaves the page usable when the initial lookup throws", async () => {
+    const client = makeFakeClient(undefined, async () => { throw new Error("offline"); });
+    const { result } = renderHook(() => useSession(), { wrapper: wrapper(client) });
+    await act(() => Promise.resolve());
+    expect(result.current.status).toBe("unauthenticated");
   });
 
   it("exposes the client", () => {

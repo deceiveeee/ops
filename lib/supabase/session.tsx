@@ -43,15 +43,22 @@ export function SessionProvider({
       return;
     }
     let active = true;
-    supabase.auth.getUser().then(({ data: { user } }) => {
+    let changed = false;
+    const show = (current: User | null) => {
       if (!active) return;
-      setUser(user);
-      setStatus(user ? "authenticated" : "unauthenticated");
+      setUser(current);
+      setStatus(current ? "authenticated" : "unauthenticated");
+    };
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active || (changed && event === "INITIAL_SESSION")) return;
+      changed = true;
+      show(session?.user ?? null);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      setStatus(session?.user ? "authenticated" : "unauthenticated");
-    });
+    // A sign-in or sign-out can arrive while the initial request is in flight.
+    void supabase.auth.getUser().then(
+      ({ data: { user } }) => { if (!changed) show(user); },
+      () => { if (!changed) show(null); },
+    );
     return () => {
       active = false;
       data.subscription.unsubscribe();

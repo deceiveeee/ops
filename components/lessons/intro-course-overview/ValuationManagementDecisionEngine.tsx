@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useIntroCheck } from "./useIntroProgress";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { InteractiveFrame, TryItTag } from "./shared";
@@ -31,21 +31,21 @@ const CARDS: { id: string; text: string; side: Side }[] = [
 
 const TOTAL = CARDS.length;
 
+const CHECKS = CARDS.map((item) => ({
+  id: item.id,
+  options: ["valuation", "management"],
+  correctId: item.side,
+}));
+
 export default function ValuationManagementDecisionEngine({
   onComplete,
 }: {
   onComplete?: () => void;
 }) {
-  const [answers, setAnswers] = useState<Record<string, Side>>({});
+  const { answers, choose, done } = useIntroCheck(
+    "decisions-v1", CHECKS, onComplete,
+  );
   const reduce = useReducedMotion();
-
-  const choose = (id: string, side: Side) => {
-    const next = { ...answers, [id]: side };
-    setAnswers(next);
-    if (CARDS.every((item) => next[item.id] === item.side)) onComplete?.();
-  };
-
-  const done = CARDS.every((item) => answers[item.id] === item.side);
 
   return (
     <InteractiveFrame>

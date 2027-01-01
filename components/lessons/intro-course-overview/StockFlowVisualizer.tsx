@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useIntroCheck } from "./useIntroProgress";
 import { motion, useReducedMotion } from "motion/react";
 import { Feedback, InteractiveFrame, TryItTag } from "./shared";
 import { cn } from "@/lib/utils";
@@ -37,22 +38,22 @@ const METAPHORS = [
   },
 ];
 
+const CHECKS = CARDS.map((item) => ({
+  id: item.id,
+  options: ["stock", "flow"],
+  correctId: item.side,
+}));
+
 export default function StockFlowVisualizer({
   onComplete,
 }: {
   onComplete?: () => void;
 }) {
-  const [answers, setAnswers] = useState<Record<string, Kind>>({});
+  const { answers, choose: classify, done: allDone } = useIntroCheck(
+    "stock-flow-v1", CHECKS, onComplete,
+  );
   const [meta, setMeta] = useState(0);
   const reduce = useReducedMotion();
-  const allDone = CARDS.every((item) => answers[item.id] === item.side);
-
-  const classify = (id: string, side: Kind) => {
-    const next = { ...answers, [id]: side };
-    setAnswers(next);
-    if (CARDS.every((item) => next[item.id] === item.side)) onComplete?.();
-  };
-
   const m = METAPHORS[meta];
 
   return (

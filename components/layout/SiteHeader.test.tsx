@@ -26,8 +26,7 @@ function baseClient() {
   } as unknown as SupabaseClient;
 }
 
-function renderHeader({ guestOnly = false } = {}) {
-  const client = baseClient();
+function renderHeader({ guestOnly = false, client = baseClient() } = {}) {
   return render(
     <SessionProvider client={client} guestOnly={guestOnly}>
       <OnboardingProvider>
@@ -62,6 +61,29 @@ describe("SiteHeader public beta navigation", () => {
     renderHeader();
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link", { name: "Open Studio" })).toHaveAttribute("href", "/studio");
+  });
+
+  it("returns to the lesson from desktop and mobile sign-in links", () => {
+    route.pathname = "/lessons/equity-valuation-case-lab";
+    renderHeader();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    const links = screen.getAllByRole("link", { name: "Sign in" });
+    expect(links).toHaveLength(2);
+    for (const link of links) expect(link).toHaveAttribute("href", "/login?next=%2Flessons%2Fequity-valuation-case-lab");
+    route.pathname = "/";
+  });
+
+  it("signs out this device without revoking another device", async () => {
+    const client = baseClient();
+    const signOut = vi.spyOn(client.auth, "signOut");
+    vi.spyOn(client.auth, "getUser").mockResolvedValue({
+      data: { user: { id: "learner", email: "learner@example.invalid" } },
+      error: null,
+    } as Awaited<ReturnType<typeof client.auth.getUser>>);
+    renderHeader({ client });
+    fireEvent.click(await screen.findByRole("button", { name: "learner@example.invalid" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 
   /**
