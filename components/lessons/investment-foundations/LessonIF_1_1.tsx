@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import IFLessonLayout from "./IFLessonLayout";
 import MarketObservationJourney from "./MarketObservationJourney";
@@ -66,6 +67,7 @@ export default function LessonIF_1_1() {
         </div>
       </section>
 
+      <FieldCase name="funds" />
       <MarketObservationJourney />
     </IFLessonLayout>
   );

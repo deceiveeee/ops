@@ -55,8 +55,8 @@ export default function BasicVsDiscountedPayback() {
       {/* Side-by-side projects */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {([
-          { name: "Project A · early cash", flows: FLOWS_A, tone: "cyan" as const, pb: pbA, dpb: dpbA, npv: npvA },
-          { name: "Project B · late cash", flows: FLOWS_B, tone: "amber" as const, pb: pbB, dpb: dpbB, npv: npvB },
+          { name: "Early cash", flows: FLOWS_A, tone: "cyan" as const, pb: pbA, dpb: dpbA, npv: npvA },
+          { name: "Late cash", flows: FLOWS_B, tone: "amber" as const, pb: pbB, dpb: dpbB, npv: npvB },
         ]).map((p) => (
           <div key={p.name} className={cn(
             "rounded-2xl border p-5",
@@ -98,9 +98,8 @@ export default function BasicVsDiscountedPayback() {
           What discounting reveals
         </div>
         <p className="ops-body mt-3 text-[15px] leading-[1.7] text-slate-100">
-          Basic payback treats both projects as equivalent — each recovers $100 by the end of Year 2.
-          But Project A receives most of its cash <span className="text-white">sooner</span>. Once
-          cash flows are discounted, Project A recovers its investment faster and has a higher NPV.
+          Both recover the original $100 by the end of year two before discounting.
+          {rate === 0 ? " At zero interest, both break even." : " At a positive discount rate neither fully recovers its cost. Earlier cash produces the smaller shortfall."}
           Early cash flows receive greater weight because of the time value of money.
         </p>
         <div className="mt-4 rounded-xl border border-white/10 bg-ink-950/40 px-4 py-3">

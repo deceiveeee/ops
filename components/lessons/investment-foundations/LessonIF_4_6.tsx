@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import CashFlowInvestorJourney from "./CashFlowInvestorJourney";
 import FinancialStatementLessonHero from "./FinancialStatementLessonHero";
@@ -11,12 +12,13 @@ export default function LessonIF_4_6() {
       <FinancialStatementLessonHero
         number="4.6"
         title="Trace Cash to the Investor"
-        intro="Scan every operating, investing, and financing cash movement, then change perspective from the company cash balance to equity and whole-firm cash flow."
-        mission="Reconcile the $5m cash increase, build $27m FCFE and $28m FCFF, pass five corrected source concepts, and save the final brief."
-        action="Start the cash scan"
+        intro="Microsoft generated $136.2 billion in operating cash. Where did it all go?"
+        mission="Follow the money into equipment, debt repayments and dividends. Save one finding you can support with a number."
+        action="Trace the cash"
         minutes="28–32 minutes"
         artifact="Investor Statement Brief"
       />
+      <FieldCase name="cash" />
       <CashFlowInvestorJourney />
     </IFLessonLayout>
   );

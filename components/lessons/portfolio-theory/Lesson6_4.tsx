@@ -278,20 +278,20 @@ function ChoiceMCQ({
       <div className="mt-3 flex flex-wrap gap-2">
         {options.map((opt) => {
           const isSelected = selected === opt.id;
-          const showAsCorrect = answered && opt.id === correctId;
+          const showAsCorrect = isCorrect && opt.id === correctId;
           const showAsWrong = isSelected && !isCorrect;
           return (
             <button
               key={opt.id}
               type="button"
-              disabled={answered}
+              disabled={isCorrect}
               onClick={() => setSelected(opt.id)}
               className={cn(
                 "rounded-full border px-4 py-2 text-[14px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",
                 showAsCorrect && "border-accent-green bg-accent-green/15 text-accent-green",
                 showAsWrong && "border-accent-red bg-accent-red/15 text-accent-red",
-                !answered && "border-white/20 text-slate-200 hover:border-accent-cyan/60 hover:text-accent-cyan",
-                answered && !showAsCorrect && !showAsWrong && "border-white/10 text-slate-500",
+                !isCorrect && !showAsWrong && "border-white/20 text-slate-200 hover:border-accent-cyan/60 hover:text-accent-cyan",
+                isCorrect && !showAsCorrect && "border-white/10 text-slate-500",
               )}
             >
               {opt.label}
@@ -302,7 +302,7 @@ function ChoiceMCQ({
       {answered && (
         <div className="mt-3">
           <Feedback status={isCorrect ? "correct" : "incorrect"}>
-            {isCorrect ? feedbackCorrect : feedbackIncorrect}
+            {isCorrect ? feedbackCorrect : <>{feedbackIncorrect} Try another answer.</>}
           </Feedback>
         </div>
       )}
@@ -346,7 +346,7 @@ function DominanceCheck() {
             ]}
             correctId={pair.correct}
             feedbackCorrect={pair.note}
-            feedbackIncorrect={pair.note}
+            feedbackIncorrect="Compare both columns. Can you improve return or reduce risk without giving up anything in the other column?"
           />
         </div>
       ))}
@@ -373,7 +373,7 @@ function BoundaryBuilder() {
   const allDone = solvedPoints.length === BOUNDARY_ROUNDS.length;
 
   const handleSelect = (cid: string) => {
-    if (answered) return;
+    if (isCorrect) return;
     setSelected(cid);
     if (cid === current.correctId) {
       const candidate = current.candidates.find((c) => c.id === cid)!;
@@ -416,7 +416,7 @@ function BoundaryBuilder() {
               <tbody className="font-sans tabular-nums text-slate-100">
                 {current.candidates.map((c) => {
                   const isSelected = selected === c.id;
-                  const showAsCorrect = answered && c.id === current.correctId;
+                  const showAsCorrect = isCorrect && c.id === current.correctId;
                   const showAsWrong = isSelected && !isCorrect;
                   return (
                     <tr
@@ -428,14 +428,14 @@ function BoundaryBuilder() {
                       <td className="py-2.5 text-right">
                         <button
                           type="button"
-                          disabled={answered}
+                          disabled={isCorrect}
                           onClick={() => handleSelect(c.id)}
                           className={cn(
                             "rounded-full border px-3.5 py-1.5 text-[13px] transition-colors",
                             showAsCorrect && "border-accent-green bg-accent-green/15 text-accent-green",
                             showAsWrong && "border-accent-red bg-accent-red/15 text-accent-red",
-                            !answered && "border-white/20 text-slate-200 hover:border-accent-cyan/60 hover:text-accent-cyan",
-                            answered && !showAsCorrect && !showAsWrong && "border-white/10 text-slate-500",
+                            !isCorrect && !showAsWrong && "border-white/20 text-slate-200 hover:border-accent-cyan/60 hover:text-accent-cyan",
+                            isCorrect && !showAsCorrect && "border-white/10 text-slate-500",
                           )}
                         >
                           Select {c.label}
@@ -452,7 +452,7 @@ function BoundaryBuilder() {
               <Feedback status={isCorrect ? "correct" : "incorrect"}>
                 {isCorrect
                   ? `Correct — portfolio ${current.candidates.find((c) => c.id === selected)?.label} has the lowest σ at E[R] = ${current.target.toFixed(2)}%. Plotted on the boundary.`
-                  : `Not the lowest σ. The leftmost candidate is portfolio ${current.candidates.find((c) => c.id === current.correctId)?.label}.`}
+                  : "Compare the three values of σ. Try selecting the smallest one."}
               </Feedback>
               {isCorrect && !allDone && (
                 <button
@@ -517,14 +517,14 @@ function BoundaryBuilder() {
 }
 
 const BRANCH_PAIRS = [
-  { id: "b1", p1Label: "P1", p1Sd: 5.8, p1Er: 1.45, p2Label: "P2", p2Sd: 5.8, p2Er: 0.95, correct: "p1", note: "Same σ, P1 has higher return → P1 dominates P2 (upper branch)." },
-  { id: "b2", p1Label: "P3", p1Sd: 5.5, p1Er: 1.35, p2Label: "P4", p2Sd: 5.5, p2Er: 0.85, correct: "p1", note: "Same σ, P3 has higher return → P3 dominates P4 (upper branch)." },
-  { id: "b3", p1Label: "P5", p1Sd: 6.0, p1Er: 1.5, p2Label: "P6", p2Sd: 8.0, p2Er: 1.8, correct: "neither", note: "P5 has less risk but also less return. Neither dominates." },
+  { id: "b1", p1Label: "P1", p1Sd: 6.08, p1Er: 1.45, p2Label: "P2", p2Sd: 6.08, p2Er: 1.01, correct: "p1", note: "Same σ, P1 has higher return → P1 on the upper branch dominates P2." },
+  { id: "b2", p1Label: "P3", p1Sd: 5.51, p1Er: 1.35, p2Label: "P4", p2Sd: 5.51, p2Er: 1.11, correct: "p1", note: "Same σ, P3 has higher return → P3 on the upper branch dominates P4." },
+  { id: "b3", p1Label: "P5", p1Sd: 6.46, p1Er: 1.5, p2Label: "P6", p2Sd: 9.53, p2Er: 1.8, correct: "neither", note: "P5 has less risk but also less return. Neither dominates." },
 ];
 
 function EfficientBranchClassifier() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const allAnswered = Object.keys(answers).length === BRANCH_PAIRS.length;
+  const allCorrect = BRANCH_PAIRS.every((pair) => answers[pair.id] === pair.correct);
   return (
     <div className="space-y-5">
       <div className="space-y-4">
@@ -539,13 +539,13 @@ function EfficientBranchClassifier() {
                   <tbody className="font-sans tabular-nums text-slate-100">
                     <tr className="border-b border-white/10">
                       <td className="py-2 pr-6 text-slate-400">{pair.p1Label}</td>
-                      <td className="py-2 pr-6">σ = {pair.p1Sd.toFixed(2)}</td>
-                      <td className="py-2">E[R] = {pair.p1Er.toFixed(2)}</td>
+                      <td className="py-2 pr-6">σ = {pair.p1Sd.toFixed(2)}%</td>
+                      <td className="py-2">E[R] = {pair.p1Er.toFixed(2)}%</td>
                     </tr>
                     <tr>
                       <td className="py-2 pr-6 text-slate-400">{pair.p2Label}</td>
-                      <td className="py-2 pr-6">σ = {pair.p2Sd.toFixed(2)}</td>
-                      <td className="py-2">E[R] = {pair.p2Er.toFixed(2)}</td>
+                      <td className="py-2 pr-6">σ = {pair.p2Sd.toFixed(2)}%</td>
+                      <td className="py-2">E[R] = {pair.p2Er.toFixed(2)}%</td>
                     </tr>
                   </tbody>
                 </table>
@@ -557,20 +557,20 @@ function EfficientBranchClassifier() {
                   { id: "neither", label: "Neither" },
                 ].map((opt) => {
                   const isSelected = selected === opt.id;
-                  const showAsCorrect = answered && opt.id === pair.correct;
+                  const showAsCorrect = isCorrect && opt.id === pair.correct;
                   const showAsWrong = isSelected && !isCorrect;
                   return (
                     <button
                       key={opt.id}
                       type="button"
-                      disabled={answered}
+                      disabled={isCorrect}
                       onClick={() => setAnswers((prev) => ({ ...prev, [pair.id]: opt.id }))}
                       className={cn(
                         "rounded-full border px-4 py-2 text-[14px] transition-colors",
                         showAsCorrect && "border-accent-green bg-accent-green/15 text-accent-green",
                         showAsWrong && "border-accent-red bg-accent-red/15 text-accent-red",
-                        !answered && "border-white/20 text-slate-200 hover:border-accent-cyan/60 hover:text-accent-cyan",
-                        answered && !showAsCorrect && !showAsWrong && "border-white/10 text-slate-500",
+                        !isCorrect && !showAsWrong && "border-white/20 text-slate-200 hover:border-accent-cyan/60 hover:text-accent-cyan",
+                        isCorrect && !showAsCorrect && "border-white/10 text-slate-500",
                       )}
                     >
                       {opt.label}
@@ -580,7 +580,7 @@ function EfficientBranchClassifier() {
               </div>
               {answered && (
                 <div className="sm:col-span-2">
-                  <Feedback status={isCorrect ? "correct" : "incorrect"}>{pair.note}</Feedback>
+                  <Feedback status={isCorrect ? "correct" : "incorrect"}>{isCorrect ? pair.note : "Check whether the higher return requires more risk. Try again."}</Feedback>
                 </div>
               )}
             </div>
@@ -588,7 +588,7 @@ function EfficientBranchClassifier() {
         })}
       </div>
 
-      {allAnswered && (
+      {allCorrect && (
         <motion.div
           initial={false}
           animate={{ opacity: 1 }}
@@ -618,7 +618,7 @@ function EfficientBranchClassifier() {
 
 const FINAL_PORTFOLIOS = [
   { id: "f1", label: "W", sd: 7.0, er: 1.1, correct: "inefficient", note: "Interior of the feasible set — dominated by portfolios with same return, less risk." },
-  { id: "f2", label: "X", sd: 5.5, er: 0.9, correct: "inefficient", note: "On the lower branch — same σ as an upper-branch point with higher return." },
+  { id: "f2", label: "X", sd: 6.97, er: 0.9, correct: "inefficient", note: "On the lower branch — same σ as an upper-branch point with higher return." },
   { id: "f3", label: "Y", sd: 5.25, er: 1.23, correct: "efficient", note: "GMV — the leftmost point. Nothing has less risk." },
   { id: "f4", label: "Z₁", sd: 5.76, er: 1.4, correct: "efficient", note: "On the upper branch — no portfolio offers more return at this σ." },
   { id: "f5", label: "Z₂", sd: 6.46, er: 1.5, correct: "efficient", note: "On the upper branch — no portfolio offers less risk at this return." },
@@ -626,7 +626,7 @@ const FINAL_PORTFOLIOS = [
 
 function FinalCheck() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const allAnswered = Object.keys(answers).length === FINAL_PORTFOLIOS.length;
+  const allCorrect = FINAL_PORTFOLIOS.every((p) => answers[p.id] === p.correct);
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -658,20 +658,20 @@ function FinalCheck() {
                   { id: "inefficient", label: "Inefficient" },
                 ].map((opt) => {
                   const isSelected = selected === opt.id;
-                  const showAsCorrect = answered && opt.id === p.correct;
+                  const showAsCorrect = isCorrect && opt.id === p.correct;
                   const showAsWrong = isSelected && !isCorrect;
                   return (
                     <button
                       key={opt.id}
                       type="button"
-                      disabled={answered}
+                      disabled={isCorrect}
                       onClick={() => setAnswers((prev) => ({ ...prev, [p.id]: opt.id }))}
                       className={cn(
                         "rounded-full border px-4 py-1.5 text-[14px] transition-colors",
                         showAsCorrect && "border-accent-green bg-accent-green/15 text-accent-green",
                         showAsWrong && "border-accent-red bg-accent-red/15 text-accent-red",
-                        !answered && "border-white/20 text-slate-200 hover:border-accent-cyan/60 hover:text-accent-cyan",
-                        answered && !showAsCorrect && !showAsWrong && "border-white/10 text-slate-500",
+                        !isCorrect && !showAsWrong && "border-white/20 text-slate-200 hover:border-accent-cyan/60 hover:text-accent-cyan",
+                        isCorrect && !showAsCorrect && "border-white/10 text-slate-500",
                       )}
                     >
                       {opt.label}
@@ -681,14 +681,14 @@ function FinalCheck() {
               </div>
               {answered && (
                 <div className="mt-3">
-                  <Feedback status={isCorrect ? "correct" : "incorrect"}>{p.note}</Feedback>
+                  <Feedback status={isCorrect ? "correct" : "incorrect"}>{isCorrect ? p.note : "Look back at the frontier. Is this point on the upper branch or at the minimum? Try again."}</Feedback>
                 </div>
               )}
             </div>
           );
         })}
       </div>
-      {allAnswered && (
+      {allCorrect && (
         <Feedback status="info">
           Five portfolios, one curve. Efficiency is not about being the best in one
           dimension — it is about being impossible to improve without a trade-off.
@@ -806,10 +806,10 @@ function FrontierCanvas({ stage }: { stage: number }) {
 
       {showBranchCompare && (
         <>
-          <circle cx={sx(5.8)} cy={sy(0.95)} r={5} fill="rgba(248,113,113,0.8)" stroke="rgba(255,255,255,0.7)" strokeWidth={1} />
-          <text x={sx(5.8) + 9} y={sy(0.95) + 5} fill="rgba(248,113,113,0.9)" fontSize="12" fontFamily="monospace">lower (dominated)</text>
-          <circle cx={sx(5.8)} cy={sy(1.45)} r={5} fill="rgba(34,211,238,0.9)" stroke="rgba(255,255,255,0.8)" strokeWidth={1} />
-          <text x={sx(5.8) + 9} y={sy(1.45) - 7} fill="rgba(34,211,238,0.95)" fontSize="12" fontFamily="monospace">upper (efficient)</text>
+          <circle cx={sx(BRANCH_PAIRS[0].p1Sd)} cy={sy(BRANCH_PAIRS[0].p2Er)} r={5} fill="rgba(248,113,113,0.8)" stroke="rgba(255,255,255,0.7)" strokeWidth={1} />
+          <text x={sx(BRANCH_PAIRS[0].p1Sd) + 9} y={sy(BRANCH_PAIRS[0].p2Er) + 5} fill="rgba(248,113,113,0.9)" fontSize="12" fontFamily="monospace">lower (dominated)</text>
+          <circle cx={sx(BRANCH_PAIRS[0].p1Sd)} cy={sy(BRANCH_PAIRS[0].p1Er)} r={5} fill="rgba(34,211,238,0.9)" stroke="rgba(255,255,255,0.8)" strokeWidth={1} />
+          <text x={sx(BRANCH_PAIRS[0].p1Sd) + 9} y={sy(BRANCH_PAIRS[0].p1Er) - 7} fill="rgba(34,211,238,0.95)" fontSize="12" fontFamily="monospace">upper (efficient)</text>
         </>
       )}
 

@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import { InlineMath, BlockMath } from "@/components/ui/Math";
 import {
@@ -89,7 +90,10 @@ const QUESTIONS: MasteryQuestion[] = [
     type: "explain",
     prompt:
       "Explain why required return, discount rate, and opportunity cost of capital can describe the same rate.",
-    keywords: ["opportunity", "comparable", "same"],
+    keywords: [
+      "comparable risk", "same risk", "similar risk", "equivalent risk", "systematic risk",
+      "risk level", "level of risk", "equally risky", "risk class", "alternative investment",
+    ],
     hint: "All three refer to the single market-determined return required for comparable systematic risk — what investors require, what you discount at, and what using the capital costs.",
   },
 ];
@@ -131,6 +135,7 @@ export default function Lesson8_1() {
         ]}
         primaryLabel="Start"
       />
+      <FieldCase name="stream" />
 
       <CentralQuestion />
 

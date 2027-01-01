@@ -49,7 +49,7 @@ export const IF_1_4_SOURCE_BASIS = {
 } as const;
 
 const IF_MODULE_2_SOURCE_NOTE =
-  "Source-authentic claims and verified calculations follow Damodaran's 38-webcast Investment Philosophies course, Session 2 of 38: Understanding Risk I — The risk in bonds. The scholarship-fund case, interactions, and guide dialogue are original OPS pedagogy. Historical 2013 spreads and rating thresholds are dated wherever used; no live market data.";
+  "Source-authentic claims and verified calculations follow Damodaran's 38-webcast Investment Philosophies course, Session 2 of 38: Understanding Risk I — The risk in bonds. The Apple note, Valaris payment record and Apple and Amazon comparison are OPS applications of public filings linked in the exercises. The scholarship-fund scenarios and interactions are practice models. Historical 2013 spreads and rating thresholds are dated wherever used; no live market data.";
 
 export const IF_2_1_SOURCE_BASIS = {
   course: "Investment Foundations",
@@ -87,7 +87,7 @@ export const IF_2_5_SOURCE_BASIS = {
 } as const;
 
 const IF_MODULE_3_SOURCE_NOTE =
-  "Source-authentic claims follow Damodaran's 38-webcast Investment Philosophies course, Session 3 of 38: Understanding Risk II — The risk in stocks. All 18 slides, the complete official caption track, and the test and solutions were audited. OPS corrects the source's false Chinese-character etymology, uses the slide's weekly regression frequency, and rewrites two defective assessment items. The Northstar and scholarship-fund interactions are original OPS pedagogy; no live market data.";
+  "Source-authentic claims follow Damodaran's 38-webcast Investment Philosophies course, Session 3 of 38: Understanding Risk II — The risk in stocks. All 18 slides, the complete official caption track, and the test and solutions were audited. OPS corrects the source's false Chinese-character etymology, uses the slide's weekly regression frequency, and rewrites two defective assessment items. OPS applies these concepts to Apple’s filings, the dividend history and Berkshire Hathaway’s holdings. Scenario weights and the equal-weight comparison are practice choices. All data are historical.";
 
 export const IF_3_1_SOURCE_BASIS = {
   course: "Investment Foundations",
@@ -140,7 +140,7 @@ export const IF_PB_05_SOURCE_BASIS = {
 } as const;
 
 const IF_MODULE_4_SOURCE_NOTE =
-  "Source-authentic claims follow Damodaran's 38-webcast Investment Philosophies course, Session 4 of 38: Financial Statement Analysis. All 18 slides, the complete official caption track, and the test and solutions were audited. OPS updates the source-era treatment of leases and extraordinary items, distinguishes US GAAP from IFRS R&D treatment, and labels every financial-statement recast as analyst work rather than reported accounting. The Cedar Works filing and all interactions are original OPS pedagogy; no live market data.";
+  "Source-authentic claims follow Damodaran's 38-webcast Investment Philosophies course, Session 4 of 38: Financial Statement Analysis. All 18 slides, the complete official caption track, and the test and solutions were audited. OPS updates the source-era treatment of leases and extraordinary items, distinguishes US GAAP from IFRS R&D treatment, and labels every financial-statement recast as analyst work rather than reported accounting. Investing Studio uses Microsoft’s FY 2025 annual report for the statements and its FY 2022 report for earlier research costs. The exercises and estimates are our own.";
 
 export const IF_4_1_SOURCE_BASIS = {
   course: "Investment Foundations",

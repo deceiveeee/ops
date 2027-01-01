@@ -37,7 +37,7 @@ const STAGES: readonly ValuationStage[] = [
     label: "Runway",
     title: "Define what this portfolio must protect.",
     guide:
-      "A portfolio begins with a person or a fully specified practice case. Record the goal, the clock, the cash need, your capacity, your willingness, and anything that limits investing real money — all before assigning risk.",
+      "Start with a real deadline. Write down how much cash you need, when you need it, and the loss you could afford. You can also test an editable budget on paper.",
     instruction: "Finish the readiness steps and save them.",
     next: "Run the theory preflight",
   },
@@ -53,7 +53,7 @@ const STAGES: readonly ValuationStage[] = [
     label: "Model",
     title: "Watch weights turn into a goal consequence.",
     guide:
-      "Mina's fictional policy reveals one decision at a time: protect the known cash need, assign broad roles, apply a visible teaching stress, then add each sleeve's loss contribution.",
+      "Set the bill money aside. Then check how much each slice could lose under the assumptions shown. Add those losses and compare the result with your budget.",
     instruction: "Reveal and explain all four steps of the model.",
     next: "Repair three faults",
   },
@@ -107,7 +107,7 @@ const practiceDraft = (): AllocationDraft => ({
   lossBudgetBps: 2_500,
   candidateMaxContributionBps: 200,
   candidateAssumedLossBps: 4_000,
-  mandateRationale: "Mina protects the dated tuition need in Ready and accepts the illustrated loss trade-off for the longer goal.",
+  mandateRationale: "I want Ready to cover the next bill even if my growth holdings fall. I’ll check the balance against the deadline.",
   acknowledged: false,
 });
 
@@ -666,14 +666,14 @@ function ModelScene({ onComplete }: { onComplete: () => void }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <Definition title="Slice">A part of the portfolio grouped by the job it does. Ready, Steady, and Grow are OPS teaching names, not products; the industry usually calls a slice a sleeve.</Definition>
         <Definition title="Strategic weight">The long-run target percentage assigned to a slice under the goal and limits you saved.</Definition>
-        <Definition title="Liquidity bucket">A liquidity bucket is the portfolio portion assigned to meet a known cash need by its date. For example, Mina assigns $8,000 to Ready for tuition due in 18 months, so she need not plan to sell a fallen Grow slice to pay that bill.</Definition>
+        <Definition title="Liquidity bucket">A liquidity bucket holds money you need by a specific date. If the next tuition bill is $8,000 and Ready holds $8,000 in accessible cash, you can pay it even if the Grow slice falls.</Definition>
         <Definition title="Target range">A target range is the minimum-to-maximum interval allowed around a strategic weight before review. For example, a 30% Steady target with a 25%–35% range reaches 36% after market movement; that breach prompts review and a possible rebalance under your saved limits.</Definition>
         <Definition title="Stress assumption">An explicit hypothetical loss used to inspect consequences. It is not a forecast or maximum possible loss.</Definition>
         <Definition title="Loss contribution">A slice’s share of portfolio loss in percentage points: slice weight × assumed slice loss.</Definition>
       </div>
 
-      <Notice tone="cyan" title="Mina · fictional practice case">
-        $40,000 total, including an $8,000 expense due in 18 months. Her policy is one coherent illustration—not a default allocation.
+      <Notice tone="cyan" title="Check the tuition budget">
+        For this calculation, use $40,000 and an $8,000 bill due in 18 months. The bill alone needs 20% of the budget. Later you’ll run the same check on your own amounts.
       </Notice>
 
       <div aria-live="polite">
@@ -735,8 +735,8 @@ function ModelScene({ onComplete }: { onComplete: () => void }) {
         </button>
       ) : (
         <div className="space-y-4">
-          <Notice tone="amber" title="Read the result, not just the total">
-            The Ready amount matches the known $8,000 need. Under this visible teaching stress, Steady contributes 3.0 points and Grow 17.5 points. Adding them produces a 20.5% hypothetical portfolio loss.
+          <Notice tone="amber" title="Would the bill still be covered?">
+            Ready still covers the $8,000 bill. Under these assumptions, Steady loses $1,200 and Grow loses $7,000. Together that costs $8,200, or 20.5% of the starting $40,000.
           </Notice>
           <div className="rounded-2xl border border-accent-purple/25 bg-accent-purple/[0.05] p-5">
             <div className="text-[13px] font-semibold text-accent-purple">Candidate ceiling model · OPS/learner policy</div>
@@ -852,9 +852,9 @@ function BuildScene({
   const coherent = allocationDraftIsCoherent(value, mandate);
   return (
     <div className="space-y-6">
-      <Notice tone="amber" title={mode === "practice" ? "Complete fictional policy" : "Learner-owned starting point"}>
+      <Notice tone="amber" title={mode === "practice" ? "Test your practice budget" : "Learner-owned starting point"}>
         {mode === "practice"
-          ? "Mina's supplied facts and illustrative policy are loaded. Inspect them, change them if you choose, and acknowledge the assumptions."
+          ? "Your dates and amounts carry over from your plan. Check that Ready covers the bill. Adjust the sample weights and loss assumptions, then explain the trade-off in your own words."
           : "OPS supplies no recommended weights. Use the goal and cash need from your readiness record, then choose and explain each policy input."}
       </Notice>
       <div className="grid gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4" aria-label="The goal and limits you saved">
@@ -1240,7 +1240,7 @@ function allocationRecordFromDraft(draft: AllocationDraft, mode: WorkbenchMode):
   const referenceOwner = mode === "practice" ? "ops" as const : "learner" as const;
   const nearTermNeedBps = Math.ceil((draft.nearTermNeed / draft.portfolioAmount) * BASIS_POINTS_TOTAL);
   return {
-    referencePortfolioAmount: { value: draft.portfolioAmount, owner: referenceOwner, asOf: now, note: mode === "practice" ? "Fictional practice amount" : "Learner-entered approximate amount" },
+    referencePortfolioAmount: { value: draft.portfolioAmount, owner: referenceOwner, asOf: now, note: mode === "practice" ? "Practice budget" : "Learner-entered approximate amount" },
     nearTermNeedBps: { value: nearTermNeedBps, owner: referenceOwner, asOf: now, note: "Derived from the stated near-term need and approximate portfolio amount" },
     sleeves: draft.sleeves.map((sleeve) => ({ id: sleeve.id, label: sleeve.id === "ready" ? "Ready" : sleeve.id === "steady" ? "Steady" : "Grow", role: sleeve.id === "ready" ? "liquidity" : sleeve.id === "steady" ? "stability" : "growth", owner: "learner" as const, minBps: sleeve.minBps, targetBps: sleeve.targetBps, maxBps: sleeve.maxBps })),
     stressScenarios: [{ id: "ops-teaching-stress", label: "OPS illustrative teaching stress", losses: draft.sleeves.map((sleeve) => ({ sleeveId: sleeve.id, lossBps: { value: sleeve.assumedLossBps, owner: "ops", asOf: now, note: OPS_STRESS_NOTE } })) }],

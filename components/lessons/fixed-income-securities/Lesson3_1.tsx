@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import {
   Reveal,
@@ -131,6 +132,7 @@ export default function Lesson3_1() {
         primaryLabel="Start Bond Markets and Discount Bonds"
         secondaryLabel="View module map"
       />
+      <FieldCase name="deferred" />
 
       <div id="lesson-content" />
       <Reveal className="mt-10">

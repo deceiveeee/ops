@@ -18,7 +18,7 @@ const STEPS = [
     label: "Decode",
     title: "Open the bond contract",
     guide:
-      "The scholarship fund is considering one conventional fixed-rate bond. First decode exactly who pays, who receives, how much, and when.",
+      "In May 2023, Apple borrowed $1.5 billion for five years. Open the terms to find out what one investor could expect to receive.",
     instruction: "Inspect all five labeled parts of the bond promise.",
     next: "Build the payment timeline",
   },
@@ -27,7 +27,7 @@ const STEPS = [
     title: "Place every promised payment",
     guide:
       "A coupon rate becomes a dollar payment only after it is applied to face value. Build the cash flows before discussing risk.",
-    instruction: "Place the annual coupons, then add face value at maturity.",
+    instruction: "Place the twice-yearly coupons, then add face value at maturity.",
     next: "Open the risk scanner",
   },
   {
@@ -48,9 +48,9 @@ const STEPS = [
   },
   {
     label: "Map",
-    title: "Brief the scholarship committee",
+    title: "Check the final payment",
     guide:
-      "Finish the payment map by connecting the contract to the two questions the committee must monitor.",
+      "Finish the payment map by connecting the contract to the two questions you need to monitor.",
     instruction: "Answer both contract and risk questions.",
     next: "Enter Lesson 2.2",
   },
@@ -81,14 +81,14 @@ const TERMS = [
   {
     id: "issuer",
     label: "Issuer",
-    value: "Northstar Transit",
+    value: "Apple Inc.",
     definition:
       "The issuer is the borrower that receives the investor’s money and promises the bond’s payments.",
   },
   {
     id: "bondholder",
     label: "Bondholder",
-    value: "Scholarship fund",
+    value: "Holder of the note",
     definition:
       "The bondholder is the investor that lends money to the issuer and holds the right to the promised payments.",
   },
@@ -97,21 +97,21 @@ const TERMS = [
     label: "Coupon rate",
     value: "4% each year",
     definition:
-      "The coupon rate sets the recurring interest payment. Four percent of $1,000 creates a $40 annual coupon.",
+      "The annual coupon is 4% of $2,000, or $80. Apple split it into two payments of $40 each year.",
   },
   {
     id: "face",
     label: "Face value",
-    value: "$1,000",
+    value: "$2,000",
     definition:
       "Face value is the principal amount the issuer promises to repay at maturity. It is also called par value.",
   },
   {
     id: "maturity",
     label: "Maturity",
-    value: "10 years",
+    value: "May 10, 2028",
     definition:
-      "Maturity is the date when the final coupon and face value are due.",
+      "Maturity is the date the last coupon and face value are due. The five years run from May 10, 2023 to May 10, 2028.",
   },
 ] as const;
 
@@ -142,9 +142,7 @@ function ContractScene({ onComplete }: BondSceneProps) {
       </BondPanel>
 
       <MissionPrompt>
-        Select each field on Northstar Transit’s bond certificate. The guide
-        will translate the contract language into the cash flows the fund can
-        expect.
+        Read the 2028 notes in <a href="https://www.sec.gov/Archives/edgar/data/320193/000114036123023700/ny20007635x3_424b2.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Apple’s original prospectus</a>. Select each field below. Use the minimum $2,000 face value and assume Apple leaves the note outstanding until maturity.
       </MissionPrompt>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
@@ -154,14 +152,14 @@ function ContractScene({ onComplete }: BondSceneProps) {
             <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
               <div>
                 <div className="ops-caption text-[12px] text-slate-500">
-                  Conventional fixed-rate bond · OPS case
+                  Fixed-rate bond · Issued May 10, 2023
                 </div>
                 <h3 className="ops-interactive-title mt-1 text-xl text-white">
-                  Northstar Transit 4% Note
+                  Apple 4% note
                 </h3>
               </div>
               <div className="rounded-full border border-accent-amber/30 bg-accent-amber/10 px-3 py-1 text-xs text-accent-amber">
-                NT-1040
+                2028
               </div>
             </div>
             <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -233,9 +231,7 @@ function TimelineScene({ onComplete }: BondSceneProps) {
   return (
     <div>
       <MissionPrompt>
-        The 4% coupon is applied to the $1,000 face value: 4% × $1,000 =
-        $40 each year. Place those coupons first, then place the principal
-        repayment.
+        Apple pays on May 10 and November 10. Multiply $2,000 by 4% to get $80 per year, then divide by two. Start on November 10, 2023 and mark each $40 payment.
       </MissionPrompt>
 
       <BondPanel className="mt-5 overflow-hidden">
@@ -250,7 +246,7 @@ function TimelineScene({ onComplete }: BondSceneProps) {
                 : "border-accent-amber/40 bg-accent-amber/10 text-accent-amber",
             )}
           >
-            {coupons ? "✓ $40 coupons placed" : "Place $40 annual coupons"}
+            {coupons ? "✓ $40 coupons placed" : "Place $40 twice a year"}
           </button>
           <button
             type="button"
@@ -262,7 +258,7 @@ function TimelineScene({ onComplete }: BondSceneProps) {
                 : "border-accent-cyan/40 bg-accent-cyan/10 text-accent-cyan",
             )}
           >
-            {face ? "✓ $1,000 face value placed" : "Add face value at maturity"}
+            {face ? "✓ $2,000 face value placed" : "Add face value at maturity"}
           </button>
         </div>
 
@@ -270,16 +266,16 @@ function TimelineScene({ onComplete }: BondSceneProps) {
           <div className="min-w-[680px]">
             <div className="relative grid grid-cols-10 gap-2 before:absolute before:left-[4%] before:right-[4%] before:top-[42px] before:h-px before:bg-white/20">
               {Array.from({ length: 10 }, (_, index) => {
-                const year = index + 1;
-                const amount = coupons ? 40 + (face && year === 10 ? 1000 : 0) : face && year === 10 ? 1000 : 0;
+                const installment = index + 1;
+                const amount = (coupons ? 40 : 0) + (face && installment === 10 ? 2000 : 0);
                 return (
-                  <div key={year} className="relative text-center">
+                  <div key={installment} className="relative text-center">
                     <div className="h-8 text-sm font-semibold tabular-nums text-accent-green">
                       {amount > 0 ? `$${amount.toLocaleString()}` : "—"}
                     </div>
                     <div className="mx-auto h-3 w-3 rounded-full border-2 border-slate-800 bg-accent-amber" />
                     <div className="mt-3 text-xs tabular-nums text-slate-500">
-                      Year {year}
+                      {index % 2 === 0 ? "Nov" : "May"} {2023 + Math.floor(installment / 2)}
                     </div>
                   </div>
                 );
@@ -290,8 +286,7 @@ function TimelineScene({ onComplete }: BondSceneProps) {
 
         {coupons && face && (
           <BondFeedback correct>
-            Years 1–9 each pay $40. Year 10 pays the final $40 coupon plus
-            $1,000 face value, for a total of $1,040.
+            Nine payments of $40, then $2,040 on May 10, 2028. That last payment includes the $2,000 face value. Only $400 of the $2,400 total is interest.
           </BondFeedback>
         )}
       </BondPanel>
@@ -315,7 +310,7 @@ function RiskScannerScene({ onComplete }: BondSceneProps) {
       tone: "amber",
       definition:
         "Interest-rate risk is the possibility that a change in market rates changes the bond’s market price.",
-      event: "Market yields rise from 4% to 5%.",
+      event: "Rate test. Market yields rise from 4% to 5%.",
       effect: "The fixed payments become less valuable today, so the bond price falls.",
     },
     {
@@ -324,16 +319,15 @@ function RiskScannerScene({ onComplete }: BondSceneProps) {
       tone: "red",
       definition:
         "Default risk is the possibility that the issuer misses some or all promised payments.",
-      event: "Northstar loses a major transit contract and cannot make its coupon payment.",
-      effect: "The payment timeline itself is interrupted.",
+      event: "Valaris skipped two scheduled interest payments on July 15, 2020.",
+      effect: "Investors had to wait. The bonds allowed a 30-day grace period before nonpayment became a formal event of default.",
     },
   ] as const;
 
   return (
     <div>
       <MissionPrompt>
-        Open both scanners. Track the event, the financial effect, and the
-        part of the bond that changes.
+        Try a change in yields, then check a real missed payment in <a href="https://www.sec.gov/Archives/edgar/data/314808/000031480820000134/a8k-forbearanceagreeme.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Valaris’s July 2020 filing</a>. These are separate risk examples.
       </MissionPrompt>
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         {risks.map((risk) => (
@@ -388,21 +382,21 @@ function RiskScannerScene({ onComplete }: BondSceneProps) {
 const CLASSIFY_CASES = [
   {
     id: "sale",
-    event: "The fund must sell next year after market yields rise.",
+    event: "Rate test. The holder needs to sell after market yields rise.",
     answer: "rates",
     explanation:
-      "The issuer can still make every promised payment, while the fund faces a lower market selling price.",
+      "The issuer can still make every promised payment, while the holder faces a lower market selling price.",
   },
   {
     id: "missed",
-    event: "Northstar announces that it will miss the next coupon.",
+    event: "Valaris does not pay interest on its scheduled date.",
     answer: "default",
     explanation:
       "The issuer’s ability to deliver the promised cash flow has weakened.",
   },
   {
     id: "fall",
-    event: "Market yields fall while Northstar’s payment capacity is unchanged.",
+    event: "Market yields fall while Apple’s payment capacity is unchanged.",
     answer: "rates",
     explanation:
       "The fixed promised payments become more valuable today, so the market price rises.",
@@ -473,12 +467,12 @@ function RiskClassifyScene({ onComplete }: BondSceneProps) {
 function PaymentMapScene({ onComplete }: BondSceneProps) {
   const [payment, setPayment] = useState<string | null>(null);
   const [question, setQuestion] = useState<string | null>(null);
-  const paymentCorrect = payment === "1040";
+  const paymentCorrect = payment === "2040";
   const questionCorrect = question === "both";
 
   const answerPayment = (value: string) => {
     setPayment(value);
-    if (value === "1040" && questionCorrect) onComplete();
+    if (value === "2040" && questionCorrect) onComplete();
   };
   const answerQuestion = (value: string) => {
     setQuestion(value);
@@ -488,20 +482,20 @@ function PaymentMapScene({ onComplete }: BondSceneProps) {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Metric label="Annual coupon" value="$40" tone="green" />
-        <Metric label="Face value" value="$1,000" tone="cyan" />
-        <Metric label="Maturity" value="10 years" />
+        <Metric label="Each coupon" value="$40" tone="green" />
+        <Metric label="Face value" value="$2,000" tone="cyan" />
+        <Metric label="Maturity" value="May 10, 2028" />
       </div>
 
       <BondPanel className="mt-5">
         <h3 className="ops-interactive-title text-lg text-white">
-          1. What payment is promised in Year 10?
+          1. How much is due on Apple’s final payment date?
         </h3>
         <div className="mt-4 grid gap-2 sm:grid-cols-3">
           {[
             ["40", "$40"],
-            ["1000", "$1,000"],
-            ["1040", "$1,040"],
+            ["2000", "$2,000"],
+            ["2040", "$2,040"],
           ].map(([value, label]) => (
             <BondChoice
               key={value}
@@ -517,15 +511,15 @@ function PaymentMapScene({ onComplete }: BondSceneProps) {
         {payment && (
           <BondFeedback correct={paymentCorrect}>
             {paymentCorrect
-              ? "Maturity combines the final $40 coupon with repayment of $1,000 face value."
-              : "Year 10 contains both the recurring coupon and the principal repayment."}
+              ? "Maturity combines the final $40 coupon with repayment of $2,000 face value."
+              : "The last payment includes interest for six months plus the face value."}
           </BondFeedback>
         )}
       </BondPanel>
 
       <BondPanel className="mt-4">
         <h3 className="ops-interactive-title text-lg text-white">
-          2. Which questions belong in the committee’s risk map?
+          2. Which questions belong in your risk map?
         </h3>
         <div className="mt-4 grid gap-2">
           <BondChoice
@@ -553,7 +547,7 @@ function PaymentMapScene({ onComplete }: BondSceneProps) {
         {question && (
           <BondFeedback correct={questionCorrect}>
             {questionCorrect
-              ? "The first question tracks interest-rate risk. The second tracks default risk."
+              ? "The first question tracks interest-rate risk. The second tracks default risk. Lesson 2.2 switches from Apple to Damodaran’s ten-year classroom bond with $1,000 face value and one $40 coupon each year."
               : "This session requires both a market-price check and a promised-payment check."}
           </BondFeedback>
         )}

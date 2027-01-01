@@ -208,7 +208,7 @@ test("Mission 5 persists a practice policy, restores completion, and keeps modes
   ]);
   await expect(page.getByRole("heading", { name: "Allocation and risk limits" })).toBeVisible();
   await expandPlan(page);
-  await expect(page.getByText("Mina protects the dated tuition need", { exact: false })).toBeVisible();
+  await expect(page.getByText("I want Ready to cover the next bill", { exact: false })).toBeVisible();
   await expect(page.getByText("Range 15% to 25%; target 20%", { exact: false })).toBeVisible();
 
   await page.goto(MISSION_5);

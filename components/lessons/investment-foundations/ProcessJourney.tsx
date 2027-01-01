@@ -894,31 +894,31 @@ function CoherenceTraceScene({ onComplete }: SceneProps) {
 
 const REPAIR_DECISIONS = [
   {
-    prompt: "Where is the first serious process leak?",
+    prompt: "Which instruction would pull your account off course first?",
     options: [
-      { id: "selection", text: "Selection—the fund researches profitable small firms trading below value.", correct: false },
-      { id: "execution", text: "Execution—the fund turns over the portfolio weekly despite a three-year thesis.", correct: true },
-      { id: "mandate", text: "Mandate—the capital is committed for at least five years.", correct: false },
+      { id: "selection", text: "Selection · Start with the broad US market fund.", correct: false },
+      { id: "execution", text: "Execution · Sell the US fund each time international stocks lead for a month.", correct: true },
+      { id: "mandate", text: "Goal · Keep broad US market exposure.", correct: false },
     ],
-    feedback: "Weekly turnover contradicts the patient correction mechanism and can consume the claimed edge through costs and taxes.",
+    feedback: "A switch to VXUS would replace US stocks with stocks outside the US. One winning month cannot change the role you wrote down.",
   },
   {
-    prompt: "Which execution rule repairs that leak?",
+    prompt: "Which trading rule would protect the original goal?",
     options: [
-      { id: "rank", text: "Trade every rank change so the portfolio always holds yesterday’s top screen.", correct: false },
-      { id: "threshold", text: "Trade only when the written thesis and valuation threshold hold and the expected edge exceeds costs.", correct: true },
-      { id: "volume", text: "Increase turnover whenever recent performance falls behind.", correct: false },
+      { id: "rank", text: "Switch into the latest winner every month.", correct: false },
+      { id: "threshold", text: "Check the index, holdings and total cost before replacing one US market fund with another.", correct: true },
+      { id: "volume", text: "Trade more often whenever returns lag.", correct: false },
     ],
-    feedback: "Execution should serve the thesis, not replace it. A threshold and cost check preserve the original logic.",
+    feedback: "The holdings tell you what you will own. Trading costs can eat into any fee saving.",
   },
   {
-    prompt: "Which evaluation rule repairs the final leak?",
+    prompt: "How would you judge the result?",
     options: [
-      { id: "nasdaq", text: "Judge monthly against the Nasdaq-100 because it recently performed best.", correct: false },
-      { id: "absolute", text: "Keep the strategy whenever its absolute return is positive.", correct: false },
-      { id: "benchmark", text: "Preselect a comparable small-value benchmark and evaluate over the thesis horizon after risk and costs.", correct: true },
+      { id: "nasdaq", text: "Pick the month’s strongest index after the fact.", correct: false },
+      { id: "absolute", text: "Keep the plan whenever the dollar return is positive.", correct: false },
+      { id: "benchmark", text: "Choose a broad US market index in advance. Compare returns after costs over matching dates.", correct: true },
     ],
-    feedback: "A comparable benchmark and precommitted horizon separate process quality from a convenient after-the-fact comparison.",
+    feedback: "A preselected benchmark keeps the comparison tied to your original goal.",
   },
 ] as const;
 
@@ -938,16 +938,15 @@ function RepairScene({ onComplete }: SceneProps) {
     <div>
       <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5 sm:p-6">
         <div className="ops-caption text-[12px] text-accent-amber">
-          Northstar Small Value · committee file
+          Vanguard · August 2025 · Spot the mistakes
         </div>
         <p className="ops-body-strong mt-3 text-[16px] text-white">
-          Belief: forced institutional selling can leave some profitable small
-          firms undervalued for up to three years.
+          The US stock fund <a className="underline" href="https://www.sec.gov/Archives/edgar/data/36405/000003640525000235/primary_doc.xml" target="_blank" rel="noreferrer">VTI returned 2.28%</a>. The international fund <a className="underline" href="https://www.sec.gov/Archives/edgar/data/736054/000073605425000149/primary_doc.xml" target="_blank" rel="noreferrer">VXUS returned 4.18%</a>. Both are SEC fund reports. Test the trading rules below against your US investing goal.
         </p>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <MemoRow label="Mandate" value="Capital committed for at least five years" />
-          <MemoRow label="Selection" value="Profitable small firms below estimated value" />
-          <MemoRow label="Execution" value="Re-rank and trade the portfolio every Friday" warning />
+          <MemoRow label="Mandate" value="Track the broad US stock market" />
+          <MemoRow label="Selection" value="VTI, the total US stock market fund" />
+          <MemoRow label="Execution" value="Switch into last month’s winning fund" warning />
           <MemoRow label="Evaluation" value="Monthly versus the best-performing major index" warning />
         </div>
       </div>

@@ -11,9 +11,9 @@ export default function LessonIF_4_2() {
       <FinancialStatementLessonHero
         number="4.2"
         title="Read the Balance Sheet"
-        intro="X-ray Cedar Works' $250m of assets, identify every claim funding them, and inspect the measurement rule behind each reported amount."
-        mission="Prove the accounting equation, classify the lines, and separate book carrying amounts from current economic value."
-        action="Start the X-ray"
+        intro="Microsoft lists $619 billion of assets. How much is left on the books for shareholders after you subtract its liabilities?"
+        mission="Reconcile the two sides of the balance sheet and identify which amounts need a fresh estimate of value."
+        action="Check the totals"
         minutes="22–26 minutes"
         artifact="Balance-Sheet X-ray"
       />

@@ -128,12 +128,10 @@ export default function FinancialSystemFlow({
 
   const select = (k: NodeKey) => {
     setActive(k);
-    setVisited((prev) => {
-      const next = new Set(prev);
-      next.add(k);
-      if (next.size === ORDER.length) onAllVisited?.();
-      return next;
-    });
+    if (visited.has(k)) return;
+    const next = new Set(visited).add(k);
+    setVisited(next);
+    if (next.size === ORDER.length) onAllVisited?.();
   };
 
   const allVisited = visited.size === ORDER.length;

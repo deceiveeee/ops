@@ -13,11 +13,7 @@ import { formatMoney } from "@/lib/fixed-income";
 
 /**
  * Section 8 — Corporate yield waterfall.
- * MIT XYZ example: Treasury STRIPS price $463.19, yield 8%; XYZ price
- * $321.97, promised $1,000, expected $762.22, T=10yr.
- * Waterfall: risk-free 8% + risk premium 1% = expected YTM 9%; + default
- * premium 3% = promised YTM 12%. Sliders adjust expected payoff and corporate
- * price; waterfall updates live.
+ * Annual zero-coupon exercise based on the May 2025 Apple benchmark spread.
  */
 const T = 10;
 const FACE = 1000;
@@ -28,9 +24,9 @@ function nthRoot(base: number, n: number) {
 
 export default function CorporateYieldWaterfall() {
   const reduce = useReducedMotion();
-  const [treasuryPrice, setTreasuryPrice] = useState(463.19);
-  const [corpPrice, setCorpPrice] = useState(321.97);
-  const [expectedPayoff, setExpectedPayoff] = useState(762.22);
+  const [treasuryPrice, setTreasuryPrice] = useState(654.25);
+  const [corpPrice, setCorpPrice] = useState(623.70);
+  const [expectedPayoff, setExpectedPayoff] = useState(971.75);
 
   const yRiskFree = nthRoot(FACE / treasuryPrice, T) - 1;
   const yPromised = nthRoot(FACE / corpPrice, T) - 1;
@@ -38,6 +34,7 @@ export default function CorporateYieldWaterfall() {
   const riskPremium = yExpected - yRiskFree;
   const defaultPremium = yPromised - yExpected;
 
+  const mathPct = (x: number) => (x * 100).toFixed(2) + "\\%";
   const pct = (x: number) => `${(x * 100).toFixed(2)}%`;
 
   return (
@@ -45,8 +42,7 @@ export default function CorporateYieldWaterfall() {
       <DefinitionCard term="The corporate yield waterfall">
         A corporate promised yield is built in layers: start at the risk-free
         rate, add a risk premium to reach the expected yield, then add a default
-        premium to reach the promised yield. The headline 12% sits on top of a
-        much smaller expected return.
+        premium to reach the promised yield. Start with Apple’s 50-basis-point spread and try different payment assumptions.
       </DefinitionCard>
 
       <InteractiveFrame>
@@ -58,7 +54,7 @@ export default function CorporateYieldWaterfall() {
             </span>
           </div>
           <div className="font-sans text-[12px] text-slate-400">
-            MIT XYZ · 10yr zero · face {formatMoney(FACE)}
+            Model · 10-year zero · face {formatMoney(FACE)}
           </div>
         </div>
 
@@ -66,9 +62,8 @@ export default function CorporateYieldWaterfall() {
           From risk-free to promised yield
         </h4>
         <p className="ops-body mt-3 text-[15px] leading-7 text-slate-200">
-          The waterfall starts at the risk-free rate (8%), adds a risk premium
-          to reach expected YTM (9%), then adds a default premium to reach
-          promised YTM (12%). Adjust the inputs to see the layers shift.
+          At the starting settings, expected yield is 4.53% and promised yield is 4.83%.
+          Move the expected payment toward $1,000. Watch what happens to the default premium.
         </p>
 
         {/* Waterfall visual */}
@@ -88,7 +83,7 @@ export default function CorporateYieldWaterfall() {
               height={riskPremium}
               tone="cyan"
               reduce={reduce}
-              display={`+${pct(riskPremium)}`}
+              display={(riskPremium > 0 ? "+" : "") + pct(riskPremium)}
               stacked
             />
             <WaterfallBar
@@ -124,7 +119,7 @@ export default function CorporateYieldWaterfall() {
         {/* Controls */}
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
           <WaterfallSlider
-            label="Treasury STRIPS price"
+            label="Treasury model price"
             value={treasuryPrice}
             min={300}
             max={700}
@@ -134,7 +129,7 @@ export default function CorporateYieldWaterfall() {
             tone="green"
           />
           <WaterfallSlider
-            label="XYZ corporate price"
+            label="Corporate model price"
             value={corpPrice}
             min={200}
             max={700}
@@ -169,9 +164,8 @@ export default function CorporateYieldWaterfall() {
               Correction
             </span>
             <p className="ops-body mt-1 text-[15px] leading-7 text-slate-100">
-              No. Expected YTM is {pct(yExpected)}, risk premium is{" "}
-              {pct(riskPremium)}. The default premium ({pct(defaultPremium)})
-              compensates for the chance you never receive the promised payoff.
+              Your assumed payment implies a yield of {pct(yExpected)}. The difference from the promised yield is {pct(defaultPremium)}.
+              {riskPremium < 0 && " At these settings the expected yield is below the Treasury benchmark."}
             </p>
           </div>
         </div>
@@ -179,31 +173,31 @@ export default function CorporateYieldWaterfall() {
         {/* Formula explainers with substitutions */}
         <div className="mt-6 space-y-5">
           <FormulaExplainer
-            label="Risk-free yield (Treasury STRIPS)"
+            label="Risk-free yield (benchmark model)"
             tone="green"
             formula={String.raw`y_{\text{risk-free}} = \left(\frac{F}{P_{\text{tsy}}}\right)^{1/T} - 1`}
-            substitution={String.raw`y_{\text{risk-free}} = \left(\frac{1000}{${treasuryPrice.toFixed(2)}}\right)^{1/10} - 1 \approx ${pct(yRiskFree)}`}
+            substitution={String.raw`y_{\text{risk-free}} = \left(\frac{1000}{${treasuryPrice.toFixed(2)}}\right)^{1/10} - 1 \approx ${mathPct(yRiskFree)}`}
             interpretation="The baseline: what a default-free Treasury promises for the same maturity."
           />
           <FormulaExplainer
-            label="Promised yield (XYZ)"
+            label="Promised yield (model)"
             tone="amber"
             formula={String.raw`y_{\text{promised}} = \left(\frac{F}{P_{\text{corp}}}\right)^{1/T} - 1`}
-            substitution={String.raw`y_{\text{promised}} = \left(\frac{1000}{${corpPrice.toFixed(2)}}\right)^{1/10} - 1 \approx ${pct(yPromised)}`}
+            substitution={String.raw`y_{\text{promised}} = \left(\frac{1000}{${corpPrice.toFixed(2)}}\right)^{1/10} - 1 \approx ${mathPct(yPromised)}`}
             interpretation="The headline corporate yield — computed from the promised face value, ignoring default."
           />
           <FormulaExplainer
-            label="Expected yield (XYZ)"
+            label="Expected yield (model)"
             tone="cyan"
             formula={String.raw`y_{\text{expected}} = \left(\frac{E[\text{Payoff}]}{P_{\text{corp}}}\right)^{1/T} - 1`}
-            substitution={String.raw`y_{\text{expected}} = \left(\frac{${expectedPayoff.toFixed(2)}}{${corpPrice.toFixed(2)}}\right)^{1/10} - 1 \approx ${pct(yExpected)}`}
-            interpretation="The yield investors actually expect, blending full payment and recovery scenarios."
+            substitution={String.raw`y_{\text{expected}} = \left(\frac{${expectedPayoff.toFixed(2)}}{${corpPrice.toFixed(2)}}\right)^{1/10} - 1 \approx ${mathPct(yExpected)}`}
+            interpretation="The annual rate implied by the payment you entered."
           />
           <FormulaExplainer
             label="Default premium and risk premium"
             tone="red"
             formula={String.raw`\text{Default Premium} = y_{\text{promised}} - y_{\text{expected}}, \quad \text{Risk Premium} = y_{\text{expected}} - y_{\text{risk-free}}`}
-            substitution={String.raw`\text{DP} = ${pct(yPromised)} - ${pct(yExpected)} = ${pct(defaultPremium)}, \quad \text{RP} = ${pct(yExpected)} - ${pct(yRiskFree)} = ${pct(riskPremium)}`}
+            substitution={String.raw`\text{DP} = ${mathPct(yPromised)} - ${mathPct(yExpected)} = ${mathPct(defaultPremium)}, \quad \text{RP} = ${mathPct(yExpected)} - ${mathPct(yRiskFree)} = ${mathPct(riskPremium)}`}
             interpretation="As expected payoff falls, expected YTM falls and the default premium widens. As the corporate price falls, promised yield rises."
           />
         </div>

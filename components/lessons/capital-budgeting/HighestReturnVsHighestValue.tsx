@@ -22,8 +22,8 @@ type Project = {
 };
 
 const PROJECTS: Record<Choice, Project> = {
-  A: { id: "A", name: "Investment A", cost: 1, payoff: 1.3, tone: "cyan" },
-  B: { id: "B", name: "Investment B", cost: 100, payoff: 120, tone: "amber" },
+  A: { id: "A", name: "One site", cost: 1.3, payoff: 1.69, tone: "cyan" },
+  B: { id: "B", name: "Full rollout", cost: 130, payoff: 156, tone: "amber" },
 };
 
 function npv(p: Project) {
@@ -58,6 +58,7 @@ export default function HighestReturnVsHighestValue() {
 
   return (
     <div className="space-y-6">
+      <p className="ops-body leading-7"><a className="underline" target="_blank" rel="noreferrer" href="https://www.sec.gov/Archives/edgar/data/1058090/000105809025000014/cmg-20241231.htm">Chipotle’s 2024 annual report</a> puts average opening costs near $1.3M after landlord payments. Compare that amount with 100 times the cost for a larger rollout. Assume one year, a 10% required return and a final cash payment including resale. All payoffs in these tests are Investing Studio assumptions.</p>
       <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-5 sm:p-6">
         <div className="font-sans text-[12px] tracking-[0.01em] text-slate-400">
           Two mutually exclusive investments · required return 10%
@@ -106,10 +107,10 @@ export default function HighestReturnVsHighestValue() {
       <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-5 sm:p-6">
         <div className="space-y-3">
           <div className="rounded-xl border border-white/10 bg-ink-950/40 px-4 py-3">
-            <BlockMath>{String.raw`NPV_A = \frac{\$1.30\,\text{M}}{1.10} - \$1\,\text{M} = \$${fmt(npvA)}\,\text{M}`}</BlockMath>
+            <BlockMath>{String.raw`NPV_{1} = \frac{\$1.69\,\text{M}}{1.10} - \$1.3\,\text{M} = \$${fmt(npvA)}\,\text{M}`}</BlockMath>
           </div>
           <div className="rounded-xl border border-white/10 bg-ink-950/40 px-4 py-3">
-            <BlockMath>{String.raw`NPV_B = \frac{\$120\,\text{M}}{1.10} - \$100\,\text{M} = \$${fmt(npvB)}\,\text{M}`}</BlockMath>
+            <BlockMath>{String.raw`NPV_{100} = \frac{\$156\,\text{M}}{1.10} - \$130\,\text{M} = \$${fmt(npvB)}\,\text{M}`}</BlockMath>
           </div>
         </div>
       </div>
@@ -126,7 +127,7 @@ export default function HighestReturnVsHighestValue() {
           return (
             <div key={item.q} className="rounded-xl border border-white/10 bg-ink-950/30 p-4">
               <p className="text-[15px] leading-[1.55] text-slate-100">{item.prompt}</p>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 {(["A", "B"] as Choice[]).map((c) => {
                   const isPicked = picked === c;
                   const isAnswerCorrect = c === item.correct;
@@ -134,7 +135,7 @@ export default function HighestReturnVsHighestValue() {
                     <button
                       key={c}
                       type="button"
-                      disabled={picked !== null}
+                      disabled={isCorrect}
                       onClick={() => select(item.q, c)}
                       className={cn(
                         "rounded-full border px-5 py-2 text-[14px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-amber/50 disabled:cursor-default",
@@ -144,7 +145,7 @@ export default function HighestReturnVsHighestValue() {
                         picked && !isPicked && !isAnswerCorrect && "border-white/10 text-slate-500",
                       )}
                     >
-                      Investment {c}
+                      {PROJECTS[c].name}
                     </button>
                   );
                 })}
@@ -157,11 +158,11 @@ export default function HighestReturnVsHighestValue() {
                     className="overflow-hidden"
                   >
                     <p className={cn("mt-2.5 text-[14px] leading-[1.6]", isCorrect ? "text-accent-green" : "text-accent-red")}>
-                      {isCorrect ? "✓ " : "✗ "}
+                      {isCorrect ? "✓ " : "Try again. "}
                       <span className="text-slate-300">
-                        {item.q === "return" && `Investment ${higherReturn} has a ${fmt(Math.max(retA, retB))}% return vs ${fmt(Math.min(retA, retB))}%.`}
-                        {item.q === "npv" && `Investment ${higherNPV} creates $${fmt(Math.max(npvA, npvB))}M of value vs $${fmt(Math.min(npvA, npvB))}M.`}
-                        {item.q === "choice" && `For mutually exclusive investments, select the highest positive NPV: Investment ${correctChoice}.`}
+                        {item.q === "return" && `${PROJECTS[higherReturn].name} has a ${fmt(Math.max(retA, retB))}% return vs ${fmt(Math.min(retA, retB))}%.`}
+                        {item.q === "npv" && `${PROJECTS[higherNPV].name} creates $${fmt(Math.max(npvA, npvB))}M of value vs $${fmt(Math.min(npvA, npvB))}M.`}
+                        {item.q === "choice" && `For mutually exclusive investments, select the highest positive NPV: ${PROJECTS[correctChoice].name}.`}
                       </span>
                     </p>
                   </motion.div>
@@ -180,7 +181,7 @@ export default function HighestReturnVsHighestValue() {
         <p className="ops-body mt-3 text-[15px] leading-[1.65] text-slate-200">
           Portfolio analysis often uses percentage returns because individual investors are small
           relative to the market. Corporate capital allocation must account for the actual dollar
-          scale of the investment — a 30% return on $1M creates less value than a 20% return on $100M.
+          scale of the investment — a 30% return on $1.3M creates less value than a 20% return on $130M.
         </p>
       </div>
     </div>

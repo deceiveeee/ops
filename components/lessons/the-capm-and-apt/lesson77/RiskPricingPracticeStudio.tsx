@@ -118,9 +118,12 @@ function CategoryA({ onComplete }: { onComplete: () => void }) {
       <div>
         <ProblemLabel>Problem A1 · Market clearing</ProblemLabel>
         <p className="mt-2 text-[16px] leading-[1.6] text-slate-200">
-          Every investor wants the tangency portfolio{" "}
-          <InlineMath>{String.raw`T = 60\%\,\text{Atlas} + 40\%\,\text{Beacon}`}</InlineMath>, but the
-          market supply is <InlineMath>{String.raw`M = 75\%\,\text{Atlas} + 25\%\,\text{Beacon}`}</InlineMath>.
+          Use the two holdings from{" "}
+          <a href="https://www.sec.gov/Archives/edgar/data/36405/000003640526000657/vg_500index.htm" target="_blank" rel="noreferrer" className="underline underline-offset-4">Vanguard’s September 2026 report</a>.
+          Tesla and Coca-Cola were about 75% and 25% of that pair by value. Treat those positions as the entire market for this exercise.
+          Suppose every investor wants{" "}
+          <InlineMath>{String.raw`T = 60\%\,\text{Tesla} + 40\%\,\text{Coca-Cola}`}</InlineMath>, but the
+          market supply is <InlineMath>{String.raw`M = 75\%\,\text{Tesla} + 25\%\,\text{Coca-Cola}`}</InlineMath>.
           Trace the adjustment.
         </p>
         <div className="mt-4 space-y-3">
@@ -134,9 +137,9 @@ function CategoryA({ onComplete }: { onComplete: () => void }) {
               ],
               correctId: "no",
               optionFeedback: {
-                yes: "Investors collectively want 40% Beacon, but only 25% exists. Desired holdings do not match supply, so this is not an equilibrium.",
+                yes: "Investors collectively want 40% Coca-Cola, but only 25% exists. Desired holdings do not match supply, so this is not an equilibrium.",
               },
-              correctFeedback: "Correct — investors want more Beacon than exists.",
+              correctFeedback: "Correct — investors want more Coca-Cola than exists.",
             }}
             onResolved={(ok) => ok && mark("a1a")}
           />
@@ -145,12 +148,12 @@ function CategoryA({ onComplete }: { onComplete: () => void }) {
               id: "a1b",
               prompt: "2. Which asset is over-demanded?",
               options: [
-                { id: "beacon", label: "Beacon" },
-                { id: "atlas", label: "Atlas" },
+                { id: "beacon", label: "Coca-Cola" },
+                { id: "atlas", label: "Tesla" },
               ],
               correctId: "beacon",
               optionFeedback: {
-                atlas: "Investors want only 60% Atlas while 75% exists — Atlas is under-demanded, not over-demanded.",
+                atlas: "Investors want only 60% Tesla while 75% exists — Tesla is under-demanded, not over-demanded.",
               },
             }}
             onResolved={(ok) => ok && mark("a1b")}
@@ -158,7 +161,7 @@ function CategoryA({ onComplete }: { onComplete: () => void }) {
           <ChoiceQuestion
             item={{
               id: "a1c",
-              prompt: "3. What happens to Beacon’s price?",
+              prompt: "3. What happens to Coca-Cola’s price?",
               options: [
                 { id: "up", label: "It rises" },
                 { id: "down", label: "It falls" },
@@ -166,8 +169,8 @@ function CategoryA({ onComplete }: { onComplete: () => void }) {
               ],
               correctId: "up",
               optionFeedback: {
-                down: "Excess demand for Beacon pushes its price up, not down.",
-                same: "Prices must move to clear the market. Excess demand puts upward pressure on Beacon’s price.",
+                down: "Excess demand for Coca-Cola pushes its price up, not down.",
+                same: "Prices must move to clear the market. Excess demand puts upward pressure on Coca-Cola’s price.",
               },
             }}
             onResolved={(ok) => ok && mark("a1c")}
@@ -175,7 +178,7 @@ function CategoryA({ onComplete }: { onComplete: () => void }) {
           <ChoiceQuestion
             item={{
               id: "a1d",
-              prompt: "4. What happens to Beacon’s expected return (for a fixed anticipated payoff)?",
+              prompt: "4. What happens to Coca-Cola’s expected return (for a fixed anticipated payoff)?",
               options: [
                 { id: "down", label: "It falls" },
                 { id: "up", label: "It rises" },
@@ -191,14 +194,14 @@ function CategoryA({ onComplete }: { onComplete: () => void }) {
           <ChoiceQuestion
             item={{
               id: "a1e",
-              prompt: "5. How does that affect Beacon’s desired tangency-portfolio weight?",
+              prompt: "5. How does that affect Coca-Cola’s desired tangency-portfolio weight?",
               options: [
                 { id: "down", label: "Its desired tangency weight decreases" },
                 { id: "up", label: "Its desired tangency weight increases" },
               ],
               correctId: "down",
               optionFeedback: {
-                up: "As Beacon’s expected return falls, its risk-adjusted attractiveness drops, so optimizers want less of it.",
+                up: "As Coca-Cola’s expected return falls, its risk-adjusted attractiveness drops, so optimizers want less of it.",
               },
             }}
             onResolved={(ok) => ok && mark("a1e")}
@@ -1105,7 +1108,7 @@ export default function RiskPricingPracticeStudio() {
       {categoriesDoneCount === total && (
         <Feedback status="correct">
           All six categories complete. You can revisit any of them to review — the error clinic and
-          the Orion Fund case come next.
+          the HiTec portfolio case come next.
         </Feedback>
       )}
     </div>

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ShockLabScene } from "./DiversificationRiskJourney";
 
-const HOLDINGS = ["Northstar Transit", "Harbor Grocery", "Orbit Software", "Clearwater Utility"];
+const HOLDINGS = ["Apple", "American Express", "Bank of America", "Coca-Cola"];
 
 /** "−9%", "+1%", "−4.3%" → -9, 1, -4.3. The lesson prints a true minus sign. */
 function readMove(text: string | null | undefined): number {
@@ -20,7 +20,7 @@ function shockResult(button: string) {
   fireEvent.click(screen.getByRole("button", { name: button }));
   return {
     holdings: HOLDINGS.map(valueBelow),
-    northstar: valueBelow("Northstar move"),
+    apple: valueBelow("Apple move"),
     portfolio: valueBelow("Portfolio move"),
   };
 }
@@ -30,38 +30,39 @@ const mean = (xs: number[]) => xs.reduce((sum, x) => sum + x, 0) / xs.length;
 describe("Lesson 3.2 shock scene", () => {
   // The scene states the portfolio is equal-weight, so the portfolio move a
   // learner reads must be the plain average of the four holding moves they see.
-  it.each(["Northstar-only disruption", "Economy-wide recession"])(
+  it.each(["Q1 2024 · Apple falls alone", "Q1 2020 · All four fall"])(
     "shows a portfolio move equal to the average of the holdings it shows (%s)",
     (button) => {
       render(<ShockLabScene onComplete={vi.fn()} />);
       const result = shockResult(button);
-      expect(result.portfolio).toBeCloseTo(mean(result.holdings), 1);
-      expect(result.northstar).toBe(result.holdings[0]);
+      // Both the holdings and the portfolio were rounded independently.
+      expect(Math.abs(result.portfolio - mean(result.holdings))).toBeLessThan(0.1);
+      expect(result.apple).toBe(result.holdings[0]);
     },
   );
 
-  it("keeps the worked numbers: a company shock is diluted, a shared shock is not", () => {
+  it("replays the filings, including a quarter when the basket lagged Apple", () => {
     render(<ShockLabScene onComplete={vi.fn()} />);
-    // (−20 + 1 + 1 + 1) / 4 = −4.25, printed to one decimal.
-    expect(shockResult("Northstar-only disruption")).toEqual({
-      holdings: [-20, 1, 1, 1],
-      northstar: -20,
-      portfolio: -4.3,
+    // Price changes exclude dividends. The average uses unrounded returns.
+    expect(shockResult("Q1 2024 · Apple falls alone")).toEqual({
+      holdings: [-10.9, 21.5, 12.6, 3.8],
+      apple: -10.9,
+      portfolio: 6.8,
     });
-    // Every holding falls 9%, so the equal-weight portfolio falls 9%.
-    expect(shockResult("Economy-wide recession")).toEqual({
-      holdings: [-9, -9, -9, -9],
-      northstar: -9,
-      portfolio: -9,
+    // First quarter of 2020.
+    expect(shockResult("Q1 2020 · All four fall")).toEqual({
+      holdings: [-13.4, -31.2, -39.7, -20.1],
+      apple: -13.4,
+      portfolio: -26.1,
     });
   });
 
   it("completes once both shocks have been tried", () => {
     const onComplete = vi.fn();
     render(<ShockLabScene onComplete={onComplete} />);
-    fireEvent.click(screen.getByRole("button", { name: "Northstar-only disruption" }));
+    fireEvent.click(screen.getByRole("button", { name: "Q1 2024 · Apple falls alone" }));
     expect(onComplete).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Economy-wide recession" }));
+    fireEvent.click(screen.getByRole("button", { name: "Q1 2020 · All four fall" }));
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });

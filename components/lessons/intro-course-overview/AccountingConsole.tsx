@@ -10,24 +10,24 @@ type Statement = "balance" | "income";
 type Item = { id: string; label: string; value: string; side: Statement };
 
 const BS: Item[] = [
-  { id: "cash", label: "Cash", value: "$100", side: "balance" },
-  { id: "equip", label: "Equipment", value: "$50", side: "balance" },
-  { id: "debt", label: "Debt", value: "$30", side: "balance" },
-  { id: "equity", label: "Equity", value: "$120", side: "balance" },
+  { id: "cash", label: "Cash and equivalents", value: "$36,305", side: "balance" },
+  { id: "equip", label: "Other assets¹", value: "$368,243", side: "balance" },
+  { id: "debt", label: "Liabilities", value: "$292,455", side: "balance" },
+  { id: "equity", label: "Equity", value: "$112,093", side: "balance" },
 ];
 const IS: Item[] = [
-  { id: "rev", label: "Revenue", value: "$80", side: "income" },
-  { id: "costs", label: "Costs", value: "$50", side: "income" },
-  { id: "profit", label: "Profit", value: "$30", side: "income" },
+  { id: "rev", label: "Net sales", value: "$478,834", side: "income" },
+  { id: "costs", label: "Cost of sales", value: "$245,232", side: "income" },
+  { id: "profit", label: "Gross profit", value: "$233,602", side: "income" },
 ];
 
 const CLASSIFY: { id: string; label: string; side: Statement }[] = [
-  { id: "cash-bal", label: "Cash: $100", side: "balance" },
-  { id: "rev-flow", label: "Revenue: $80", side: "income" },
-  { id: "debt-bal", label: "Debt: $30", side: "balance" },
-  { id: "costs-flow", label: "Costs: $50", side: "income" },
-  { id: "equip-bal", label: "Equipment: $50", side: "balance" },
-  { id: "profit-flow", label: "Profit: $30", side: "income" },
+  { id: "cash-bal", label: "Cash and equivalents: $36,305", side: "balance" },
+  { id: "rev-flow", label: "Net sales: $478,834", side: "income" },
+  { id: "debt-bal", label: "Liabilities: $292,455", side: "balance" },
+  { id: "costs-flow", label: "Cost of sales: $245,232", side: "income" },
+  { id: "equip-bal", label: "Other assets¹: $368,243", side: "balance" },
+  { id: "profit-flow", label: "Gross profit: $233,602", side: "income" },
 ];
 
 export default function AccountingConsole({
@@ -39,14 +39,12 @@ export default function AccountingConsole({
   const [answers, setAnswers] = useState<Record<string, Statement>>({});
   const reduce = useReducedMotion();
   const items = tab === "balance" ? BS : IS;
-  const allClassified = Object.keys(answers).length === CLASSIFY.length;
+  const allClassified = CLASSIFY.every((item) => answers[item.id] === item.side);
 
   const classify = (id: string, side: Statement) => {
-    setAnswers((prev) => {
-      const next = { ...prev, [id]: side };
-      if (Object.keys(next).length === CLASSIFY.length) onComplete?.();
-      return next;
-    });
+    const next = { ...answers, [id]: side };
+    setAnswers(next);
+    if (CLASSIFY.every((item) => next[item.id] === item.side)) onComplete?.();
   };
 
   return (
@@ -57,7 +55,7 @@ export default function AccountingConsole({
           <div className="flex items-center gap-2.5">
             <TryItTag />
             <span className="ops-caption text-[11px] text-slate-400">
-              Mini Lemonade Stand Inc.
+              Apple · FY 2026 · $ millions
             </span>
           </div>
           <span className="font-sans text-[12px] tracking-[0.01em] text-accent-cyan">
@@ -104,8 +102,8 @@ export default function AccountingConsole({
           >
             <div className="ops-body mt-2 text-[14px] text-slate-300">
               {tab === "balance"
-                ? "Snapshot at a point in time"
-                : "Performance over a period of time"}
+                ? "September 26, 2026 · ¹ Other assets = $404,548 total assets less cash and equivalents."
+                : "Year ended September 26, 2026 · Gross profit is net sales less cost of sales."}
             </div>
             <div className="mt-3.5 divide-y divide-white/5 overflow-hidden rounded-xl border border-white/10">
               {items.map((it) => (
@@ -160,6 +158,7 @@ export default function AccountingConsole({
                   <button
                     type="button"
                     aria-pressed={picked === "balance"}
+                    disabled={correct}
                     onClick={() => classify(c.id, "balance")}
                     className={cn(
                       "rounded-full border px-4 py-1.5 font-sans text-[12px] tracking-[0.01em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",
@@ -175,6 +174,7 @@ export default function AccountingConsole({
                   <button
                     type="button"
                     aria-pressed={picked === "income"}
+                    disabled={correct}
                     onClick={() => classify(c.id, "income")}
                     className={cn(
                       "rounded-full border px-4 py-1.5 font-sans text-[12px] tracking-[0.01em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",

@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -37,38 +38,38 @@ const QUESTIONS: MasteryQuestion[] = [
   {
     id: "q1",
     type: "single",
-    prompt: "$60K in A, $40K in B, total $100K. What is w_A?",
+    prompt: "$600 in Vanguard Value ETF (VTV) and $400 in iShares Core US Aggregate Bond ETF (AGG). What is VTV’s weight?",
     choices: [
       { id: "sixty", label: "60%" },
       { id: "forty", label: "40%" },
       { id: "hundred", label: "100%" },
     ],
     correctId: "sixty",
-    hint: "w_A = market value of A / total = 60 / 100 = 60%.",
+    hint: "VTV accounts for $600 of $1,000, or 60%.",
   },
   {
     id: "q2",
     type: "single",
-    prompt: "w_A = 60%, R_A = 10%, w_B = 40%, R_B = −5%. What is R_P?",
+    prompt: "In 2025, VTV returned 15.27% and AGG returned 7.19%. What did a 60% VTV, 40% AGG mix return, rounded to two decimals?",
     choices: [
-      { id: "four", label: "4%" },
-      { id: "five", label: "5%" },
-      { id: "fifteen", label: "15%" },
+      { id: "weighted", label: "12.04%" },
+      { id: "mean", label: "11.23%" },
+      { id: "sum", label: "22.46%" },
     ],
-    correctId: "four",
-    hint: "R_P = 0.60 × 10% + 0.40 × (−5%) = 6% − 2% = 4%.",
+    correctId: "weighted",
+    hint: "0.60 × 15.27% + 0.40 × 7.19% = 12.038%, or about 12.04%.",
   },
   {
     id: "q3",
     type: "single",
-    prompt: "Stock A returns 10% with a 60% weight. Its contribution is:",
+    prompt: "VTV returned 15.27% and started at 60% of the portfolio. How many percentage points did it contribute?",
     choices: [
-      { id: "sixpp", label: "6 percentage points" },
-      { id: "tenpp", label: "10 percentage points" },
+      { id: "weighted", label: "9.162 percentage points" },
+      { id: "raw", label: "15.27 percentage points" },
       { id: "sixty", label: "60%" },
     ],
-    correctId: "sixpp",
-    hint: "Contribution = weight × return = 0.60 × 10% = 6 percentage points.",
+    correctId: "weighted",
+    hint: "0.60 × 15.27 = 9.162 percentage points.",
   },
   {
     id: "q4",
@@ -100,9 +101,9 @@ const QUESTIONS: MasteryQuestion[] = [
 ];
 
 const HOLDINGS = [
-  { asset: "Stock A", value: "$10,000", weight: "10%" },
-  { asset: "Stock B", value: "$60,000", weight: "60%" },
-  { asset: "Stock C", value: "$30,000", weight: "30%" },
+  { asset: "Vanguard Value ETF", code: "VTV", amount: "600", rate: 15.27, href: "https://www.sec.gov/Archives/edgar/data/36405/000003640526000203/f44855d1.htm" },
+  { asset: "iShares Core U.S. Aggregate Bond ETF", code: "AGG", amount: "300", rate: 7.19, href: "https://www.sec.gov/Archives/edgar/data/1100663/000119312526287958/d128878d497k.htm" },
+  { asset: "iShares 0–3 Month Treasury Bond ETF", code: "SGOV", amount: "100", rate: 4.24, href: "https://www.sec.gov/Archives/edgar/data/1100663/000119312526287938/d126195d497k.htm" },
 ];
 
 const LEVERAGE_ROWS = [
@@ -112,49 +113,50 @@ const LEVERAGE_ROWS = [
 ];
 
 function AllocationTable() {
+  const [amounts, setAmounts] = useState(() => HOLDINGS.map((item) => item.amount));
+  const values = amounts.map((entry) => Math.round(Number(entry) * 100));
+  const total = values.reduce((sum, value) => sum + value, 0);
+  const valid = amounts.every((entry) => /^\d{1,9}(?:\.\d{1,2})?$/.test(entry)) && total > 0;
+  const gain = HOLDINGS.reduce((sum, item, i) => sum + values[i] * item.rate / 100, 0);
+  const money = (cents: number) => (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[440px] border-collapse text-[16px]">
-        <thead>
-          <tr className="border-b border-white/20 text-left">
-            <th className="py-3 pr-8 font-sans text-[13px] tracking-[0.01em] text-slate-400">
-              Asset
-            </th>
-            <th className="py-3 pr-8 font-sans text-[13px] tracking-[0.01em] text-slate-400">
-              Market value
-            </th>
-            <th className="py-3 pr-8 font-sans text-[13px] tracking-[0.01em] text-slate-400">
-              Weight
-            </th>
-            <th className="py-3 font-sans text-[13px] tracking-[0.01em] text-slate-400">
-              Share of $100K
-            </th>
-          </tr>
-        </thead>
-        <tbody className="text-slate-100">
-          {HOLDINGS.map((row) => (
-            <tr key={row.asset} className="border-b border-white/5">
-              <td className="py-3 pr-8">{row.asset}</td>
-              <td className="py-3 pr-8 font-sans tabular-nums">{row.value}</td>
-              <td className="py-3 pr-8 font-sans tabular-nums text-accent-cyan">{row.weight}</td>
-              <td className="py-3">
-                <div className="h-2.5 w-full max-w-[160px] overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-accent-cyan/70"
-                    style={{ width: row.weight }}
-                  />
-                </div>
-              </td>
-            </tr>
-          ))}
-          <tr>
-            <td className="py-3 pr-8 font-semibold text-slate-50">Total</td>
-            <td className="py-3 pr-8 font-sans font-semibold tabular-nums text-slate-50">$100,000</td>
-            <td className="py-3 pr-8 font-sans font-semibold tabular-nums text-accent-green">100%</td>
-            <td className="py-3" />
-          </tr>
-        </tbody>
-      </table>
+    <div>
+      <p className="mb-4 max-w-3xl text-sm leading-6">
+        Try your own starting amounts. Each fund name links to its 2025 return before taxes, based on the value of the holdings per share. This replay assumes reinvested distributions, fractional shares and no trades or additional costs during the year.
+      </p>
+      {HOLDINGS.map((item, i) => {
+        const share = valid ? values[i] / total * 100 : 0;
+        return (
+          <div key={item.code} className="grid items-center gap-3 border-b border-current/20 py-4 sm:grid-cols-[1.4fr_1fr_1fr]">
+            <div>
+              <a className="underline underline-offset-4" href={item.href} target="_blank" rel="noopener noreferrer">{item.asset}</a>
+              <div className="mt-1 text-sm tabular-nums">{item.code} · +{item.rate}% in 2025</div>
+            </div>
+            <label className="text-sm">
+              {item.code} amount (USD)
+              <input
+                type="text" inputMode="decimal" maxLength={12} value={amounts[i]}
+                onChange={(event) => {
+                  const next = [...amounts];
+                  next[i] = event.currentTarget.value;
+                  setAmounts(next);
+                }}
+                className="mt-1 block w-full rounded-lg border border-current bg-transparent px-3 py-2 tabular-nums"
+              />
+            </label>
+            <div className="tabular-nums">
+              {valid ? `${share.toFixed(1)}% weight` : "—"}
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-current/10">
+                <div className="h-full rounded-full bg-current" style={{ width: `${share}%` }} />
+              </div>
+            </div>
+          </div>
+        );
+      })}
+      <output className="mt-5 block text-lg tabular-nums" aria-live="polite">
+        {valid ? `${money(total)} → ${money(total + gain)} · +${(100 * gain / total).toFixed(2)}%` : "Use zero or a positive dollar amount in each field. The total must exceed zero."}
+      </output>
+      <button type="button" className="mt-3 text-sm underline underline-offset-4" onClick={() => setAmounts(HOLDINGS.map(row => row.amount))}>Restore starting amounts</button>
     </div>
   );
 }
@@ -164,27 +166,27 @@ function ContributionDiagram() {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
       <div className="rounded-xl border border-white/12 bg-white/[0.03] p-5">
         <div className="font-sans text-[12px] tracking-[0.01em] text-slate-400">
-          Asset A
+          Vanguard Value ETF
         </div>
         <div className="mt-2 text-[17px] text-slate-100">
-          own return <span className="font-sans text-accent-amber">10%</span>
+          2025 return <span className="font-sans text-accent-amber">15.27%</span>
         </div>
         <div className="mt-1 text-[15px] text-slate-400">
           weight <span className="font-sans text-accent-cyan">0.60</span>
         </div>
       </div>
       <div className="flex items-center justify-center">
-        <span className="font-sans text-[14px] text-slate-500">×</span>
+        <span className="font-sans text-[14px] text-slate-500">→</span>
       </div>
       <div className="rounded-xl border border-accent-cyan/30 bg-accent-cyan/[0.06] p-5">
         <div className="font-sans text-[12px] tracking-[0.01em] text-accent-cyan">
           Contribution to R_P
         </div>
         <div className="mt-2 text-[17px] text-slate-100">
-          <span className="font-sans text-accent-cyan">6 percentage points</span>
+          <span className="font-sans text-accent-cyan">9.162 percentage points</span>
         </div>
         <div className="mt-1 text-[15px] text-slate-400">
-          the part of portfolio return A actually delivers
+          VTV’s share of the total return
         </div>
       </div>
     </div>
@@ -300,7 +302,7 @@ export default function Lesson6_1() {
         index="6.1"
         eyebrow="Lesson 6.1 · Module 6 — Portfolio Theory"
         heading="Portfolios, Weights, and Returns"
-        subheading="How a portfolio is represented by weights, how realized and expected returns are calculated, and why risk is different."
+        subheading="Change the amount in three funds and replay 2025. Which investment did most of the work?"
         bullets={[
           "Weights sum to 100% for a fully invested portfolio",
           "Realized return = weighted average",
@@ -309,6 +311,7 @@ export default function Lesson6_1() {
         ]}
         primaryLabel="Start"
       />
+      <FieldCase name="weights" />
 
       {/* ===================== SCENE 1 — ALLOCATION ===================== */}
       <ConceptSection
@@ -322,9 +325,7 @@ export default function Lesson6_1() {
             <BlockMath>{String.raw`w_i = \frac{\text{market value of asset } i}{\text{total portfolio value}}`}</BlockMath>
           </div>
           <p className="mt-4 max-w-3xl text-[17px] leading-[1.7] text-slate-300">
-            Each weight is the dollars invested in an asset divided by the total
-            dollars in the portfolio. Pair the dollar holdings directly with the
-            weights they produce:
+            Each weight is the amount invested divided by the total. Try these three exchange-traded funds, or ETFs. They hold US value stocks, US bonds and short-term Treasury bills respectively.
           </p>
         </Reveal>
 
@@ -335,11 +336,10 @@ export default function Lesson6_1() {
         <Reveal>
           <p className="max-w-3xl text-[17px] leading-[1.7] text-slate-200">
             When the portfolio is <strong className="text-white">fully invested</strong>,
-            the weights sum to 1 (100%). This is the one place we state the
-            fully-invested condition in this lesson:
+            the weights sum to 1, or 100%. With the starting amounts above, before any changes,
           </p>
           <div className="mt-4 max-w-2xl">
-            <BlockMath>{String.raw`w_A + w_B + w_C = 0.10 + 0.60 + 0.30 = 1`}</BlockMath>
+            <BlockMath>{String.raw`w_{VTV} + w_{AGG} + w_{SGOV} = 0.60 + 0.30 + 0.10 = 1`}</BlockMath>
           </div>
         </Reveal>
 
@@ -418,11 +418,7 @@ export default function Lesson6_1() {
 
         <Reveal>
           <p className="max-w-3xl text-[17px] leading-[1.7] text-slate-200">
-            Stock A is 60% of the portfolio and returned 10%; Stock B is 40% and
-            returned −5%. Distinguish carefully: Stock A{" "}
-            <em className="text-slate-100">returned</em> 10%, but its{" "}
-            <em className="text-slate-100">contribution</em> to the portfolio is only
-            6 percentage points, because it is only 60% of the money.
+            Now use a separate two-fund mix. Start 2025 with $600 in VTV and $400 in AGG. VTV returned 15.27%, but it only made up 60% of your money. Its contribution was 9.162 percentage points. AGG returned 7.19% and contributed the remaining 2.876 points.
           </p>
         </Reveal>
 
@@ -432,7 +428,7 @@ export default function Lesson6_1() {
 
         <Reveal>
           <div className="max-w-3xl">
-            <BlockMath>{String.raw`R_P = 0.60 \times 10\% + 0.40 \times (-5\%) = 6\% - 2\% = 4\%`}</BlockMath>
+            <BlockMath>{String.raw`R_P = 0.60 \times 15.27\% + 0.40 \times 7.19\% = 12.038\%`}</BlockMath>
           </div>
         </Reveal>
 
@@ -440,7 +436,7 @@ export default function Lesson6_1() {
           <FormulaExplainer
             label="Expected portfolio return"
             formula={String.raw`E[R_P] = w_1 E[R_1] + w_2 E[R_2] + \cdots + w_n E[R_n]`}
-            meaning="Expected return uses the same weighting, but with expected returns. With E[R_A] = 8% and E[R_B] = 5%:"
+            meaning="For a separate planning exercise assume 8% for VTV and 5% for AGG. These are practice assumptions. Use the same starting weights."
             variables={[
               { symbol: String.raw`E[R_i]`, description: "Expected return of asset i." },
               { symbol: String.raw`E[R_P]`, description: "Expected portfolio return." },
@@ -465,7 +461,7 @@ export default function Lesson6_1() {
         index="6.1.3"
         eyebrow="Scene 3 · Graded worksheet"
         title="Portfolio weights and returns worksheet"
-        intro="You hold a $50,000 stock fund, a $30,000 bond fund, and $20,000 in T-bills — $100,000 total. The stock fund realized 12% (expected 8%); the bond fund realized −4% (expected 5%); T-bills realized 1% (expected 2%). Work through weights, contributions, and totals."
+        intro="Start with $500 in VTV (stocks), $300 in AGG (bonds) and $200 in SGOV (Treasury bills). Their reported 2025 returns were 15.27%, 7.19% and 4.24%. For comparison, use practice expectations of 8%, 5% and 2%. Keep full precision until each final answer."
       >
         <Reveal>
           <InteractiveFrame>
@@ -483,8 +479,8 @@ export default function Lesson6_1() {
                       tolerance: 0.05,
                       unit: "%",
                       decimals: 2,
-                      hints: ["50,000 / 100,000.", "0.50 = 50%."],
-                      solution: "50,000 / 100,000 = 50%.",
+                      hints: ["500 / 1,000.", "0.50 = 50%."],
+                      solution: "500 / 1,000 = 50%.",
                     },
                     {
                       id: "wb",
@@ -493,8 +489,8 @@ export default function Lesson6_1() {
                       tolerance: 0.05,
                       unit: "%",
                       decimals: 2,
-                      hints: ["30,000 / 100,000.", "0.30 = 30%."],
-                      solution: "30,000 / 100,000 = 30%.",
+                      hints: ["300 / 1,000.", "0.30 = 30%."],
+                      solution: "300 / 1,000 = 30%.",
                     },
                     {
                       id: "wt",
@@ -503,8 +499,8 @@ export default function Lesson6_1() {
                       tolerance: 0.05,
                       unit: "%",
                       decimals: 2,
-                      hints: ["20,000 / 100,000.", "0.20 = 20%."],
-                      solution: "20,000 / 100,000 = 20%.",
+                      hints: ["200 / 1,000.", "0.20 = 20%."],
+                      solution: "200 / 1,000 = 20%.",
                     },
                   ],
                 },
@@ -515,42 +511,42 @@ export default function Lesson6_1() {
                     {
                       id: "rcs",
                       label: "Stock realized contribution",
-                      answer: 6,
-                      tolerance: 0.05,
+                      answer: 7.635,
+                      tolerance: 0.005,
                       unit: "pp",
-                      decimals: 2,
-                      hints: ["0.50 × 12%.", "= 6.00 pp."],
-                      solution: "0.50 × 12% = 6.00 pp.",
+                      decimals: 3,
+                      hints: ["0.50 × 15.27%.", "= 7.635 pp."],
+                      solution: "0.50 × 15.27% = 7.635 pp.",
                     },
                     {
                       id: "rcb",
                       label: "Bond realized contribution",
-                      answer: -1.2,
-                      tolerance: 0.05,
+                      answer: 2.157,
+                      tolerance: 0.005,
                       unit: "pp",
-                      decimals: 2,
-                      hints: ["0.30 × (−4%).", "= −1.20 pp."],
-                      solution: "0.30 × (−4%) = −1.20 pp.",
+                      decimals: 3,
+                      hints: ["0.30 × 7.19%.", "= 2.157 pp."],
+                      solution: "0.30 × 7.19% = 2.157 pp.",
                     },
                     {
                       id: "rct",
                       label: "T-bill realized contribution",
-                      answer: 0.2,
-                      tolerance: 0.05,
+                      answer: 0.848,
+                      tolerance: 0.005,
                       unit: "pp",
-                      decimals: 2,
-                      hints: ["0.20 × 1%.", "= 0.20 pp."],
-                      solution: "0.20 × 1% = 0.20 pp.",
+                      decimals: 3,
+                      hints: ["0.20 × 4.24%.", "= 0.848 pp."],
+                      solution: "0.20 × 4.24% = 0.848 pp.",
                     },
                     {
                       id: "rp",
                       label: "Realized portfolio return (sum of contributions)",
-                      answer: 5,
+                      answer: 10.64,
                       tolerance: 0.05,
                       unit: "%",
                       decimals: 2,
-                      hints: ["6.00 + (−1.20) + 0.20.", "= 5.00%."],
-                      solution: "6.00 + (−1.20) + 0.20 = 5.00%.",
+                      hints: ["7.635 + 2.157 + 0.848.", "= 10.64%."],
+                      solution: "7.635 + 2.157 + 0.848 = 10.64%.",
                     },
                   ],
                 },
@@ -603,13 +599,7 @@ export default function Lesson6_1() {
               ]}
               interpretation={
                 <span>
-                  Both realized and expected portfolio returns are clean weighted
-                  averages. The realized <span className="font-sans text-slate-100">5.00%</span>{" "}
-                  came in below the expected{" "}
-                  <span className="font-sans text-slate-100">5.90%</span> because the bond
-                  fund lost more than expected. Risk is the gap between expectation
-                  and outcome — and it does <em className="text-slate-100">not</em> combine
-                  like these returns.
+                  The replay turns $1,000 into $1,106.40. The practice estimate was $1,059. All three funds beat the practice assumptions in 2025. A different year could change the result.
                 </span>
               }
               interpretationTone="info"

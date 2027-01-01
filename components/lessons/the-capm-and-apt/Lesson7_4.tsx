@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -265,6 +266,7 @@ export default function Lesson7_4() {
         ]}
         primaryLabel="Start"
       />
+      <FieldCase name="sector" />
 
       <CentralQuestion />
 
@@ -729,7 +731,7 @@ export default function Lesson7_4() {
         index="7.4.13"
         eyebrow="Interaction · Beta across different windows"
         title="Same company, different estimates"
-        intro="Helix Industries moved through three phases. Choose a window and watch both the beta estimate and its uncertainty change."
+        intro="Use real monthly US technology returns. Choose a window and watch the beta estimate and its uncertainty change."
       >
         <Reveal>
           <InteractiveFrame>

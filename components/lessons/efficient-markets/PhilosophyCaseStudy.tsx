@@ -5,40 +5,30 @@ import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 const PROFILE = {
-  horizon: "20-year horizon",
-  time: "Limited research time",
-  volatility: "Moderate tolerance for volatility",
-  liquidity: "No near-term withdrawal needs",
-  knowledge: "No specialized industry knowledge",
-  interest: "Interest in learning company analysis",
+  author: "Warren Buffett",
+  recipient: "Trustee for his wife",
+  source: "2013 letter to shareholders",
+  page: "Printed page 20",
 };
-
-const PHILOSOPHY = `Most of my portfolio will remain in diversified low-cost funds because I lack a reliable broad-market edge. I may allocate up to 10% to individual companies where I can explain the valuation, identify the market expectation, and define the downside. No single active position may exceed 3% of the total portfolio. I will not use leverage. Active positions will be reviewed quarterly or when material information changes.`;
-
+const PHILOSOPHY = "Buffett asked the trustee to put 90% of the cash in a very low-cost S&P 500 index fund and 10% in short-term US government bonds.";
 const EVAL_QUESTIONS = [
-  "Is the philosophy internally consistent?",
-  "Does the active allocation fit the investor's experience?",
-  "Are the rules measurable?",
-  "What is missing?",
-  "How should results be benchmarked?",
-  "What evidence would justify increasing or reducing the active allocation?",
+  "What would the trustee buy with each $100?",
+  "Why might Buffett have put a limit on fees?",
+  "What does the stock fund leave out?",
+  "Which bills would the bonds have to cover?",
+  "What benchmark would reflect both holdings?",
+  "What would you need to know before using this split yourself?",
 ];
-
 const MISSING_ITEMS = [
-  "An explicit benchmark for both the passive core and the active slice",
-  "Sell or revision criteria beyond quarterly reviews",
-  "A documentation method (written thesis, decision journal)",
-  "Tax treatment of rebalancing and active turnover",
-  "A minimum expected-return hurdle for active positions",
-  "A maximum total concentration limit (e.g., cap across all active positions in one sector)",
-  "An evaluation horizon matched to the strategy",
+  "The amount and timing of withdrawals. A 10% reserve could last months or years depending on spending.",
+  "A rule for restoring the split after prices move.",
+  "Which bond maturities to use and how to compare costs.",
+  "Whether this mix could cover your next large expense after a stock market fall.",
 ];
-
 const STRENGTHS = [
-  "The belief ('I lack a reliable broad-market edge') is consistent with the implementation (low-cost diversified core).",
-  "Position-size limits (3% per position) and a maximum active allocation (10%) are concrete and measurable.",
-  "The 'no leverage' rule matches the long horizon and absence of withdrawal needs.",
-  "The review cadence (quarterly or on material information) is reasonable for a long-horizon investor.",
+  "The trustee can translate every $100 into $90 for the stock fund and $10 for short-term government bonds.",
+  "The fund tracks many large US businesses. Low fees leave more of their return with the owner.",
+  "A comparison could combine the two assets in those weights. Comparing only to stocks ignores the bond allocation.",
 ];
 
 export default function PhilosophyCaseStudy() {
@@ -51,7 +41,7 @@ export default function PhilosophyCaseStudy() {
       {/* Investor profile */}
       <div className="rounded-2xl border border-accent-cyan/25 bg-accent-cyan/[0.05] p-5 sm:p-6">
         <div className="font-sans text-[12px] tracking-[0.01em] text-accent-cyan">
-          Fictional investor profile
+          Berkshire Hathaway · A decision at home
         </div>
         <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {Object.entries(PROFILE).map(([k, v]) => (
@@ -62,13 +52,13 @@ export default function PhilosophyCaseStudy() {
         </ul>
       </div>
 
-      {/* Proposed philosophy */}
+      {/* Instructions in Buffett’s will · paraphrased */}
       <div className="rounded-2xl border border-accent-amber/25 bg-accent-amber/[0.05] p-5 sm:p-6">
         <div className="font-sans text-[12px] tracking-[0.01em] text-accent-amber">
-          Proposed philosophy
+          Instructions in Buffett’s will · paraphrased
         </div>
         <p className="ops-body mt-3 text-[16px] italic leading-[1.65] text-slate-100">
-          &ldquo;{PHILOSOPHY}&rdquo;
+          {PHILOSOPHY} <a href="https://www.berkshirehathaway.com/letters/2013ltr.pdf#page=19" target="_blank" rel="noreferrer" className="underline">Read the letter</a>
         </p>
       </div>
 
@@ -78,7 +68,7 @@ export default function PhilosophyCaseStudy() {
           Evaluate the philosophy
         </div>
         <p className="ops-body mt-2 text-[14px] leading-[1.6] text-slate-300">
-          Draft brief responses to each question. The expert review will become available once you
+          Draft brief responses to each question. An example review will become available once you
           submit.
         </p>
 

@@ -264,8 +264,7 @@ export default function Lesson5_3() {
           <p className="ops-body text-[16px] leading-7 text-slate-200">
             Expected return <em>is</em> a weighted average. But portfolio
             volatility is <strong className="text-white">not</strong>. Here is
-            the key two-state example. Stock A does well in expansions and
-            poorly in recessions; asset B (think bonds) does the opposite.
+            a two-state stress test. Give stocks and bonds opposite returns to see the effect of combining them. These are chosen inputs. Real stocks and bonds can fall together.
           </p>
           <div className="mt-5 overflow-x-auto">
             <table className="w-full border-collapse text-[14px]">
@@ -275,10 +274,10 @@ export default function Lesson5_3() {
                     State
                   </th>
                   <th className="py-2 pr-8 font-sans text-[12px] tracking-[0.01em]r text-slate-400">
-                    Stock A
+                    Stocks
                   </th>
                   <th className="py-2 pr-8 font-sans text-[12px] tracking-[0.01em]r text-slate-400">
-                    Asset B
+                    Bonds
                   </th>
                   <th className="py-2 font-sans text-[12px] tracking-[0.01em]r text-slate-400">
                     50/50 portfolio
@@ -306,7 +305,7 @@ export default function Lesson5_3() {
             </table>
           </div>
           <p className="ops-body mt-4 text-[15px] leading-7 text-slate-300">
-            Stock A alone swings between{" "}
+            The stock allocation alone swings between{" "}
             <span className="font-sans text-accent-red">−10%</span> and{" "}
             <span className="font-sans text-accent-green">+30%</span> — a
             40-point range. The 50/50 portfolio swings only between{" "}
@@ -707,11 +706,11 @@ export default function Lesson5_3() {
 /* INTERACTIVE: Portfolio return worksheet (Section 2)                       */
 /* ========================================================================= */
 function PortfolioReturnWorksheet() {
-  // w_A = 0.6, R_A = 12%, w_B = 0.4, R_B = 4% → 8.8%
+  // August 2025 total returns, as percentages rounded to two decimals.
   const wA = 0.6;
   const wB = 0.4;
-  const rA = 12;
-  const rB = 4;
+  const rA = 2.28;
+  const rB = 4.18;
   const rp = portfolioExpectedReturn([wA, wB], [rA / 100, rB / 100]) * 100;
 
   return (
@@ -725,41 +724,42 @@ function PortfolioReturnWorksheet() {
         </div>
       </div>
       <h4 className="ops-interactive-title mt-4 text-xl text-white">
-        Compute a weighted-average return
+        Rebuild August 2025
       </h4>
       <p className="ops-body mt-3 text-[15px] leading-7 text-slate-200">
-        You hold{" "}
+        Use the two monthly returns reported to the SEC, rounded to two decimal places.
+        Put {" "}
         <span className="font-sans">w_A = {(wA * 100).toFixed(0)}%</span> in
-        stock A (return <span className="font-sans">{rA}%</span>) and{" "}
+        <a className="underline" href="https://www.sec.gov/Archives/edgar/data/36405/000003640525000235/primary_doc.xml" target="_blank" rel="noreferrer">VTI</a> (return <span className="font-sans">{rA}%</span>) and{" "}
         <span className="font-sans">w_B = {(wB * 100).toFixed(0)}%</span> in
-        asset B (return <span className="font-sans">{rB}%</span>). What is the
+        <a className="underline" href="https://www.sec.gov/Archives/edgar/data/736054/000073605425000149/primary_doc.xml" target="_blank" rel="noreferrer">VXUS</a> (return <span className="font-sans">{rB}%</span>). What is the
         portfolio return?
       </p>
       <div className="mt-5 grid grid-cols-1 gap-3">
         <AnswerInput
-          label="Contribution of stock A (w_A × R_A)"
+          label="Contribution of VTI (w_A × R_A)"
           answer={wA * rA}
           tolerance={0.05}
           unit="%"
-          hints={["0.60 × 12%.", "0.60 × 12 = 7.2."]}
+          hints={["0.60 × 2.28%.", "0.60 × 2.28 = 1.368."]}
           solution="Each asset's contribution is its weight times its return."
-          ariaLabel="Stock A contribution in percent"
+          ariaLabel="VTI contribution in percent"
         />
         <AnswerInput
-          label="Contribution of asset B (w_B × R_B)"
+          label="Contribution of VXUS (w_B × R_B)"
           answer={wB * rB}
           tolerance={0.05}
           unit="%"
-          hints={["0.40 × 4%.", "0.40 × 4 = 1.6."]}
+          hints={["0.40 × 4.18%.", "0.40 × 4.18 = 1.672."]}
           solution="Each asset's contribution is its weight times its return."
-          ariaLabel="Asset B contribution in percent"
+          ariaLabel="VXUS contribution in percent"
         />
         <AnswerInput
           label="Portfolio return R_P"
           answer={rp}
           tolerance={0.05}
           unit="%"
-          hints={["Sum the two contributions.", "7.2% + 1.6% = 8.8%."]}
+          hints={["Sum the two contributions.", "1.368% + 1.672% = 3.04%."]}
           solution="Portfolio return is the weighted average of asset returns."
           ariaLabel="Portfolio return in percent"
         />

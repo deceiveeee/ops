@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Feedback } from "@/components/lessons/intro-course-overview/shared";
 
@@ -19,8 +19,12 @@ export function useResolvedGate(keys: string[], onAll: () => void) {
     [],
   );
   const allDone = keys.every((k) => done[k]);
+  const notified = useRef(false);
   useEffect(() => {
-    if (allDone) onAll();
+    if (allDone && !notified.current) {
+      notified.current = true;
+      onAll();
+    }
   }, [allDone, onAll]);
   return mark;
 }

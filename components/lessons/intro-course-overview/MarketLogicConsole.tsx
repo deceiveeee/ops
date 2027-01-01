@@ -60,14 +60,12 @@ export default function MarketLogicConsole({
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const reduce = useReducedMotion();
-  const allDone = Object.keys(answers).length === SCENARIOS.length;
+  const allDone = SCENARIOS.every((item) => answers[item.id] === item.correct);
 
   const choose = (sid: string, pid: string) => {
-    setAnswers((prev) => {
-      const next = { ...prev, [sid]: pid };
-      if (Object.keys(next).length === SCENARIOS.length) onComplete?.();
-      return next;
-    });
+    const next = { ...answers, [sid]: pid };
+    setAnswers(next);
+    if (SCENARIOS.every((item) => next[item.id] === item.correct)) onComplete?.();
   };
 
   return (
@@ -129,6 +127,7 @@ export default function MarketLogicConsole({
                         key={p.id}
                         type="button"
                         aria-pressed={isPicked}
+                        disabled={correct}
                         onClick={() => choose(s.id, p.id)}
                         className={cn(
                           "rounded-full border px-4 py-1.5 font-sans text-[12px] tracking-[0.01em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",

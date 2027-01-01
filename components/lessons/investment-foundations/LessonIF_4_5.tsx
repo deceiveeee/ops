@@ -11,9 +11,9 @@ export default function LessonIF_4_5() {
       <FinancialStatementLessonHero
         number="4.5"
         title="Repair the Investor View"
-        intro="Put a date and reporting framework on every adjustment before turning lease promises and R&D spending into analytical assets and claims."
-        mission="Avoid lease double counting, verify a $9.385m present value, and build a transparent five-year R&D capitalization model."
-        action="Open the repair bench"
+        intro="Microsoft lists $17.4 billion of operating lease liabilities on a line in its balance sheet. Note 13 puts the total at $22.9 billion. Where is the rest?"
+        mission="Find the amount due within a year. Then see how a five-year life for research spending would change the return on capital."
+        action="Check the lease"
         minutes="26–30 minutes"
         artifact="Analyst Adjustment Memo"
       />

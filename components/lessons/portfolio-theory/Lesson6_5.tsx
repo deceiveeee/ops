@@ -437,7 +437,7 @@ function MaxSharpeChallenge() {
           ]}
           correctId="B"
           feedbackCorrect="Portfolio B has Sharpe = 0.542, the highest. Its allocation line from (0, r_f) is the steepest."
-          feedbackIncorrect="Portfolio B has Sharpe = 0.542, the highest. Even though C has the highest return, B has the best excess return per unit of risk."
+          feedbackIncorrect="Subtract the risk-free rate from each return, divide by that portfolio’s volatility, then compare the three ratios."
           onAnswered={() => setBestAnswered(true)}
         />
         <ChoiceBlock
@@ -449,7 +449,7 @@ function MaxSharpeChallenge() {
           ]}
           correctId="a"
           feedbackCorrect="C's extra 1.5% of excess return comes with 4% more volatility. The ratio falls to 0.500, below B's 0.542. Sharpe measures efficiency, not absolute return."
-          feedbackIncorrect="C earns 10% expected return, but its 8% excess return requires 16% volatility — the ratio (0.500) is below B's (0.542)."
+          feedbackIncorrect="Divide C’s 8% excess return by 16% volatility. How does the result compare with B’s ratio?"
           onAnswered={() => setWhyAnswered(true)}
         />
       </div>
@@ -518,23 +518,23 @@ function ChoiceBlock({
       <div className="mt-3 flex flex-wrap gap-2">
         {options.map((opt) => {
           const isSelected = selected === opt.id;
-          const showAsCorrect = answered && opt.id === correctId;
+          const showAsCorrect = isCorrect && opt.id === correctId;
           const showAsWrong = isSelected && !isCorrect;
           return (
             <button
               key={opt.id}
               type="button"
-              disabled={answered}
+              disabled={isCorrect}
               onClick={() => {
                 setSelected(opt.id);
-                onAnswered?.();
+                if (opt.id === correctId) onAnswered?.();
               }}
               className={cn(
                 "rounded-full border px-4 py-2 text-[14px] transition-colors",
                 showAsCorrect && "border-accent-green bg-accent-green/15 text-accent-green",
                 showAsWrong && "border-accent-red bg-accent-red/15 text-accent-red",
-                !answered && "border-white/20 text-slate-200 hover:border-accent-cyan/60 hover:text-accent-cyan",
-                answered && !showAsCorrect && !showAsWrong && "border-white/10 text-slate-500",
+                !isCorrect && !showAsWrong && "border-white/20 text-slate-200 hover:border-accent-cyan/60 hover:text-accent-cyan",
+                isCorrect && !showAsCorrect && "border-white/10 text-slate-500",
               )}
             >
               {opt.label}
@@ -544,7 +544,7 @@ function ChoiceBlock({
       </div>
       {answered && (
         <div className="mt-3">
-          <Feedback status={isCorrect ? "correct" : "incorrect"}>{isCorrect ? feedbackCorrect : feedbackIncorrect}</Feedback>
+          <Feedback status={isCorrect ? "correct" : "incorrect"}>{isCorrect ? feedbackCorrect : <>{feedbackIncorrect} Try another answer.</>}</Feedback>
         </div>
       )}
     </div>
@@ -552,29 +552,51 @@ function ChoiceBlock({
 }
 
 function AllocationWorksheet() {
+  const [amount, setAmount] = useState("1000");
+  const dollars = Number(amount);
+  const valid = /^\d{1,9}(?:\.\d{1,2})?$/.test(amount) && dollars > 0;
+  const money = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
   const investors = [
-    { id: "A", label: "Conservative", y: 0.4, rfWeight: 60, er: 4.4, sd: 4.8, classification: "Lending", note: "y = 0.40: 60% in rf, 40% in tangency. Lending at the risk-free rate." },
-    { id: "B", label: "Moderate", y: 1.0, rfWeight: 0, er: 8, sd: 12, classification: "Fully invested", note: "y = 1.00: 100% in tangency, nothing in rf. Fully invested." },
-    { id: "C", label: "Aggressive", y: 1.5, rfWeight: -50, er: 11, sd: 18, classification: "Borrowing / leverage", note: "y = 1.50: borrow 50% at rf, invest 150% in tangency. Leverage." },
+    { id: "A", label: "Keep 60% on the lending side", y: 0.4, rfWeight: 60, er: 4.4, sd: 4.8, classification: "Lending", note: "40% in the risky mix leaves 60% earning the model’s risk-free rate." },
+    { id: "B", label: "Use your own balance", y: 1.0, rfWeight: 0, er: 8, sd: 12, classification: "Fully invested", note: "Your entire balance is invested in the risky mix." },
+    { id: "C", label: "Borrow half the starting balance", y: 1.5, rfWeight: -50, er: 11, sd: 18, classification: "Borrowing / leverage", note: "You owe the borrowed 50% plus interest even if the risky mix loses money." },
   ];
   return (
     <div>
+      <div className="mb-6 border-b border-current/20 pb-6">
+        <h3 className="text-xl">Replay a real quarter with your own amount</h3>
+        <p className="mt-3 max-w-3xl leading-7">
+          The <a href="https://www.sec.gov/Archives/edgar/data/36405/000003640526000203/f44855d1.htm" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Vanguard Value ETF</a> lost 25.03% in January–March 2020. Use that fund as a risky holding for this replay only. To isolate exposure, assume idle cash earned zero and ignore interest, trading costs, taxes and margin calls. Actual borrowing can cost more and force a sale.
+        </p>
+        <label className="mt-4 block text-sm">
+          Your starting balance in US dollars
+          <input className="mt-1 block w-full max-w-64 rounded-lg border border-current bg-transparent px-3 py-2 text-lg tabular-nums" type="text" inputMode="decimal" maxLength={12} value={amount} onChange={(e) => setAmount(e.target.value)} />
+        </label>
+        <div aria-live="polite" className="mt-4 grid gap-4 md:grid-cols-3">
+          {valid ? investors.map(item => (
+            <div key={item.id} className="min-w-0 break-words border-t border-current/20 pt-3 tabular-nums">
+              <p className="text-sm">{item.y * 100}% in VTV · {money(dollars * item.y)}</p>
+              <p className="mt-1 text-sm">{item.y > 1 ? "Borrowed" : "Cash"} · {money(Math.abs(dollars * (1 - item.y)))}</p>
+              <p className="mt-2 text-lg">Net {money(dollars * (1 - item.y * 0.2503))}</p>
+            </div>
+          )) : <p>Enter a positive amount with up to two decimal places.</p>}
+        </div>
+      </div>
       <p className="max-w-3xl text-[17px] leading-[1.7] text-slate-200">
-        Three investors choose different y with{" "}
+        Now switch to the textbook model. Use its annual assumptions of{" "}
         <InlineMath>{String.raw`r_f = 2\%`}</InlineMath>,{" "}
         <InlineMath>{String.raw`E[R_T] = 8\%`}</InlineMath>,{" "}
-        <InlineMath>{String.raw`\sigma_T = 12\%`}</InlineMath>. Compute the risk-free
-        weight, expected return, and volatility for each.
+        <InlineMath>{String.raw`\sigma_T = 12\%`}</InlineMath>. Calculate the risk-free weight, expected return and volatility at each exposure. These inputs are independent of VTV’s actual performance.
       </p>
       <div className="mt-6 space-y-5">
         {investors.map((inv) => (
           <div key={inv.id} className="rounded-xl border border-white/12 bg-white/[0.03] p-5">
             <div className="font-sans text-[13px] tracking-[0.01em] text-slate-400">
-              Investor {inv.id} — {inv.label} · y = <span className="text-accent-cyan">{inv.y.toFixed(2)}</span>
+              {inv.label} · y = <span className="text-accent-cyan">{inv.y.toFixed(2)}</span>
             </div>
             <div className="mt-4">
               <CalculationWorksheet
-                submitLabel={`Check investor ${inv.id}`}
+                submitLabel={`Check ${inv.classification.toLowerCase()}`}
                 retryLabel="Clear"
                 groups={[
                   {
@@ -594,9 +616,9 @@ function AllocationWorksheet() {
       </div>
       <div className="mt-5">
         <Feedback status="info">
-          All three investors sit on the <em className="text-slate-100">same straight line</em>{" "}
+          All three allocations sit on the <em className="text-slate-100">same straight line</em>{" "}
           from <InlineMath>{String.raw`(0, r_f)`}</InlineMath> through the tangency
-          portfolio. They differ only in their position along it — determined by y.
+          portfolio. Changing y moves you along that line.
         </Feedback>
       </div>
     </div>
@@ -607,7 +629,7 @@ function FinalCheck() {
   return (
     <div>
       <p className="max-w-3xl text-[17px] leading-[1.7] text-slate-200">
-        Use <InlineMath>{String.raw`r_f = 3\%`}</InlineMath>. Two risky portfolios: X at{" "}
+        Use these practice inputs for two possible portfolio designs. Set <InlineMath>{String.raw`r_f = 3\%`}</InlineMath>. Compare X at{" "}
         <InlineMath>{String.raw`(\sigma = 10\%, E[R] = 9\%)`}</InlineMath> and Y at{" "}
         <InlineMath>{String.raw`(\sigma = 16\%, E[R] = 11\%)`}</InlineMath>.
       </p>
@@ -643,7 +665,7 @@ function FinalCheck() {
           ]}
           correctId="a"
           feedbackCorrect="X has Sharpe = 0.600 vs Y's 0.500. A steeper line means more excess return per unit of risk at every volatility level."
-          feedbackIncorrect="X actually has lower expected return (9% vs 11%). The key is the Sharpe ratio: X's 0.600 beats Y's 0.500."
+          feedbackIncorrect="Compare the slopes from the risk-free rate. Which portfolio delivers more excess return per unit of volatility?"
         />
         <ChoiceBlock
           prompt="The 50/50 combination (y = 0.50) and full investment (y = 1.0) in X both…"
@@ -654,7 +676,7 @@ function FinalCheck() {
           ]}
           correctId="a"
           feedbackCorrect="Every combination of rf and portfolio X lies on one straight line. The slope is X's Sharpe ratio everywhere along the line."
-          feedbackIncorrect="All combinations of rf and portfolio X lie on the same line, sharing the same slope (Sharpe of X)."
+          feedbackIncorrect="Halving the weight in X halves both volatility and excess return. What happens when you divide one by the other?"
         />
       </div>
     </div>
@@ -891,7 +913,7 @@ export default function Lesson6_5() {
         index="6.5.5"
         eyebrow="Scene 5 · Scale exposure"
         title="Lending, full investment, and leverage"
-        intro="One tangency portfolio, three positions along the same line. Only the split between risky and risk-free changes — the internal risky weights stay the same."
+        intro="For this exercise, set the annual risk-free rate to 2%, the risky portfolio’s expected return to 8% and its volatility to 12%. Change how much you invest in that portfolio."
       >
         <Reveal>
           <div className="overflow-x-auto">
@@ -915,8 +937,7 @@ export default function Lesson6_5() {
           <p className="mt-5 max-w-3xl text-[17px] leading-[1.7] text-slate-300">
             At y = 1.5 the investor borrows 50% at <InlineMath>{String.raw`r_f`}</InlineMath>{" "}
             and invests 150% in the tangency portfolio. Expected return rises to 11%,
-            volatility to 18%. <strong className="text-white">Leverage increases both in
-            the same proportion — it does not improve the Sharpe ratio.</strong>
+            volatility to 18%. <strong className="text-white">Excess return above the risk-free rate and volatility both increase by 50% in this model, leaving the Sharpe ratio unchanged.</strong>
           </p>
         </Reveal>
         <Reveal>
@@ -954,21 +975,21 @@ export default function Lesson6_5() {
             <table className="w-full min-w-[480px] border-collapse text-[16px]">
               <thead>
                 <tr className="border-b border-white/20 text-left">
-                  <th className="py-3 pr-6 font-sans text-[13px] tracking-[0.01em] text-slate-400">Investor type</th>
+                  <th className="py-3 pr-6 font-sans text-[13px] tracking-[0.01em] text-slate-400">Allocation</th>
                   <th className="py-3 pr-6 font-sans text-[13px] tracking-[0.01em] text-slate-400">Tangency</th>
                   <th className="py-3 pr-6 font-sans text-[13px] tracking-[0.01em] text-slate-400">Risk-free</th>
                   <th className="py-3 font-sans text-[13px] tracking-[0.01em] text-slate-400">Position</th>
                 </tr>
               </thead>
               <tbody className="font-sans tabular-nums text-slate-100">
-                <tr className="border-b border-white/5"><td className="py-3 pr-6">Conservative</td><td className="py-3 pr-6">40%</td><td className="py-3 pr-6 text-accent-green">+60%</td><td className="py-3">Lending</td></tr>
-                <tr className="border-b border-white/5"><td className="py-3 pr-6">Moderate</td><td className="py-3 pr-6">100%</td><td className="py-3 pr-6">0%</td><td className="py-3">Full</td></tr>
-                <tr><td className="py-3 pr-6">Aggressive</td><td className="py-3 pr-6">130%</td><td className="py-3 pr-6 text-accent-red">-30%</td><td className="py-3">Leverage</td></tr>
+                <tr className="border-b border-white/5"><td className="py-3 pr-6">Hold a reserve</td><td className="py-3 pr-6">40%</td><td className="py-3 pr-6 text-accent-green">+60%</td><td className="py-3">Lending</td></tr>
+                <tr className="border-b border-white/5"><td className="py-3 pr-6">Use the full balance</td><td className="py-3 pr-6">100%</td><td className="py-3 pr-6">0%</td><td className="py-3">Full</td></tr>
+                <tr><td className="py-3 pr-6">Add borrowing</td><td className="py-3 pr-6">150%</td><td className="py-3 pr-6 text-accent-red">-50%</td><td className="py-3">Leverage</td></tr>
               </tbody>
             </table>
           </div>
           <p className="mt-5 max-w-3xl text-[17px] leading-[1.7] text-slate-300">
-            <strong className="text-white">All three hold the same risky portfolio.</strong>{" "}
+            <strong className="text-white">All three allocations use the same risky portfolio.</strong>{" "}
             They differ only in the fraction invested in it. The risky-mix decision is
             separated from the risk-level decision.
           </p>

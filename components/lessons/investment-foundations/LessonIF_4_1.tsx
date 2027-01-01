@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import FinancialStatementLessonHero from "./FinancialStatementLessonHero";
 import IFLessonLayout from "./IFLessonLayout";
@@ -11,12 +12,13 @@ export default function LessonIF_4_1() {
       <FinancialStatementLessonHero
         number="4.1"
         title="The Three Financial Statements"
-        intro="Open one annual report as three connected views: the year-end position, the year's profit, and the cash that actually moved."
-        mission="Trace a credit sale through all three statements and file a Three-Statement Evidence Map before reading a single ratio."
-        action="Open the filing"
+        intro="Microsoft earned $101.8 billion in a year. Why did its cash balance grow by just $11.9 billion?"
+        mission="Find the three statements in the annual report. Follow a sale on credit from delivery to collection and see what Microsoft was still owed at year-end."
+        action="Trace the sale"
         minutes="18–22 minutes"
         artifact="Three-Statement Evidence Map"
       />
+      <FieldCase name="balance" />
       <ThreeStatementsJourney />
     </IFLessonLayout>
   );

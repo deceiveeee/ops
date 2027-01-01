@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import {
   Reveal,
@@ -127,6 +128,7 @@ export default function Lesson5_1() {
         ]}
         primaryLabel="Start"
       />
+      <FieldCase name="drawdown" />
 
       {/* =================================================================== */}
       {/* LEARNING OBJECTIVES                                                 */}

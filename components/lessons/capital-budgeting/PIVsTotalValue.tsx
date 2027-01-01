@@ -18,8 +18,8 @@ export default function PIVsTotalValue() {
     choice: null,
   });
 
-  const projA = { pi: 2.0, npv: 1, investment: 1 };
-  const projB = { pi: 1.3, npv: 30, investment: 100 };
+  const projA = { pi: 2.0, npv: 1.3, investment: 1.3 };
+  const projB = { pi: 1.3, npv: 39, investment: 130 };
 
   const higherPI = projA.pi > projB.pi ? "A" : "B";
   const higherNPV = projA.npv > projB.npv ? "A" : "B";
@@ -27,10 +27,11 @@ export default function PIVsTotalValue() {
 
   return (
     <div className="space-y-6">
+      <p>Keep the same opening costs. This time test different present values for future cash flows. Both estimates are practice inputs.</p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {([
-          { id: "A" as Choice, name: "Project A", investment: "$1", pv: "$2", pi: "2.0", npv: "$1M", tone: "cyan" as const },
-          { id: "B" as Choice, name: "Project B", investment: "$100M", pv: "$130M", pi: "1.30", npv: "$30M", tone: "amber" as const },
+          { id: "A" as Choice, name: "One site", investment: "$1.3M", pv: "$2.6M", pi: "2.0", npv: "$1.3M", tone: "cyan" as const },
+          { id: "B" as Choice, name: "The full rollout", investment: "$130M", pv: "$169M", pi: "1.30", npv: "$39M", tone: "amber" as const },
         ]).map((p) => (
           <div key={p.id} className={cn(
             "rounded-2xl border p-5",
@@ -59,12 +60,12 @@ export default function PIVsTotalValue() {
           return (
             <div key={item.q} className="rounded-xl border border-white/10 bg-ink-950/30 p-4">
               <p className="text-[15px] leading-[1.55] text-slate-100">{item.prompt}</p>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 {(["A", "B"] as Choice[]).map((c) => {
                   const isPicked = picked === c;
                   const isAnsCorrect = c === item.correct;
                   return (
-                    <button key={c} type="button" disabled={picked !== null}
+                    <button key={c} type="button" disabled={isCorrect}
                       onClick={() => setAnswers((p) => ({ ...p, [item.q]: c }))}
                       className={cn(
                         "rounded-full border px-5 py-2 text-[14px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-amber/50 disabled:cursor-default",
@@ -73,7 +74,7 @@ export default function PIVsTotalValue() {
                         picked && isPicked && !isAnsCorrect && "border-accent-red bg-accent-red/15 text-accent-red",
                         picked && !isPicked && !isAnsCorrect && "border-white/10 text-slate-500",
                       )}>
-                      Project {c}
+                      {c === "A" ? "One site" : "Full rollout"}
                     </button>
                   );
                 })}
@@ -82,11 +83,11 @@ export default function PIVsTotalValue() {
                 {picked && (
                   <motion.div initial={reduce ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="overflow-hidden">
                     <p className={cn("mt-2.5 text-[13px] leading-[1.6]", isCorrect ? "text-accent-green" : "text-accent-red")}>
-                      {isCorrect ? "✓ " : "✗ "}
+                      {isCorrect ? "✓ " : "Try again. "}
                       <span className="text-slate-300">
-                        {item.q === "efficient" && `Project ${higherPI} is more efficient per dollar (PI ${higherPI === "A" ? "2.0" : "1.30"} vs ${higherPI === "A" ? "1.30" : "2.0"}).`}
-                        {item.q === "value" && `Project ${higherNPV} creates $${fmt(Math.max(projA.npv, projB.npv))}M vs $${fmt(Math.min(projA.npv, projB.npv))}M.`}
-                        {item.q === "choice" && `For mutually exclusive projects, select based primarily on NPV: Project ${correctChoice}.`}
+                        {item.q === "efficient" && `${higherPI === "A" ? "One site" : "The full rollout"} is more efficient per dollar (PI ${higherPI === "A" ? "2.0" : "1.30"} vs ${higherPI === "A" ? "1.30" : "2.0"}).`}
+                        {item.q === "value" && `${higherNPV === "A" ? "One site" : "The full rollout"} creates $${fmt(Math.max(projA.npv, projB.npv))}M vs $${fmt(Math.min(projA.npv, projB.npv))}M.`}
+                        {item.q === "choice" && `For mutually exclusive projects, select based primarily on NPV: ${correctChoice === "A" ? "One site" : "The full rollout"}.`}
                       </span>
                     </p>
                   </motion.div>
@@ -99,7 +100,7 @@ export default function PIVsTotalValue() {
 
       <div className="rounded-2xl border border-accent-amber/25 bg-accent-amber/[0.05] p-5 sm:p-6">
         <p className="ops-body text-[15px] leading-[1.7] text-slate-100">
-          Project A is more efficient per dollar. Project B creates far more total value. If projects
+          One site is more efficient per dollar. The full rollout creates far more total value. If projects
           are mutually exclusive, select based primarily on NPV. If capital is constrained, PI may
           provide useful evidence — but the company must still identify the combination of projects
           that maximizes total NPV.

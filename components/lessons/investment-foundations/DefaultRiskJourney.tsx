@@ -19,7 +19,7 @@ const STEPS = [
     title: "Locate default risk in the promise",
     guide:
       "The payment timeline shows what the issuer promises. Default analysis asks whether the issuer can actually deliver those cash flows.",
-    instruction: "Open the promised-payment stress case.",
+    instruction: "Open the July 2020 payment record.",
     next: "Test payment capacity",
   },
   {
@@ -27,7 +27,7 @@ const STEPS = [
     title: "Run cash through fixed commitments",
     guide:
       "Operating cash flow supplies the money available to meet obligations. Fixed commitments claim part of that cash before the issuer has flexibility.",
-    instruction: "Apply the contract-loss event to the cash-flow machine.",
+    instruction: "Move from Apple’s 2024 cash flow statement to 2025.",
     next: "Trace the three drivers",
   },
   {
@@ -48,9 +48,9 @@ const STEPS = [
   },
   {
     label: "Judge",
-    title: "Choose the stronger payment capacity",
+    title: "Compare the cash left after debt repayments",
     guide:
-      "Compare the issuers using the three drivers. A larger cash-flow number alone does not settle the decision.",
+      "Look at cash from operations across two years. Then deduct the long-term debt repaid in the second year to see how much remained.",
     instruction: "Choose an issuer and support the choice with the strongest evidence.",
     next: "Enter Lesson 2.5",
   },
@@ -95,15 +95,14 @@ function DefaultDefinitionScene({ onComplete }: BondSceneProps) {
         </p>
       </BondPanel>
       <MissionPrompt>
-        Northstar Transit owes a $40 coupon. Open the stress case to see how a
-        promised cash flow becomes a credit question.
+        On July 15, 2020, offshore driller Valaris owed interest on two bonds. Its <a href="https://www.sec.gov/Archives/edgar/data/314808/000031480820000134/a8k-forbearanceagreeme.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">SEC filing</a> disclosed both the amounts due and what happened next.
       </MissionPrompt>
       <BondPanel className="mt-5">
         <div className="grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
           <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
             <div className="ops-caption text-[12px] text-slate-500">Issuer</div>
-            <div className="mt-1 font-semibold text-white">Northstar Transit</div>
-            <div className="mt-3 text-sm text-slate-300">Promises $40 this year</div>
+            <div className="mt-1 font-semibold text-white">Valaris</div>
+            <div className="mt-3 text-sm text-slate-300">About $7.6m + $11.7m due</div>
           </div>
           <div className="text-center text-xl text-accent-amber" aria-hidden>→</div>
           <div
@@ -115,9 +114,9 @@ function DefaultDefinitionScene({ onComplete }: BondSceneProps) {
             )}
           >
             <div className="ops-caption text-[12px] text-slate-500">Bondholder</div>
-            <div className="mt-1 font-semibold text-white">Scholarship fund</div>
+            <div className="mt-1 font-semibold text-white">Holders of both issues</div>
             <div className={cn("mt-3 text-sm", opened ? "text-accent-red" : "text-slate-300")}>
-              {opened ? "Receives $0 on the due date" : "Expects $40 on the due date"}
+              {opened ? "No interest paid that day" : "About $19.3m expected"}
             </div>
           </div>
         </div>
@@ -127,12 +126,11 @@ function DefaultDefinitionScene({ onComplete }: BondSceneProps) {
             onClick={open}
             className="mt-5 rounded-full border border-accent-red/40 bg-accent-red/10 px-5 py-2.5 text-sm font-semibold text-accent-red"
           >
-            Apply the missed-payment event →
+            Reveal the July 15 payment →
           </button>
         ) : (
           <BondFeedback correct>
-            The contract states the promised payment. Default analysis studies
-            the issuer’s capacity to deliver it.
+            Valaris chose to delay both payments. The contracts allowed a 30-day grace period. Bondholders missed their expected cash on the due date even though a formal event of default had yet to occur.
           </BondFeedback>
         )}
       </BondPanel>
@@ -142,8 +140,8 @@ function DefaultDefinitionScene({ onComplete }: BondSceneProps) {
 
 function CashMachineScene({ onComplete }: BondSceneProps) {
   const [stressed, setStressed] = useState(false);
-  const operatingCash = stressed ? 65 : 120;
-  const commitments = 45;
+  const operatingCash = stressed ? 111482 : 118254;
+  const commitments = stressed ? 10932 : 9958;
   const cushion = operatingCash - commitments;
   const stress = () => {
     setStressed(true);
@@ -170,14 +168,13 @@ function CashMachineScene({ onComplete }: BondSceneProps) {
         </div>
       </BondPanel>
       <MissionPrompt>
-        Northstar loses a major transit contract. Apply the event and watch the
-        payment cushion—the operating cash left after fixed commitments.
+        Start with <a href="https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Apple’s cash flow statements</a>. Subtract term debt repaid from operating cash. This narrow measure leaves out other uses of cash. Apple already counts interest paid in operating cash flow. All figures are in millions of dollars.
       </MissionPrompt>
       <BondPanel className="mt-5">
         <div className="grid gap-3 sm:grid-cols-3">
-          <Metric label="Operating cash flow" value={`$${operatingCash}m`} tone={stressed ? "red" : "green"} />
-          <Metric label="Fixed commitments" value={`$${commitments}m`} />
-          <Metric label="Payment cushion" value={`${cushion >= 0 ? "$" : "−$"}${Math.abs(cushion)}m`} tone={cushion >= 30 ? "green" : "red"} />
+          <Metric label={stressed ? "2025 operating cash" : "2024 operating cash"} value={`$${operatingCash.toLocaleString("en-US")}m`} tone={stressed ? "red" : "green"} />
+          <Metric label="Term debt repaid" value={`$${commitments.toLocaleString("en-US")}m`} />
+          <Metric label="Cash left" value={`$${cushion.toLocaleString("en-US")}m`} tone={stressed ? "red" : "green"} />
         </div>
         <div className="mt-6 h-5 overflow-hidden rounded-full bg-white/10">
           <div
@@ -185,7 +182,7 @@ function CashMachineScene({ onComplete }: BondSceneProps) {
               "h-full rounded-full transition-[width,background-color] duration-500",
               stressed ? "bg-accent-red/70" : "bg-accent-green/70",
             )}
-            style={{ width: `${Math.max(8, (operatingCash / 120) * 100)}%` }}
+            style={{ width: `${(cushion / 108296) * 100}%` }}
           />
         </div>
         {!stressed ? (
@@ -194,13 +191,11 @@ function CashMachineScene({ onComplete }: BondSceneProps) {
             onClick={stress}
             className="mt-5 rounded-full border border-accent-red/40 bg-accent-red/10 px-5 py-2.5 text-sm font-semibold text-accent-red"
           >
-            Apply the contract loss →
+            See fiscal 2025 →
           </button>
         ) : (
           <BondFeedback correct>
-            Operating cash falls from $120m to $65m while commitments remain
-            $45m. The payment cushion contracts from $75m to $20m, increasing
-            default risk.
+            In 2025, Apple generated $6,772m less and repaid $974m more. Its cushion fell from $108,296m to $100,550m. For a credit decision you would also check cash reserves and upcoming due dates.
           </BondFeedback>
         )}
       </BondPanel>
@@ -213,22 +208,22 @@ const DRIVER_CASES = [
     id: "capacity",
     title: "Cash-flow capacity",
     definition: "More operating cash relative to obligations supports payment capacity.",
-    event: "A new multi-year contract adds $35m of recurring operating cash.",
-    effect: "The payment cushion grows, so default risk falls.",
+    event: "Apple’s operating cash rose from $111,482m in fiscal 2025 to $145,097m in 2026.",
+    effect: "If all required payments stayed the same, more cash would be available to cover them.",
   },
   {
     id: "stability",
     title: "Cash-flow stability",
     definition: "Steadier operating cash makes scheduled payments easier to plan and fund.",
-    event: "Fuel costs begin swinging sharply from quarter to quarter.",
-    effect: "Future cash becomes less predictable, so default risk rises.",
+    event: "Apple’s operating cash fell in 2025 and rebounded in 2026.",
+    effect: "A lender checks several years. Using only the best year could overstate how dependable future payments will be.",
   },
   {
     id: "commitments",
     title: "Fixed commitments",
     definition: "Larger contractual payments consume more of the issuer’s available cash.",
-    event: "Northstar issues more debt and adds $18m of annual interest expense.",
-    effect: "The payment cushion shrinks, so default risk rises.",
+    event: "Apple repaid $12,396m of term debt in 2026, up from $10,932m in 2025.",
+    effect: "The larger repayment used an extra $1,464m. In this case, operating cash grew by more, so the overall cushion rose.",
   },
 ] as const;
 
@@ -243,8 +238,7 @@ function DefaultDriversScene({ onComplete }: BondSceneProps) {
   return (
     <div>
       <MissionPrompt>
-        Open each driver and follow the event through the issuer’s finances to
-        its effect on default risk.
+        Read the three changes in <a href="https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Apple’s 2026 report</a>. For each one, ask what would happen if the other numbers stayed fixed.
       </MissionPrompt>
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
         {DRIVER_CASES.map((item) => (
@@ -320,7 +314,7 @@ function RatingEvidenceScene({ onComplete }: BondSceneProps) {
         </p>
       </BondPanel>
       <MissionPrompt>
-        Add every relevant evidence source to Northstar’s rating file.
+        Add every relevant source of evidence to a credit review of Apple.
       </MissionPrompt>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {RATING_EVIDENCE.map((item) => {
@@ -358,11 +352,11 @@ function RatingEvidenceScene({ onComplete }: BondSceneProps) {
 function CreditJudgmentScene({ onComplete }: BondSceneProps) {
   const [issuer, setIssuer] = useState<string | null>(null);
   const [reason, setReason] = useState<string | null>(null);
-  const issuerCorrect = issuer === "harbor";
+  const issuerCorrect = issuer === "amazon";
   const reasonCorrect = reason === "cushion";
   const answerIssuer = (value: string) => {
     setIssuer(value);
-    if (value === "harbor" && reasonCorrect) onComplete();
+    if (value === "amazon" && reasonCorrect) onComplete();
   };
   const answerReason = (value: string) => {
     setReason(value);
@@ -370,43 +364,46 @@ function CreditJudgmentScene({ onComplete }: BondSceneProps) {
   };
   return (
     <div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <MissionPrompt>
+        Compare <a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Amazon</a> and <a href="https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Apple</a> using their fiscal 2024 and 2025 cash flow statements. Figures are in millions. Amazon’s year ends in December and Apple’s in September. Use only long-term or term debt repayments here. Leases and other cash needs require a separate check.
+      </MissionPrompt>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <BondPanel>
-          <div className="ops-caption text-[12px] text-accent-cyan">Harbor Water</div>
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            <Metric label="Operating cash" value="$150m" tone="green" />
-            <Metric label="Commitments" value="$50m" />
-            <Metric label="Pattern" value="Steady" tone="cyan" />
+          <div className="ops-caption text-[12px] text-accent-cyan">Amazon</div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <Metric label="2024 cash" value="$115,877" />
+            <Metric label="2025 cash" value="$139,514" tone="green" />
+            <Metric label="2025 repaid" value="$5,021" />
           </div>
         </BondPanel>
         <BondPanel>
-          <div className="ops-caption text-[12px] text-accent-amber">Summit Events</div>
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            <Metric label="Operating cash" value="$175m" tone="green" />
-            <Metric label="Commitments" value="$140m" tone="red" />
-            <Metric label="Pattern" value="Volatile" tone="red" />
+          <div className="ops-caption text-[12px] text-accent-amber">Apple</div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <Metric label="2024 cash" value="$118,254" />
+            <Metric label="2025 cash" value="$111,482" />
+            <Metric label="2025 repaid" value="$10,932" />
           </div>
         </BondPanel>
       </div>
 
       <BondPanel className="mt-4">
         <h3 className="font-semibold text-white">
-          Which issuer currently shows stronger payment capacity?
+          Which company had more operating cash left after the 2025 repayments shown?
         </h3>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <BondChoice
-            selected={issuer === "harbor"}
+            selected={issuer === "amazon"}
             correct={issuerCorrect}
-            onClick={() => answerIssuer("harbor")}
+            onClick={() => answerIssuer("amazon")}
           >
-            Harbor Water
+            Amazon
           </BondChoice>
           <BondChoice
-            selected={issuer === "summit"}
-            incorrect={issuer === "summit"}
-            onClick={() => answerIssuer("summit")}
+            selected={issuer === "apple"}
+            incorrect={issuer === "apple"}
+            onClick={() => answerIssuer("apple")}
           >
-            Summit Events
+            Apple
           </BondChoice>
         </div>
       </BondPanel>
@@ -419,21 +416,21 @@ function CreditJudgmentScene({ onComplete }: BondSceneProps) {
             incorrect={reason === "largest"}
             onClick={() => answerReason("largest")}
           >
-            Summit has the largest operating cash-flow number.
+            Apple had more operating cash in 2024.
           </BondChoice>
           <BondChoice
             selected={reason === "cushion"}
             correct={reasonCorrect}
             onClick={() => answerReason("cushion")}
           >
-            Harbor has a larger payment cushion and steadier operating cash.
+            Amazon’s operating cash grew and it repaid less debt than Apple in 2025.
           </BondChoice>
         </div>
         {reason && (
           <BondFeedback correct={reasonCorrect}>
             {reasonCorrect
-              ? "Harbor combines $100m of cushion with steadier cash flow. Summit’s $35m cushion is thinner and less predictable."
-              : "Compare cash after commitments and the stability of that cash, not only the starting total."}
+              ? "Amazon had $134,493m left and Apple had $100,550m. Two years show the direction of change. A full credit review would need more history, investment spending and payment schedules."
+              : "Compare each company’s 2025 operating cash minus its 2025 debt repayments."}
           </BondFeedback>
         )}
       </BondPanel>

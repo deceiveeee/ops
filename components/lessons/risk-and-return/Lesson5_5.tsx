@@ -799,7 +799,7 @@ export default function Lesson5_5() {
         <RRSourcePanel
           sources={[
             ...RR_SOURCES,
-            "Value at Risk supplement by Investing Studio. See Basel Framework MAR10.17 and Lehman Brothers Holdings Inc., February 2007 Form 10-Q, pp. 70–71. The 100 scenarios are fictional.",
+            "Value at Risk supplement by Investing Studio. See Basel Framework MAR10.17 and Lehman Brothers Holdings Inc., February 2007 Form 10-Q, pp. 70–71. The 100 daily market returns come from the Kenneth French Data Library. Investing Studio scales each to a $10,000 starting balance.",
           ]}
         />
       </Reveal>

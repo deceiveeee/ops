@@ -45,14 +45,12 @@ export default function StockFlowVisualizer({
   const [answers, setAnswers] = useState<Record<string, Kind>>({});
   const [meta, setMeta] = useState(0);
   const reduce = useReducedMotion();
-  const allDone = Object.keys(answers).length === CARDS.length;
+  const allDone = CARDS.every((item) => answers[item.id] === item.side);
 
   const classify = (id: string, side: Kind) => {
-    setAnswers((prev) => {
-      const next = { ...prev, [id]: side };
-      if (Object.keys(next).length === CARDS.length) onComplete?.();
-      return next;
-    });
+    const next = { ...answers, [id]: side };
+    setAnswers(next);
+    if (CARDS.every((item) => next[item.id] === item.side)) onComplete?.();
   };
 
   const m = METAPHORS[meta];
@@ -167,6 +165,7 @@ export default function StockFlowVisualizer({
                   <button
                     type="button"
                     aria-pressed={picked === "stock"}
+                    disabled={correct}
                     onClick={() => classify(c.id, "stock")}
                     className={cn(
                       "rounded-full border px-4 py-1.5 font-sans text-[12px] tracking-[0.01em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",
@@ -182,6 +181,7 @@ export default function StockFlowVisualizer({
                   <button
                     type="button"
                     aria-pressed={picked === "flow"}
+                    disabled={correct}
                     onClick={() => classify(c.id, "flow")}
                     className={cn(
                       "rounded-full border px-4 py-1.5 font-sans text-[12px] tracking-[0.01em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",

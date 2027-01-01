@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import {
   Reveal,
@@ -130,37 +131,37 @@ const QUESTIONS: MasteryQuestion[] = [
     id: "q5",
     type: "single",
     prompt:
-      "XYZ 10-year zero costs $321.97 and promises $1,000. What is the promised YTM?",
+      "A modeled 10-year zero costs $623.70 and promises $1,000. What is the promised YTM?",
     choices: [
-      { id: "12", label: "Approximately 12%." },
-      { id: "8", label: "Approximately 8%." },
-      { id: "9", label: "Approximately 9%." },
+      { id: "12", label: "Approximately 4.83%." },
+      { id: "8", label: "Approximately 4.33%." },
+      { id: "9", label: "Approximately 4.53%." },
     ],
     correctId: "12",
-    hint: "(1000/321.97)^(1/10) − 1 ≈ 12%.",
+    hint: "(1000/623.70)^(1/10) − 1 ≈ 4.83%.",
   },
   {
     id: "q6",
     type: "single",
     prompt:
-      "XYZ expected payoff is $762.22 and price is $321.97. What is the expected YTM?",
+      "The model’s expected payoff after 10 years is $971.75 and price is $623.70. What is the expected YTM?",
     choices: [
-      { id: "9", label: "Approximately 9%." },
-      { id: "12", label: "Approximately 12%." },
-      { id: "8", label: "Approximately 8%." },
+      { id: "9", label: "Approximately 4.53%." },
+      { id: "12", label: "Approximately 4.83%." },
+      { id: "8", label: "Approximately 4.33%." },
     ],
     correctId: "9",
-    hint: "(762.22/321.97)^(1/10) − 1 ≈ 9%.",
+    hint: "(971.75/623.70)^(1/10) − 1 ≈ 4.53%.",
   },
   {
     id: "q7",
     type: "single",
     prompt:
-      "If promised YTM is 12% and expected YTM is 9%, what is the default premium?",
+      "If promised YTM is 4.83% and expected YTM is 4.53%, what is the default premium?",
     choices: [
-      { id: "3", label: "3%." },
-      { id: "1", label: "1%." },
-      { id: "4", label: "4%." },
+      { id: "3", label: "0.30 percentage points." },
+      { id: "1", label: "0.20 percentage points." },
+      { id: "4", label: "0.50 percentage points." },
     ],
     correctId: "3",
     hint: "Default premium = promised YTM − expected YTM.",
@@ -169,11 +170,11 @@ const QUESTIONS: MasteryQuestion[] = [
     id: "q8",
     type: "single",
     prompt:
-      "If expected YTM is 9% and risk-free yield is 8%, what is the risk premium?",
+      "If expected YTM is 4.53% and risk-free yield is 4.33%, what is the risk premium?",
     choices: [
-      { id: "1", label: "1%." },
-      { id: "3", label: "3%." },
-      { id: "8", label: "8%." },
+      { id: "1", label: "0.20 percentage points." },
+      { id: "3", label: "0.30 percentage points." },
+      { id: "8", label: "0.50 percentage points." },
     ],
     correctId: "1",
     hint: "Risk premium = expected YTM − risk-free yield.",
@@ -264,6 +265,7 @@ export default function Lesson3_4() {
         primaryLabel="Start Credit Risk and Securitization"
         secondaryLabel="View module map"
       />
+      <FieldCase name="debt" />
 
       {/* LEARNING OBJECTIVES */}
       <Reveal className="mt-8">
@@ -538,54 +540,57 @@ export default function Lesson3_4() {
         <PromisedVsExpectedYieldSplitter />
       </Reveal>
 
-      {/* SECTION 8 — XYZ risky zero-coupon example */}
+      {/* SECTION 8 — From Apple’s spread to a zero-coupon model */}
       <Reveal className="mt-12">
         <SectionHeading
           index="3.2"
           eyebrow="Section 8"
-          title="XYZ risky zero-coupon example"
+          title="From Apple’s spread to a zero-coupon model"
         />
       </Reveal>
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            All bonds have par value $1,000. A risk-free 10-year Treasury STRIPS
-            costs $463.19 (yielding 8%). A risky 10-year zero from XYZ Inc.
-            costs $321.97, promises $1,000, and has an expected payoff of
-            $762.22. From these numbers we can compute the promised YTM,
-            expected YTM, default premium, and risk premium.
+            Return to Apple’s May 2025 issue. The Treasury and Apple yields were 4.334% and 4.834%.
+            Both securities paid coupons. To isolate one payment, use these rates as annual inputs for two ten-year zero-coupon models.
+            Discounting $1,000 at those rates gives model prices of $654.25 and $623.70.
+          </p>
+          <p className="ops-body mt-3 text-[16px] text-slate-200">
+            Stress the corporate payment. Assume investors expect to collect $971.75 on average after any defaults and recoveries.
+            This is an Investing Studio assumption. Apple’s pricing sheet gives no expected loss.
+            The prices below are calculated for this exercise, separate from the traded bonds.
           </p>
         </Panel>
       </Reveal>
       <Reveal className="mt-6">
         <FormulaExplainer
-          label="Risk-free Treasury STRIPS yield"
-          formula={String.raw`y_{\text{risk-free}} = \left(\frac{1000}{463.19}\right)^{1/10} - 1`}
-          result="≈ 8.00%"
+          label="Treasury benchmark model"
+          formula={String.raw`y_{\text{risk-free}} = \left(\frac{1000}{654.25}\right)^{1/10} - 1`}
+          result="≈ 4.33%"
           interpretation="The risk-free benchmark: what a default-free zero yields over 10 years."
         />
       </Reveal>
       <Reveal className="mt-5">
         <FormulaExplainer
-          label="XYZ promised YTM"
-          formula={String.raw`y_{\text{promised}} = \left(\frac{1000}{321.97}\right)^{1/10} - 1`}
-          result="≈ 12.00%"
-          interpretation="The return if XYZ pays as promised. This is the number quoted in the market — but it is not the expected return."
+          label="Corporate model · promised YTM"
+          formula={String.raw`y_{\text{promised}} = \left(\frac{1000}{623.70}\right)^{1/10} - 1`}
+          result="≈ 4.83%"
+          interpretation="The annual yield if the corporate model pays the entire face value on time."
         />
       </Reveal>
       <Reveal className="mt-5">
         <FormulaExplainer
-          label="XYZ expected YTM"
-          formula={String.raw`y_{\text{expected}} = \left(\frac{762.22}{321.97}\right)^{1/10} - 1`}
-          result="≈ 9.00%"
-          interpretation="The probability-weighted return after accounting for default and recovery. This is lower than the promised yield."
+          label="Corporate model · expected YTM"
+          formula={String.raw`y_{\text{expected}} = \left(\frac{971.75}{623.70}\right)^{1/10} - 1`}
+          result="≈ 4.53%"
+          interpretation="The annual rate implied by the expected payment after default and recovery."
         />
       </Reveal>
       <Reveal className="mt-5">
         <FormulaExplainer
           label="Default premium and risk premium"
-          formula={String.raw`\text{Default Premium} = 12\% - 9\% = 3\%, \quad \text{Risk Premium} = 9\% - 8\% = 1\%`}
-          meaning="The default premium (3%) compensates for the possibility of not receiving the promised payoff. The risk premium (1%) compensates for bearing default risk above the risk-free rate."
+          formula={String.raw`\text{Default Premium} = 4.83\% - 4.53\% = 0.30\%, \quad \text{Risk Premium} = 4.53\% - 4.33\% = 0.20\%`}
+          meaning="Here the assumed shortfall accounts for 30 basis points. The remaining 20 basis points measure the extra expected yield over the benchmark."
           interpretation="A high promised yield can simply be compensation for not receiving the promised payoff."
         />
       </Reveal>

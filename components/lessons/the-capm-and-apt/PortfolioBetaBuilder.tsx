@@ -7,9 +7,9 @@ import { Feedback } from "@/components/lessons/intro-course-overview/shared";
 import { CalculationWorksheet } from "./shared";
 
 const FUNDS = [
-  { id: "A", beta: 0.75 },
-  { id: "B", beta: 1.1 },
-  { id: "C", beta: 1.6 },
+  { id: "A", name: "Utilities", beta: 0.52 },
+  { id: "B", name: "Technology", beta: 1.1 },
+  { id: "C", name: "Consumer durables", beta: 1.78 },
 ];
 
 function Phase2Adjust() {
@@ -19,7 +19,7 @@ function Phase2Adjust() {
 
   const sum = FUNDS.reduce((s, f) => s + (parseFloat(weights[f.id]) || 0), 0);
   const beta = FUNDS.reduce((s, f) => s + ((parseFloat(weights[f.id]) || 0) / 100) * f.beta, 0);
-  const sumOk = Math.abs(sum - 100) <= 0.5;
+  const sumOk = Math.abs(sum - 100) <= 0.01 && FUNDS.every(f => Number(weights[f.id]) >= 0 && Number(weights[f.id]) <= 100);
   const betaOk = beta >= 0.88 && beta <= 0.92;
   const correct = sumOk && betaOk;
 
@@ -45,7 +45,7 @@ function Phase2Adjust() {
         {FUNDS.map((f) => (
           <div key={f.id} className="rounded-xl border border-white/12 bg-white/[0.03] p-4">
             <label className="block font-sans text-[12px] tracking-[0.01em] text-slate-400" htmlFor={`pb-${f.id}`}>
-              Fund {f.id} weight <span className="text-slate-500">(β = {f.beta.toFixed(2)})</span>
+              {f.name} weight <span className="text-slate-500">(β = {f.beta.toFixed(2)})</span>
             </label>
             <div className="relative mt-2 inline-flex w-full items-center">
               <input
@@ -61,7 +61,7 @@ function Phase2Adjust() {
                     setResultBeta(null);
                   }
                 }}
-                aria-label={`Fund ${f.id} weight`}
+                aria-label={`${f.name} weight`}
                 className="w-full rounded-lg border border-white/20 bg-ink-950/60 py-2.5 pl-3.5 pr-9 font-sans text-[16px] text-slate-100 focus:border-accent-cyan/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/40 disabled:cursor-default"
               />
               <span className="pointer-events-none absolute right-3 font-sans text-[15px] text-slate-400" aria-hidden>%</span>
@@ -98,8 +98,8 @@ function Phase2Adjust() {
         <div className="mt-4">
           <Feedback status="incorrect">
             {!sumOk
-              ? "The weights must sum to 100%. Adjust them so the total is 100%."
-              : `Resulting β_P ≈ ${resultBeta?.toFixed(3)}. That is not close to 0.90 yet — shift more weight toward the lower-beta fund (Fund A, β = 0.75) and away from the higher-beta fund (Fund C, β = 1.60).`}
+              ? "Use weights between 0% and 100% that add up to 100%."
+              : `Resulting β_P ≈ ${resultBeta?.toFixed(3)}. To move closer to 0.90, shift weight toward ${beta > 0.90 ? "utilities" : "consumer durables"}.`}
           </Feedback>
         </div>
       )}
@@ -108,7 +108,7 @@ function Phase2Adjust() {
         <div className="mt-4">
           <Feedback status="correct">
             <span>
-              With weights A = {weights.A}%, B = {weights.B}%, C = {weights.C}%, the portfolio beta
+              With {weights.A}% in utilities, {weights.B}% in technology and {weights.C}% in consumer durables, the portfolio beta
               is <InlineMath>{String.raw`\beta_P \approx ${resultBeta?.toFixed(3)}`}</InlineMath> —
               close to 0.90. Many different weight combinations can reach this target; the point is
               that lowering beta means shifting toward lower-beta assets.
@@ -125,7 +125,7 @@ export default function PortfolioBetaBuilder() {
     <div className="space-y-8">
       <div>
         <p className="max-w-3xl text-[17px] leading-[1.7] text-slate-200">
-          First compute the portfolio beta for the given weights.
+          Use January 2016 through December 2025 monthly industry returns above the risk-free rate. We estimated each beta against the US market and rounded to two decimals. Try a 40/35/25 portfolio with these weights. <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html" className="underline" target="_blank" rel="noreferrer">Kenneth French Data Library</a> · 10 Industry Portfolios and Research Factors, October 2026.
         </p>
         <div className="mt-5">
           <CalculationWorksheet
@@ -135,23 +135,23 @@ export default function PortfolioBetaBuilder() {
               {
                 heading: "Weighted contributions (wᵢ × βᵢ)",
                 fields: [
-                  { id: "ca", label: "Fund A contribution (0.40 × 0.75)", answer: 0.3, tolerance: 0.005, decimals: 3, hints: ["0.40 × 0.75.", "= 0.300."], solution: "0.40 × 0.75 = 0.300." },
-                  { id: "cb", label: "Fund B contribution (0.35 × 1.10)", answer: 0.385, tolerance: 0.005, decimals: 3, hints: ["0.35 × 1.10.", "= 0.385."], solution: "0.35 × 1.10 = 0.385." },
-                  { id: "cc", label: "Fund C contribution (0.25 × 1.60)", answer: 0.4, tolerance: 0.005, decimals: 3, hints: ["0.25 × 1.60.", "= 0.400."], solution: "0.25 × 1.60 = 0.400." },
+                  { id: "ca", label: "Utilities contribution (0.40 × 0.52)", answer: 0.208, tolerance: 0.005, decimals: 3, hints: ["0.40 × 0.52.", "= 0.208."], solution: "0.40 × 0.52 = 0.208." },
+                  { id: "cb", label: "Technology contribution (0.35 × 1.10)", answer: 0.385, tolerance: 0.005, decimals: 3, hints: ["0.35 × 1.10.", "= 0.385."], solution: "0.35 × 1.10 = 0.385." },
+                  { id: "cc", label: "Consumer durables contribution (0.25 × 1.78)", answer: 0.445, tolerance: 0.005, decimals: 3, hints: ["0.25 × 1.78.", "= 0.445."], solution: "0.25 × 1.78 = 0.445." },
                 ],
               },
               {
                 heading: "Portfolio beta",
                 fields: [
-                  { id: "bp", label: "β_P (sum of contributions)", answer: 1.085, tolerance: 0.005, decimals: 3, hints: ["0.300 + 0.385 + 0.400.", "= 1.085."], solution: "0.300 + 0.385 + 0.400 = 1.085." },
+                  { id: "bp", label: "β_P (sum of contributions)", answer: 1.038, tolerance: 0.005, decimals: 3, hints: ["0.208 + 0.385 + 0.445.", "= 1.038."], solution: "0.208 + 0.385 + 0.445 = 1.038." },
                 ],
               },
             ]}
             interpretation={
               <span>
-                <InlineMath>{String.raw`\beta_P = 1.085`}</InlineMath>. If the market excess return
+                <InlineMath>{String.raw`\beta_P = 1.038`}</InlineMath>. If the market excess return
                 changes by 1 percentage point, the portfolio&apos;s excess return would be expected to
-                change by approximately 1.085 percentage points in the same direction because of its
+                change by approximately 1.038 percentage points in the same direction because of its
                 market exposure, on average.
               </span>
             }

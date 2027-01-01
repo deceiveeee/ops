@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import { useState } from "react";
 import ModuleIntroLayout from "./ModuleIntroLayout";
@@ -46,7 +47,8 @@ export default function Lesson5() {
       </div>
 
       <Reveal className="mt-10">
-        <LessonSummary
+        <FieldCase name="mix" />
+      <LessonSummary
           subtitle="Connect the module to the full Finance Foundations course and apply the finance framework to yourself."
           topics={["Roadmap", "Key Terms", "Application"]}
         />

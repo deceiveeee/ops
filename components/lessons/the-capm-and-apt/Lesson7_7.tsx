@@ -92,7 +92,7 @@ function CompletionGate() {
       <ul className="mt-4 space-y-2.5">
         <GateRow done={categoriesDoneCount === PRACTICE_CATEGORIES.length} label={<>Guided practice — all six categories complete ({categoriesDoneCount}/6)</>} />
         <GateRow done={state.clinicDone} label="Error diagnosis clinic complete" />
-        <GateRow done={state.orionComplete} label="Orion Fund case — memo submitted and accepted" />
+        <GateRow done={state.orionComplete} label="HiTec portfolio case — memo submitted and accepted" />
         <GateRow done={Boolean(state.mastery?.passed)} label={`Mastery check passed (${state.mastery ? state.mastery.lastScorePct + "%" : "not attempted"})`} />
       </ul>
       {gateSatisfied ? (
@@ -142,7 +142,7 @@ export default function Lesson7_7() {
           "Connected module recap",
           "Guided mixed practice (6 categories)",
           "Error diagnosis",
-          "Integrated Orion Fund case",
+          "Integrated HiTec portfolio case",
           "Randomized mastery check",
         ]}
         primaryLabel="Start"
@@ -194,7 +194,7 @@ export default function Lesson7_7() {
       <ConceptSection
         index="7.7.4"
         eyebrow="Phase 4 · Integrated case"
-        title="Evaluate the Orion Fund"
+        title="Evaluate the HiTec portfolio"
         intro="Move from exposure to a defensible conclusion. New evidence appears stage by stage — update your judgment as it arrives."
       >
         <Reveal>
@@ -235,7 +235,7 @@ export default function Lesson7_7() {
         index="7.7.7"
         eyebrow="Completion · Module 7 synthesis"
         title="Completion checklist"
-        intro="Lesson completion requires all six practice categories, the error clinic, the Orion case, and a passed mastery check."
+        intro="Lesson completion requires all six practice categories, the error clinic, the HiTec case, and a passed mastery check."
       >
         <Reveal>
           <CompletionGate />

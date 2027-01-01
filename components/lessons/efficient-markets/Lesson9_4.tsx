@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import {
   Reveal,
@@ -187,6 +188,7 @@ export default function Lesson9_4() {
         ]}
         primaryLabel="Start"
       />
+      <FieldCase name="benchmark" />
 
       <CentralQuestion />
 
@@ -194,8 +196,8 @@ export default function Lesson9_4() {
       <ConceptSection
         index="9.4.1"
         eyebrow="Section 1 · Two incomplete philosophies"
-        title="Neither investor has a strategy"
-        intro={<>Two fictional investors each state a conclusion without the supporting beliefs and rules that make a philosophy actionable. Which one has the stronger philosophy?</>}
+        title="What would you do next?"
+        intro={<>Two real funds finished August with different results. Do the numbers tell you what to buy in September?</>}
       >
         <Reveal>
           <InteractiveFrame>
@@ -306,8 +308,8 @@ export default function Lesson9_4() {
       <ConceptSection
         index="9.4.9"
         eyebrow="Section 9 · Case study — evaluate a complete philosophy"
-        title="A fictional investor, a proposed philosophy"
-        intro="Evaluate the philosophy against the five questions. Identify what is concrete, what is missing, and what evidence would justify changing the active allocation."
+        title="Buffett’s instructions to a trustee"
+        intro="Read his 2013 letter. What can the trustee do immediately, and what would you still need to ask?"
       >
         <Reveal>
           <InteractiveFrame>

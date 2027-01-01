@@ -47,26 +47,26 @@ const QUESTIONS: MasteryQuestion[] = [
   {
     id: "q1",
     type: "single",
-    prompt: "EPS₁ = $8.33, r = 15%. No-growth value?",
+    prompt: "EPS₁ = $13.64, r = 10%. No-growth value?",
     choices: [
-      { id: "a", label: "$55.56" },
-      { id: "b", label: "$100" },
-      { id: "c", label: "$8.33" },
+      { id: "a", label: "$136.40" },
+      { id: "b", label: "$204.60" },
+      { id: "c", label: "$13.64" },
     ],
     correctId: "a",
-    hint: "EPS₁/r = 8.33 / 0.15 ≈ $55.56.",
+    hint: "EPS₁/r = 13.64 / 0.10 ≈ $136.40.",
   },
   {
     id: "q2",
     type: "single",
-    prompt: "P₀ = $100, no-growth value = $55.56. PVGO?",
+    prompt: "P₀ = $204.60, no-growth value = $136.40. PVGO?",
     choices: [
-      { id: "a", label: "$44.44" },
-      { id: "b", label: "$100" },
-      { id: "c", label: "$55.56" },
+      { id: "a", label: "$68.20" },
+      { id: "b", label: "$204.60" },
+      { id: "c", label: "$136.40" },
     ],
     correctId: "a",
-    hint: "PVGO = P₀ − EPS₁/r = 100 − 55.56 = $44.44.",
+    hint: "PVGO = P₀ − EPS₁/r = 204.60 − 136.40 = $68.20.",
   },
   {
     id: "q3",
@@ -83,14 +83,14 @@ const QUESTIONS: MasteryQuestion[] = [
   {
     id: "q4",
     type: "single",
-    prompt: "P₀ = $100, EPS₁ = $8.33. Forward P/E?",
+    prompt: "P₀ = $204.60, EPS₁ = $13.64. Forward P/E?",
     choices: [
-      { id: "twelve", label: "~12.0×" },
-      { id: "six", label: "~6.67×" },
-      { id: "fifteen", label: "~15×" },
+      { id: "fifteen", label: "15.0×" },
+      { id: "ten", label: "10×" },
+      { id: "five", label: "5×" },
     ],
-    correctId: "twelve",
-    hint: "P/E = P₀ / EPS₁ = 100 / 8.33 ≈ 12.0×.",
+    correctId: "fifteen",
+    hint: "P/E = P₀ / EPS₁ = 204.60 / 13.64 ≈ 15.0×.",
   },
   {
     id: "q5",
@@ -201,10 +201,7 @@ export default function Lesson4_6() {
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            Imagine a company that distributes <em>all</em> of its earnings as
-            dividends and reinvests nothing. Its earnings do not grow, so it is
-            just a level perpetuity of{" "}
-            <InlineMath>{String.raw`EPS_1`}</InlineMath> per year.
+            Microsoft’s <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://www.microsoft.com/investor/reports/ar25/index.html">FY 2025 income statement ↗</a> reports diluted earnings per share of $13.64. Use that figure as the starting estimate for next year. If Microsoft paid that amount every year with no growth, what would the payments be worth at a 10% required return? These are our assumptions for the exercise.
           </p>
         </Panel>
       </Reveal>
@@ -214,46 +211,37 @@ export default function Lesson4_6() {
           tone="cyan"
           formula={String.raw`P_0^{no\text{-}growth} = \frac{EPS_1}{r}`}
           meaning="If all earnings are paid out and nothing is reinvested, the stock is worth next year's earnings capitalized at the cost of equity."
-          substitution={String.raw`EPS_1 = \$8.33,\; r = 15\% \;\Rightarrow\; P_0 = \frac{8.33}{0.15} \approx \$55.56`}
-          result="P₀ ≈ $55.56"
-          interpretation="No-growth does not mean the business shuts down. Current operations continue exactly as they are; the firm simply pays out everything it earns rather than reinvesting."
+          substitution={String.raw`EPS_1 = \$13.64,\; r = 10\% \;\Rightarrow\; P_0 = \frac{13.64}{0.10} \approx \$136.40`}
+          result="P₀ ≈ $136.40"
+          interpretation="The business keeps operating. With no investment in expansion, the model pays out all earnings every year."
         />
       </Reveal>
 
       {/* =================================================================== */}
-      {/* SECTION 2 — ABC Software example                                    */}
+      {/* SECTION 2 — Microsoft earnings model */}
       {/* =================================================================== */}
       <Reveal className="mt-12">
         <SectionHeading
           index="6.2"
           eyebrow="Section 2"
-          title="ABC Software: value beyond no-growth"
+          title="What if Microsoft reinvested a quarter of earnings?"
         />
       </Reveal>
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            Now meet ABC Software. It has{" "}
-            <InlineMath>{String.raw`EPS_1 = \$8.33`}</InlineMath>, pays out{" "}
-            <InlineMath>{String.raw`p = 60\%`}</InlineMath>, retains{" "}
-            <InlineMath>{String.raw`b = 40\%`}</InlineMath>, earns{" "}
-            <InlineMath>{String.raw`ROE_{new} = 25\%`}</InlineMath> on new
-            investment, and faces{" "}
-            <InlineMath>{String.raw`r = 15\%`}</InlineMath>. The dividend is{" "}
-            <InlineMath>{String.raw`D_1 = 0.60 \times 8.33 \approx \$5`}</InlineMath>{" "}
-            and the growth rate is{" "}
-            <InlineMath>{String.raw`g = 0.40 \times 25\% = 10\%`}</InlineMath>.
+            Keep the same $13.64 estimate and 10% required return. This time assume each dollar invested earns 20% annually. Set aside 25% for new investment and pay out the remaining 75%. That gives a dividend of $10.23 per share and annual growth of 25% × 20% = 5%. These rates are inputs you can test below.
           </p>
         </Panel>
       </Reveal>
       <Reveal className="mt-5">
         <FormulaExplainer
-          label="ABC Software value (Gordon)"
+          label="Microsoft earnings model · Gordon value"
           tone="green"
-          formula={String.raw`P_0 = \frac{D_1}{r - g} = \frac{5}{0.15 - 0.10}`}
-          substitution={String.raw`P_0 = \frac{5}{0.05} = \$100`}
-          result="P₀ = $100"
-          interpretation="Compare to the no-growth value of $55.56. The difference — $44.44 — is the value the market assigns to ABC's future investment opportunities. That is PVGO."
+          formula={String.raw`P_0 = \frac{D_1}{r - g} = \frac{10.23}{0.10 - 0.05}`}
+          substitution={String.raw`P_0 = \frac{10.23}{0.05} = \$204.60`}
+          result="P₀ = $204.60"
+          interpretation="Our model gives $204.60 per share. Subtracting $136.40 leaves $68.20 for growth opportunities. This amount depends on our return assumptions."
         />
       </Reveal>
 
@@ -302,8 +290,7 @@ export default function Lesson4_6() {
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            Where does PVGO actually come from? Look at the very first project
-            ABC undertakes with its retained earnings.
+            Focus on year one. How much value comes from the first $3.41 per share held back for new investment?
           </p>
         </Panel>
       </Reveal>
@@ -313,9 +300,9 @@ export default function Lesson4_6() {
           tone="green"
           formula={String.raw`NPV_1 = -\text{Investment} + \frac{ROE_{new} \times \text{Investment}}{r}`}
           meaning="Retain b × EPS₁ as capital. It earns ROE_new per year forever. The NPV is the present value of that perpetuity minus the capital invested."
-          substitution={String.raw`\text{Investment} = 0.40 \times 8.33 = \$3.33,\quad \text{return} = 0.25 \times 3.33 = \$0.83/\text{yr},\quad PV = \frac{0.83}{0.15} = \$5.55`}
-          result="NPV₁ = −3.33 + 5.55 = $2.22"
-          interpretation="The $3.33 of retained earnings is capital the shareholders already owned — it is not value created. Value created is the NPV: $2.22. The project is worth more than it costs because ROE_new > r."
+          substitution={String.raw`I_1 = 0.25 \times 13.64 = \$3.41,\quad PV = \frac{0.20 \times 3.41}{0.10} = \$6.82`}
+          result="NPV₁ = −3.41 + 6.82 = $3.41"
+          interpretation="The new investment costs $3.41 per share and creates an income stream worth $6.82 at the end of year one. Subtracting the cost gives $3.41 of added value at that date."
         />
       </Reveal>
 
@@ -332,10 +319,7 @@ export default function Lesson4_6() {
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            ABC does not just invest once. Each year it retains more earnings
-            and finds more opportunities, and the size of those opportunities
-            grows at <InlineMath>{String.raw`g = 10\%`}</InlineMath>. So the
-            NPVs of successive projects form a growing stream.
+            The model assumes the company can keep finding projects with the same return. As earnings grow, the value created by each year’s investment grows 5% too.
           </p>
         </Panel>
       </Reveal>
@@ -345,9 +329,9 @@ export default function Lesson4_6() {
           tone="green"
           formula={String.raw`PVGO = \frac{NPV_1}{r - g}`}
           meaning="The present values of all future investment NPVs, which themselves grow at g, form a growing perpetuity starting at NPV₁."
-          substitution={String.raw`PVGO = \frac{2.22}{0.15 - 0.10} = \frac{2.22}{0.05} \approx \$44.44`}
-          result="PVGO ≈ $44.44"
-          interpretation="Total PVGO is far larger than the first project's $2.22 because the firm keeps finding new, profitable opportunities year after year. This is why growth companies can trade well above their no-growth value."
+          substitution={String.raw`PVGO = \frac{3.41}{0.10 - 0.05} = \frac{3.41}{0.05} \approx \$68.20`}
+          result="PVGO ≈ $68.20"
+          interpretation="Total PVGO is far larger than the first project's $3.41 because the firm keeps finding new, profitable opportunities year after year. This is why growth companies can trade well above their no-growth value."
         />
       </Reveal>
 
@@ -408,11 +392,7 @@ export default function Lesson4_6() {
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            Suppose <InlineMath>{String.raw`EPS_1 = \$10`}</InlineMath>,{" "}
-            <InlineMath>{String.raw`r = 10\%`}</InlineMath>,{" "}
-            <InlineMath>{String.raw`b = 50\%`}</InlineMath>, and the firm earns
-            only <InlineMath>{String.raw`ROE_{new} = 6\%`}</InlineMath> on new
-            investment — below its cost of equity.
+            Hold earnings at $13.64 and the required return at 10%. Now test a less productive expansion. Double retention to 50% and reduce the return on new investment to 6%.
           </p>
         </Panel>
       </Reveal>
@@ -421,10 +401,10 @@ export default function Lesson4_6() {
           label="Value-destroying growth"
           tone="red"
           formula={String.raw`P_0 = \frac{D_1}{r - g},\quad g = b \times ROE_{new} = 0.50 \times 0.06 = 3\%`}
-          meaning="D₁ = (1−b)·EPS₁ = 0.50 × 10 = $5. Plug into Gordon."
-          substitution={String.raw`P_0 = \frac{5}{0.10 - 0.03} = \frac{5}{0.07} \approx \$71.43`}
-          result="PVGO = 71.43 − 100 = −$28.57"
-          interpretation="The no-growth value is EPS₁/r = 10/0.10 = $100. But because reinvestment earns only 6%, growth pushes the value DOWN to $71.43. Earnings rise — and value falls."
+          meaning="Paying out half of $13.64 leaves $6.82 per share for dividends."
+          substitution={String.raw`P_0 = \frac{6.82}{0.10 - 0.03} = \frac{6.82}{0.07} \approx \$97.43`}
+          result="PVGO = 97.43 − 136.40 = −$38.97"
+          interpretation="Earnings grow by 3%, yet reinvestment costs shareholders $38.97 per share in this model. Check the 6% return on new investment against the 10% return investors require."
         />
       </Reveal>
 
@@ -595,15 +575,7 @@ export default function Lesson4_6() {
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            Compare two firms. Company A is safe —{" "}
-            <InlineMath>{String.raw`r = 8\%`}</InlineMath> — but has no growth,
-            so <InlineMath>{String.raw`P/E = 1/0.08 = 12.5\times`}</InlineMath>.
-            Company B is riskier —{" "}
-            <InlineMath>{String.raw`r = 15\%`}</InlineMath> — but has strong
-            profitable growth (large PVGO). B&apos;s growth component{" "}
-            <InlineMath>{String.raw`PVGO/EPS_1`}</InlineMath> can easily push
-            its total P/E above 12.5×. Profitable growth can more than offset
-            higher risk.
+            Use the same Microsoft earnings base twice. With no growth and an 8% required return, the multiple is 1 ÷ 0.08 = 12.5×. Raise the required return to 10% and restore the 5% growth model from earlier. The multiple becomes 15×. In this example the growth premium more than covers the higher required return.
           </p>
         </Panel>
       </Reveal>
@@ -629,23 +601,19 @@ export default function Lesson4_6() {
       </Reveal>
 
       {/* =================================================================== */}
-      {/* SECTION 14 — ABC P/E decomposition                                  */}
+      {/* SECTION 14 — Microsoft model P/E */}
       {/* =================================================================== */}
       <Reveal className="mt-12">
         <SectionHeading
           index="6.14"
           eyebrow="Section 14"
-          title="ABC's P/E, decomposed"
+          title="Where the 15× multiple comes from"
         />
       </Reveal>
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            Recall ABC: <InlineMath>{String.raw`P_0 = \$100`}</InlineMath>,{" "}
-            <InlineMath>{String.raw`EPS_1 = \$8.33`}</InlineMath>. Its forward
-            P/E is{" "}
-            <InlineMath>{String.raw`100/8.33 \approx 12.0\times`}</InlineMath>.
-            Where does that 12.0× come from?
+            In our Microsoft scenario, $204.60 divided by $13.64 of expected earnings gives a forward P/E of 15×. How much comes from reinvestment?
           </p>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-accent-cyan/30 bg-accent-cyan/[0.05] p-4">
@@ -653,8 +621,8 @@ export default function Lesson4_6() {
                 Risk component 1/r
               </div>
               <p className="ops-body mt-2 text-[15px] leading-7 text-slate-200">
-                <InlineMath>{String.raw`1/0.15 = 6.67\times`}</InlineMath>. The
-                multiple ABC would have with no growth.
+                <InlineMath>{String.raw`1/0.10 = 10\times`}</InlineMath>. The
+                multiple the model would have with no growth.
               </p>
             </div>
             <div className="rounded-xl border border-accent-green/30 bg-accent-green/[0.05] p-4">
@@ -662,7 +630,7 @@ export default function Lesson4_6() {
                 Growth component PVGO/EPS₁
               </div>
               <p className="ops-body mt-2 text-[15px] leading-7 text-slate-200">
-                <InlineMath>{String.raw`44.44/8.33 \approx 5.33\times`}</InlineMath>
+                <InlineMath>{String.raw`68.20/13.64 = 5\times`}</InlineMath>
                 . The extra multiple from profitable growth.
               </p>
             </div>
@@ -671,8 +639,8 @@ export default function Lesson4_6() {
                 Total
               </div>
               <p className="ops-body mt-2 text-[15px] leading-7 text-slate-200">
-                <InlineMath>{String.raw`6.67 + 5.33 \approx 12.0\times`}</InlineMath>
-                . Risk plus growth equals the observed P/E.
+                <InlineMath>{String.raw`10 + 5 = 15\times`}</InlineMath>
+                . Risk plus growth equals the modeled P/E.
               </p>
             </div>
           </div>
@@ -804,10 +772,7 @@ export default function Lesson4_6() {
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            Suppose a company&apos;s{" "}
-            <strong className="text-white">normal</strong> EPS is $10, but this
-            year earnings are temporarily depressed to $2. The stock trades at
-            $100. The trailing P/E looks enormous:
+            Microsoft’s FY 2025 report gives diluted EPS of $9.68, $11.80 and $13.64 for 2023 through 2025. Hold our model price at $204.60. How much does the P/E change if we smooth the last three years of earnings?
           </p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[420px] border-collapse text-left">
@@ -826,14 +791,14 @@ export default function Lesson4_6() {
               </thead>
               <tbody className="font-sans text-[15px] text-slate-200">
                 <tr className="odd:bg-white/[0.015]">
-                  <td className="px-4 py-1.5">Trailing (depressed)</td>
-                  <td className="px-4 py-1.5">$2</td>
-                  <td className="px-4 py-1.5 text-accent-red">50×</td>
+                  <td className="px-4 py-1.5">FY 2025</td>
+                  <td className="px-4 py-1.5">$13.64</td>
+                  <td className="px-4 py-1.5 text-accent-red">15.0×</td>
                 </tr>
                 <tr className="odd:bg-white/[0.015]">
-                  <td className="px-4 py-1.5">Normalized</td>
-                  <td className="px-4 py-1.5">$10</td>
-                  <td className="px-4 py-1.5 text-accent-green">10×</td>
+                  <td className="px-4 py-1.5">Three-year average</td>
+                  <td className="px-4 py-1.5">$11.71</td>
+                  <td className="px-4 py-1.5 text-accent-green">17.5×</td>
                 </tr>
               </tbody>
             </table>
@@ -843,10 +808,7 @@ export default function Lesson4_6() {
               Distortion warning
             </div>
             <p className="ops-body mt-1.5 text-[15px] text-slate-200">
-              The 50× trailing P/E says nothing about overvaluation. It reflects
-              temporarily weak earnings. Using normalized earnings gives a truer
-              10×. Always check whether earnings are normal before reading a
-              multiple.
+              The price stayed the same. Using a lower average raised the multiple. Before calling that average “normal,” check whether the business changed enough to make earlier earnings a poor guide.
             </p>
           </div>
         </Panel>
@@ -1126,7 +1088,7 @@ function ConceptCheck() {
       </div>
 
       <h4 className="ops-interactive-title mt-4 text-lg text-white">
-        EPS₁ = $6, r = 12%, price = $70
+        Microsoft model · EPS₁ = $13.64, r = 12%, model price = $204.60
       </h4>
       <p className="ops-body mt-2 text-[15px] leading-7 text-slate-200">
         Find the no-growth value, PVGO, the forward P/E, and decompose the P/E.
@@ -1144,27 +1106,27 @@ function ConceptCheck() {
         <div className="mt-4 space-y-3">
           <Feedback status="info">
             <strong className="text-slate-100">No-growth value.</strong>{" "}
-            <InlineMath>{String.raw`EPS_1/r = 6/0.12 = \$50`}</InlineMath>. This
+            <InlineMath>{String.raw`EPS_1/r = 13.64/0.12 \approx \$113.67`}</InlineMath>. This
             is what the firm would be worth paying out all earnings.
           </Feedback>
           <Feedback status="info">
             <strong className="text-slate-100">PVGO.</strong>{" "}
-            <InlineMath>{String.raw`PVGO = P_0 - EPS_1/r = 70 - 50 = \$20`}</InlineMath>
-            . The market assigns $20 to future growth opportunities.
+            <InlineMath>{String.raw`PVGO = P_0 - EPS_1/r = 204.60 - 113.67 = \$90.93`}</InlineMath>
+            . This model assigns $90.93 to future growth opportunities.
           </Feedback>
           <Feedback status="info">
             <strong className="text-slate-100">Forward P/E.</strong>{" "}
-            <InlineMath>{String.raw`P/E = 70/6 \approx 11.67\times`}</InlineMath>
+            <InlineMath>{String.raw`P/E = 204.60/13.64 = 15\times`}</InlineMath>
             .
           </Feedback>
           <Feedback status="correct">
             <strong className="text-slate-100">Decomposition.</strong> No-growth
             component{" "}
-            <InlineMath>{String.raw`1/r = 1/0.12 = 8.33\times`}</InlineMath>.
+            <InlineMath>{String.raw`1/r = 1/0.12 \approx 8.33\times`}</InlineMath>.
             Growth component{" "}
-            <InlineMath>{String.raw`PVGO/EPS_1 = 20/6 = 3.33\times`}</InlineMath>
+            <InlineMath>{String.raw`PVGO/EPS_1 = 90.93/13.64 \approx 6.67\times`}</InlineMath>
             . Check:{" "}
-            <InlineMath>{String.raw`8.33 + 3.33 \approx 11.67\times`}</InlineMath>
+            <InlineMath>{String.raw`8.33 + 6.67 = 15\times`}</InlineMath>
             . The multiple splits into a risk piece and a growth piece.
           </Feedback>
         </div>

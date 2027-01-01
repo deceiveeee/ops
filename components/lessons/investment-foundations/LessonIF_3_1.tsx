@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import EquityRiskLessonHero from "./EquityRiskLessonHero";
 import IFLessonLayout from "./IFLessonLayout";
@@ -11,12 +12,13 @@ export default function LessonIF_3_1() {
       <EquityRiskLessonHero
         number="3.1"
         title="What Risk Means for a Shareholder"
-        intro="Begin with uncertain outcomes and the shareholder's residual claim, then inspect the same stock through three different risk lenses."
-        mission="Define equity risk, follow the shareholder claim, and build a three-lens risk map before measuring anything."
+        intro="Apple paid the same dividend three quarters in a row in 2021. What happened to the share price?"
+        mission="Trace $100 in sales, then compare price risk with the uncertainty of dividend income."
         action="Open the risk lenses"
         minutes="18–20 minutes"
         artifact="Three-Lens Risk Map"
       />
+      <FieldCase name="scale" />
       <ShareholderRiskJourney />
     </IFLessonLayout>
   );

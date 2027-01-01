@@ -31,7 +31,7 @@ function WeightBars({
     <div className="space-y-3">
       <div>
         <div className="mb-1 flex items-center justify-between text-[14px] text-slate-300">
-          <span>Atlas</span>
+          <span>Tesla</span>
           <span className="font-sans tabular-nums text-slate-100">{atlas.toFixed(0)}%</span>
         </div>
         <div className="h-3.5 w-full overflow-hidden rounded-full bg-white/10">
@@ -50,7 +50,7 @@ function WeightBars({
       </div>
       <div>
         <div className="mb-1 flex items-center justify-between text-[14px] text-slate-300">
-          <span>Beacon</span>
+          <span>Coca-Cola</span>
           <span className="font-sans tabular-nums text-slate-100">{beacon.toFixed(0)}%</span>
         </div>
         <div className="h-3.5 w-full overflow-hidden rounded-full bg-white/10">
@@ -69,8 +69,8 @@ function WeightBars({
       </div>
       {showLabels && (
         <div className="pt-1 text-[14px] leading-[1.55] text-slate-500">
-          Bars show the internal risky-asset composition: {atlas.toFixed(0)}% Atlas,{" "}
-          {beacon.toFixed(0)}% Beacon.
+          Bars show the internal risky-asset composition: {atlas.toFixed(0)}% Tesla,{" "}
+          {beacon.toFixed(0)}% Coca-Cola.
         </div>
       )}
     </div>
@@ -139,7 +139,7 @@ function ChoiceRow({
             <button
               key={opt.id}
               type="button"
-              disabled={answered}
+              disabled={isCorrect}
               onClick={() => {
                 setSelected(opt.id);
                 onAnswered?.(opt.id === correctId);
@@ -157,7 +157,7 @@ function ChoiceRow({
           );
         })}
       </div>
-      {answered && <div className="mt-3"><Feedback status={isCorrect ? "correct" : "incorrect"}>{feedback}</Feedback></div>}
+      {answered && <div className="mt-3"><Feedback status={isCorrect ? "correct" : "incorrect"}>{!isCorrect && "Try the other choice. "}{feedback}</Feedback></div>}
     </div>
   );
 }
@@ -178,21 +178,21 @@ function DirectionChips({
   }[] = [
     {
       key: "beacon-price",
-      asset: "Beacon",
-      situation: "Over-demanded — investors collectively want more Beacon than exists.",
-      question: "What happens to Beacon's price?",
+      asset: "Coca-Cola",
+      situation: "Over-demanded — investors collectively want more Coca-Cola than exists.",
+      question: "What happens to Coca-Cola's price?",
       options: [
         { id: "rise", label: "Rises" },
         { id: "fall", label: "Falls" },
       ],
       correctId: "rise",
-      note: "Buyers compete for scarce shares, pushing Beacon's current price up.",
+      note: "Buyers compete for scarce shares, pushing Coca-Cola's current price up.",
     },
     {
       key: "beacon-er",
-      asset: "Beacon",
-      situation: "Beacon's price has risen.",
-      question: "For a given expected future payoff, what happens to Beacon's expected return?",
+      asset: "Coca-Cola",
+      situation: "Coca-Cola's price has risen.",
+      question: "For a given expected future payoff, what happens to Coca-Cola's expected return?",
       options: [
         { id: "fall", label: "Falls" },
         { id: "rise", label: "Rises" },
@@ -202,33 +202,33 @@ function DirectionChips({
     },
     {
       key: "beacon-weight",
-      asset: "Beacon",
-      situation: "Beacon's expected return has fallen.",
-      question: "What happens to Beacon's desired tangency weight?",
+      asset: "Coca-Cola",
+      situation: "Coca-Cola's expected return has fallen.",
+      question: "What happens to Coca-Cola's desired tangency weight?",
       options: [
         { id: "fall", label: "Decreases" },
         { id: "rise", label: "Increases" },
       ],
       correctId: "fall",
-      note: "Lower expected return makes Beacon less attractive in the tangency portfolio.",
+      note: "Lower expected return makes Coca-Cola less attractive in the tangency portfolio.",
     },
     {
       key: "atlas-price",
-      asset: "Atlas",
-      situation: "Under-demanded — investors collectively want less Atlas than exists.",
-      question: "What happens to Atlas's price?",
+      asset: "Tesla",
+      situation: "Under-demanded — investors collectively want less Tesla than exists.",
+      question: "What happens to Tesla's price?",
       options: [
         { id: "fall", label: "Falls" },
         { id: "rise", label: "Rises" },
       ],
       correctId: "fall",
-      note: "Sellers avoid Atlas, pushing its current price down.",
+      note: "Sellers avoid Tesla, pushing its current price down.",
     },
     {
       key: "atlas-er",
-      asset: "Atlas",
-      situation: "Atlas's price has fallen.",
-      question: "What happens to Atlas's expected return?",
+      asset: "Tesla",
+      situation: "Tesla's price has fallen.",
+      question: "What happens to Tesla's expected return?",
       options: [
         { id: "rise", label: "Rises" },
         { id: "fall", label: "Falls" },
@@ -238,15 +238,15 @@ function DirectionChips({
     },
     {
       key: "atlas-weight",
-      asset: "Atlas",
-      situation: "Atlas's expected return has risen.",
-      question: "What happens to Atlas's desired tangency weight?",
+      asset: "Tesla",
+      situation: "Tesla's expected return has risen.",
+      question: "What happens to Tesla's desired tangency weight?",
       options: [
         { id: "rise", label: "Increases" },
         { id: "fall", label: "Decreases" },
       ],
       correctId: "rise",
-      note: "Higher expected return makes Atlas more attractive in the tangency portfolio.",
+      note: "Higher expected return makes Tesla more attractive in the tangency portfolio.",
     },
   ];
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -254,7 +254,6 @@ function DirectionChips({
   const allCorrect = items.every((it) => answers[it.key] === it.correctId);
 
   const choose = (k: string, id: string) => {
-    if (answers[k] !== undefined) return;
     const next = { ...answers, [k]: id };
     setAnswers(next);
     if (items.every((it) => next[it.key] !== undefined)) {
@@ -275,7 +274,7 @@ function DirectionChips({
                 <span
                   className={cn(
                     "inline-flex h-6 items-center rounded-md border px-2 font-sans text-[12px]",
-                    it.asset === "Beacon"
+                    it.asset === "Coca-Cola"
                       ? "border-accent-purple/50 text-accent-purple"
                       : "border-accent-cyan/50 text-accent-cyan",
                   )}
@@ -294,7 +293,7 @@ function DirectionChips({
                     <button
                       key={opt.id}
                       type="button"
-                      disabled={answered}
+                      disabled={isCorrect}
                       onClick={() => choose(it.key, opt.id)}
                       className={cn(
                         "rounded-full border px-3.5 py-1.5 text-[14px] transition-colors",
@@ -311,7 +310,7 @@ function DirectionChips({
               </div>
               {answered && (
                 <p className={cn("mt-2.5 text-[14px] leading-[1.55]", isCorrect ? "text-slate-300" : "text-accent-red/90")}>
-                  {it.note}
+                  {!isCorrect && "Try again. "}{it.note}
                 </p>
               )}
             </div>
@@ -321,8 +320,8 @@ function DirectionChips({
       {allAnswered && (
         <Feedback status={allCorrect ? "correct" : "info"}>
           {allCorrect
-            ? "Exactly. Over-demand pushes Beacon's price up and expected return down, shrinking its desired tangency weight. Under-demand does the opposite to Atlas. Prices and expected returns move until the tangency portfolio matches the supply weights."
-            : "The correct chain is shown above. Over-demand raises Beacon's price and lowers its expected return, reducing its desired tangency weight. Atlas moves the opposite way."}
+            ? "Exactly. Over-demand pushes Coca-Cola's price up and expected return down, shrinking its desired tangency weight. Under-demand does the opposite to Tesla. Prices and expected returns move until the tangency portfolio matches the supply weights."
+            : "Revisit the red answers above. Over-demand raises Coca-Cola's price and lowers its expected return, reducing its desired tangency weight. Tesla moves the opposite way."}
         </Feedback>
       )}
     </div>
@@ -336,7 +335,7 @@ export default function MarketClearingLab() {
   const [converging, setConverging] = useState(false);
 
   const markDone = (s: number, ok = true) => setDone((p) => ({ ...p, [s]: ok }));
-  const canAdvance = (s: number) => done[s] === true;
+  const canAdvance = (s: number) => s === 0 ? Boolean(done[10] && done[11]) : done[s] === true;
   const next = () => setStage((Math.min(4, stage + 1)) as StageId);
   const prev = () => setStage((Math.max(0, stage - 1)) as StageId);
 
@@ -359,7 +358,7 @@ export default function MarketClearingLab() {
               "flex h-9 items-center gap-2 rounded-full border px-3.5 font-sans text-[13px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",
               stage === i
                 ? "border-accent-cyan/60 bg-accent-cyan/15 text-accent-cyan"
-                : done[i]
+                : canAdvance(i)
                   ? "border-accent-green/40 bg-accent-green/10 text-accent-green hover:border-accent-green/60"
                   : "border-white/15 text-slate-400 hover:border-white/30 hover:text-slate-200",
             )}
@@ -396,14 +395,14 @@ export default function MarketClearingLab() {
                   options={[{ id: "A", label: "Portfolio A" }, { id: "B", label: "Portfolio B" }]}
                   correctId="A"
                   feedback="Portfolio A is T — defined by optimization, by what investors prefer."
-                  onAnswered={(c) => c && markDone(0, done[0] ?? false)}
+                  onAnswered={(c) => markDone(10, c)}
                 />
                 <ChoiceRow
                   question="Which portfolio is the value-weighted portfolio of all risky assets (the market portfolio M)?"
                   options={[{ id: "A", label: "Portfolio A" }, { id: "B", label: "Portfolio B" }]}
                   correctId="B"
                   feedback="Portfolio B is M — defined by asset supply, by what actually exists. At this point there is no reason to assume T = M."
-                  onAnswered={(c) => c && markDone(0, true)}
+                  onAnswered={(c) => markDone(11, c)}
                 />
               </div>
             </div>
@@ -462,7 +461,7 @@ export default function MarketClearingLab() {
                 atlas={T_DESIRED_ATLAS}
                 beacon={T_DESIRED_BEACON}
                 tone="cyan"
-                caption={<>They demand 60% Atlas and 40% Beacon.</>}
+                caption={<>They demand 60% Tesla and 40% Coca-Cola.</>}
               />
               <PortfolioPairCard
                 label="The market supplies: M"
@@ -470,7 +469,7 @@ export default function MarketClearingLab() {
                 atlas={M_ATLAS}
                 beacon={M_BEACON}
                 tone="amber"
-                caption={<>Only 75% Atlas and 25% Beacon exist, by value.</>}
+                caption={<>Only 75% Tesla and 25% Coca-Cola exist, by value.</>}
               />
             </div>
             <div className="mt-6">
@@ -481,7 +480,7 @@ export default function MarketClearingLab() {
                   { id: "no", label: "No — this cannot be an equilibrium" },
                 ]}
                 correctId="no"
-                feedback="Correct. Investors demand more Beacon than exists and less Atlas than exists. Every issued share must be held by someone, so aggregate demand does not match aggregate supply. This cannot be an equilibrium."
+                feedback="Correct. Investors demand more Coca-Cola than exists and less Tesla than exists. Every issued share must be held by someone, so aggregate demand does not match aggregate supply. This cannot be an equilibrium."
                 onAnswered={(c) => c && markDone(2, true)}
               />
             </div>
@@ -538,16 +537,15 @@ export default function MarketClearingLab() {
                     <div className="font-sans text-[12px] tracking-[0.01em] text-accent-green">Equilibrium reached</div>
                     <div className="mt-3 text-[18px] text-white">T = M</div>
                     <p className="mt-3 text-[16px] leading-[1.65] text-slate-200">
-                      Beacon&apos;s price rose and expected return fell until investors wanted less of it;
-                      Atlas&apos;s price fell and expected return rose until investors wanted more. The
+                      Coca-Cola&apos;s price rose and expected return fell until investors wanted less of it;
+                      Tesla&apos;s price fell and expected return rose until investors wanted more. The
                       risky portfolio investors collectively want now matches the risky assets that
                       actually exist.
                     </p>
                   </motion.div>
                 )}
                 <p className="mt-4 text-[14px] leading-[1.55] text-slate-500">
-                  This is a simplified equilibrium mechanism. Real prices do not adjust instantly or
-                  perfectly.
+                  The animation holds our 75/25 supply weights fixed to show how demand responds. In a real market, price changes also move the supply weights. This exercise models a mechanism, separate from either stock’s actual price history.
                 </p>
               </div>
             </div>

@@ -11,9 +11,9 @@ export default function LessonIF_4_4() {
       <FinancialStatementLessonHero
         number="4.4"
         title="Read Profit and Leverage"
-        intro="Run revenue through the income engine, then build ratios whose numerators and denominators answer a clearly stated investor question."
-        mission="Calculate Cedar Works' margins, ROE, debt to capital, and interest coverage, then explain the gap between operating and net profit."
-        action="Run the income engine"
+        intro="For every dollar Microsoft brought in, how much survived operating costs, interest, other expenses and taxes?"
+        mission="Calculate margins, return on equity and debt ratios. Explain the gap between operating profit and net profit."
+        action="Follow the costs"
         minutes="24–28 minutes"
         artifact="Profit and Leverage Lens"
       />

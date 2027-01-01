@@ -45,7 +45,7 @@ export default function PriceAsExpectation() {
       {/* Incorporation spectrum */}
       <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-5 sm:p-6">
         <div className="font-sans text-[12px] tracking-[0.01em] text-slate-400">
-          How much is already in the price?
+          Which facts are easiest to price?
         </div>
         <div className="mt-4 space-y-4">
           {ITEMS.map((item) => (
@@ -65,8 +65,7 @@ export default function PriceAsExpectation() {
           ))}
         </div>
         <div className="mt-4 flex items-center justify-between text-[12px] font-sans tracking-[0.01em] text-slate-500">
-          <span>← Not in price</span>
-          <span>Fully reflected →</span>
+          <span>Illustrative scale · The bars show relative uncertainty, without measuring investor beliefs.</span>
         </div>
       </div>
 

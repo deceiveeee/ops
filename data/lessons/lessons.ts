@@ -623,7 +623,7 @@ const specs: LessonSpec[] = [
     shortTitle: "Equity Valuation Case Lab",
     title: "Equity Valuation Case Lab",
     subtitle:
-      "An integrated analyst case: build a multi-stage forecast, calculate terminal value, stress-test assumptions, diagnose errors, and prepare an investment memo for Northstar Systems.",
+      "Use Apple’s 2026 annual report to build a dividend forecast, test your assumptions and explain where buybacks change the story.",
     description:
       "Apply the full equity valuation toolkit — DDM, multi-stage growth, terminal value, payout policy, PVGO, and P/E — to a realistic company case.",
     type: "case-study",
@@ -923,7 +923,7 @@ const specs: LessonSpec[] = [
     shortTitle: "Portfolio Risk Lab",
     title: "Portfolio Risk Lab",
     subtitle:
-      "Evaluate three fictional investments, compare two proposed portfolios, stress-test risks, and recommend the portfolio that best satisfies the client mandate.",
+      "Compare three Vanguard funds using their 2025 SEC filings. Build two portfolios, then check how each held up in March 2026.",
     description:
       "Apply the complete Module 5 toolkit — return, volatility, covariance, correlation, beta, diversification — to a realistic portfolio decision.",
     type: "case-study",
@@ -940,7 +940,7 @@ const specs: LessonSpec[] = [
       "Analyst Judgment",
     ],
     objectives: [
-      "Calculate arithmetic and geometric returns, standard deviations, covariance, correlation, and beta from a small fictional dataset.",
+      "Calculate returns, volatility, covariance, correlation and beta from twelve months of reported fund returns.",
       "Build and compare two-asset and three-asset portfolios.",
       "Evaluate idiosyncratic and systematic stress scenarios.",
       "Interpret empirical limitations of a short sample.",
@@ -1214,7 +1214,7 @@ const specs: LessonSpec[] = [
     subtitle:
       "A synthesis and mastery lesson: move from market exposure to a defensible investment conclusion across the full Module 7 reasoning chain.",
     description:
-      "Connected module recap, guided mixed practice, error diagnosis, an integrated Orion Fund case, a randomized mastery check, and the module conclusion.",
+      "Connected module recap, guided mixed practice, error diagnosis, an integrated HiTec portfolio case, a randomized mastery check, and the module conclusion.",
     type: "interactive",
     lessonType: "Interactive Lesson",
     estimatedMinutes: 26,
@@ -1467,9 +1467,9 @@ const specs: LessonSpec[] = [
     shortTitle: "Capital Allocation Case",
     title: "The Capital Allocation Case: Reinvest, Acquire, or Return Cash?",
     subtitle:
-      "Apply the complete Module 8 framework to one fictional public-equity case: Meridian Dining Group. Reconstruct project economics from fragmented disclosures, evaluate store expansion, acquisition, buyback, and debt repayment, and build a defensible $600 million allocation plan.",
+      "Chipotle planned to spend $683.7 million in 2025. Decide which restaurants you would open, then check what happened.",
     description:
-      "Cumulative Module 8 capstone: a fictional restaurant-company case requiring students to identify capital uses, separate facts from assumptions, build store NPV models, evaluate declining marginal returns, assess an acquisition with conflicting metrics, evaluate a buyback, and update the thesis after Year 1 actual results.",
+      "Use Chipotle’s filings to estimate cash from a new location, test expansion and repurchases, and compare the plan with 2025 results. Examine Darden’s offer for Ruth’s Hospitality in a separate acquisition exercise.",
     type: "case-study",
     lessonType: "Interactive Case Study",
     estimatedMinutes: 40,
@@ -1485,17 +1485,17 @@ const specs: LessonSpec[] = [
     ],
     objectives: [
       "Apply the complete Module 8 framework to evaluate management's proposed capital allocation.",
-      "Separate disclosed facts, management forecasts, and investor assumptions from a fragmented disclosure packet.",
+      "Separate reported results, management forecasts and your own assumptions.",
       "Reconstruct a representative store cash-flow model and calculate NPV, IRR, and payback.",
-      "Correct the restaurant-level-margin-divided-by-development-cost shortcut.",
-      "Evaluate declining marginal returns across store tranches and reject negative-marginal-NPV investments.",
-      "Assess an acquisition with conflicting NPV, IRR, EPS, and ROIC signals.",
+      "Explain why a restaurant operating margin cannot establish a new location’s return.",
+      "Compare groups of sites and identify the value of opening the next group.",
+      "Compare Darden’s projected earnings lift with the present value of cost savings and explain what a return on invested capital calculation requires.",
       "Evaluate a share repurchase using uncertain intrinsic value and opportunity cost.",
       "Consider debt repayment and liquidity as genuine capital-allocation alternatives.",
-      "Build a defensible $600 million allocation plan with realistic constraints.",
+      "Rework Chipotle’s $683.7 million spending plan and justify what to do with cash released.",
       "Distinguish value created from value destruction avoided.",
       "Separate corporate value creation from market-expectation surprise.",
-      "Update the investment thesis when Year 1 actual results differ from forecasts.",
+      "Compare Chipotle’s 2025 results with its original targets and update your view.",
       "Assess management credibility from evidence rather than tone.",
       "Construct a structured investment memo integrating all Module 8 concepts.",
     ],
@@ -1819,7 +1819,7 @@ const specs: LessonSpec[] = [
     subtitle:
       "Match a philosophy's implementation demands with the investor's horizon, liquidity, loss capacity, behavior, resources, and account context.",
     description:
-      "A guided investor-fit lab defining demand–capacity matching, separating strategy demands from investor capacity and preference, comparing two investors with the same market belief, diagnosing binding constraints, rehearsing difficult moments, and saving a provisional fit check.",
+      "Apply Vanguard Value ETF’s first-quarter 2020 loss to an amount you choose. Compare the effect on long-term savings and a bill due now, then save your fit check.",
     type: "interactive",
     lessonType: "Interactive Lesson",
     estimatedMinutes: 22,
@@ -1836,7 +1836,7 @@ const specs: LessonSpec[] = [
       "Define investor–philosophy fit as a match between a philosophy's implementation demands and the investor's actual capacity.",
       "Distinguish strategy demand, investor capacity, and investor preference.",
       "Explain how horizon, liquidity, loss capacity, behavior, resources, costs, and tax context affect implementation.",
-      "Derive different portfolio actions for two investors who share the same market belief.",
+      "Explain why two uses for the same money can lead to different investment choices.",
       "Identify the binding constraint that prevents a philosophy from being executed as designed.",
       "Apply evidence-based review rules during losses, thesis changes, and emerging cash needs.",
       "Save a provisional investor-fit check for one shortlisted philosophy family.",
@@ -1851,7 +1851,7 @@ const specs: LessonSpec[] = [
     subtitle:
       "Decode a conventional fixed-rate bond, construct its promised cash flows, and identify the two bond risks emphasized in this source session.",
     description:
-      "A guided bond-contract lab defining issuer, bondholder, coupon, face value, and maturity before learners build a ten-year payment map and distinguish interest-rate risk from default risk.",
+      "Read Apple’s 4% notes due in 2028. Trace every interest payment on $2,000 of face value and distinguish price risk from default risk.",
     type: "interactive",
     lessonType: "Interactive Lesson",
     estimatedMinutes: 18,
@@ -1865,10 +1865,10 @@ const specs: LessonSpec[] = [
     ],
     objectives: [
       "Define a conventional fixed-rate bond through its issuer, bondholder, coupon, face value, and maturity.",
-      "Translate a 4% coupon rate on $1,000 face value into a $40 annual payment.",
-      "Construct the complete payment timeline for a ten-year coupon bond.",
+      "Translate 4% on $2,000 face value into two $40 payments a year.",
+      "Construct the ten-payment timeline for Apple’s five-year note.",
       "Distinguish interest-rate risk from default risk using concrete events.",
-      "Produce a Bond Payment Map for the scholarship-fund case.",
+      "Explain the final $2,040 due when Apple’s note matures.",
     ],
   },
   {
@@ -1938,7 +1938,7 @@ const specs: LessonSpec[] = [
     subtitle:
       "Connect operating cash-flow capacity, stability, and fixed commitments to the issuer’s ability to make promised bond payments.",
     description:
-      "A guided issuer stress lab defining default risk and its three source drivers before learners construct a credit-rating evidence file and compare two fictional issuers.",
+      "Check Valaris’s delayed interest payments. Compare operating cash and debt repayments at Apple and Amazon.",
     type: "interactive",
     lessonType: "Interactive Lesson",
     estimatedMinutes: 20,
@@ -1997,7 +1997,7 @@ const specs: LessonSpec[] = [
     subtitle:
       "Define uncertain outcomes and the shareholder's residual claim, then inspect equity risk through three independent dimensions.",
     description:
-      "A guided risk-lens lab that defines equity before use, follows a company cash waterfall to the shareholder residual, and separates price from cash-flow risk, total from downside risk, and standalone from portfolio-added risk.",
+      "Trace $100 of Apple sales into earnings. Compare three quarters of dividends and share prices, then consider risk in a portfolio.",
     type: "interactive",
     lessonType: "Interactive Lesson",
     estimatedMinutes: 20,
@@ -2028,7 +2028,7 @@ const specs: LessonSpec[] = [
     subtitle:
       "Map return dispersion, build a diversified portfolio, and separate company-specific risk from market risk.",
     description:
-      "A portfolio-constellation lab defining expected return, variance, portfolio, diversification, company-specific risk, market risk, and the marginal investor before learners diagnose which shocks diversification can soften.",
+      "Use Berkshire Hathaway’s public holdings to compare Apple with a four-stock portfolio in the first quarters of 2020 and 2024.",
     type: "interactive",
     lessonType: "Interactive Lesson",
     estimatedMinutes: 22,
@@ -2074,7 +2074,7 @@ const specs: LessonSpec[] = [
     ],
     objectives: [
       "Define CAPM, the risk-free rate, beta, and the equity risk premium before calculating required return.",
-      "Calculate a 10% required return from a 4% risk-free rate, beta 1.20, and a 5% equity risk premium in an OPS case.",
+      "Calculate a 7.75% required return using Amgen’s historical 0.75 beta, a practice risk-free rate of 4% and a 5% equity risk premium.",
       "Interpret beta 1.20 as 20% more market sensitivity than beta 1 for a diversified investor.",
       "Define regression beta as an estimated slope relating historical stock and market returns.",
       "Explain how index, frequency, period, and statistical error affect a beta estimate.",
@@ -2182,7 +2182,7 @@ const specs: LessonSpec[] = [
     shortTitle: "Three Statements",
     title: "The Three Financial Statements",
     subtitle:
-      "Follow one sale through the balance sheet, income statement, and statement of cash flows before reading any ratio.",
+      "Find out why Microsoft’s annual profit and the increase in its cash balance are so different.",
     description:
       "A filing-map investigation that defines the three statements, separates point-in-time from period evidence, and traces a credit sale through revenue, receivables, and cash collection.",
     type: "interactive",
@@ -2211,7 +2211,7 @@ const specs: LessonSpec[] = [
     shortTitle: "Balance-Sheet X-ray",
     title: "Read the Balance Sheet",
     subtitle:
-      "Reconcile what Cedar Works controls with the creditor and shareholder claims that fund it, then inspect how each number was measured.",
+      "Reconcile Microsoft’s assets, liabilities and equity as of June 30, 2025. Identify which amounts depend on estimates.",
     description:
       "A balance-sheet X-ray that classifies assets and claims, proves the accounting equation, and separates book values from current economic values without treating either as automatically correct.",
     type: "interactive",
@@ -2271,7 +2271,7 @@ const specs: LessonSpec[] = [
     subtitle:
       "Run the income-statement waterfall, build compatible profitability ratios, and separate borrowing level from debt-service capacity.",
     description:
-      "An income-engine investigation that models accrual accounting, expense classification, margins, returns, debt to capital, and interest coverage from a single reconciled company case.",
+      "An income-engine investigation that models accrual accounting, expense classification, margins, returns, debt to capital, and interest coverage using Microsoft’s FY 2025 annual report.",
     type: "interactive",
     lessonType: "Interactive Lesson",
     estimatedMinutes: 26,
@@ -2284,7 +2284,7 @@ const specs: LessonSpec[] = [
       "Leverage and Coverage Analysis",
     ],
     objectives: [
-      "Define accrual accounting with a credit-sale example.",
+      "Explain when a sale on credit becomes revenue under accrual accounting.",
       "Distinguish operating, financing, and capital expenditure treatment.",
       "Calculate operating margin, net margin, and return on equity with named inputs.",
       "Calculate debt to capital and interest coverage and explain the different question each answers.",
@@ -2315,7 +2315,7 @@ const specs: LessonSpec[] = [
     objectives: [
       "Explain why the source capitalizes contractual lease commitments economically.",
       "Identify a current right-of-use asset and lease liability before making an analyst adjustment.",
-      "Calculate the present value of twelve $1 million end-of-year payments at 4%.",
+      "Reconcile Microsoft’s future operating lease payments to the present value reported in Note 13.",
       "Distinguish US GAAP R&D expensing from IAS 38 research and qualifying development treatment.",
       "Construct a five-year R&D asset and explain its effect on operating income and return on capital.",
     ],
@@ -2343,10 +2343,10 @@ const specs: LessonSpec[] = [
       "Source-Concept Mastery",
     ],
     objectives: [
-      "Reconcile CFO, CFI, and CFF to the net change in cash.",
+      "Combine operating, investing and financing cash flows with the effect of exchange rates to explain the change in cash.",
       "Explain why an increase in accounts payable preserves cash, other things held constant.",
       "Distinguish company cash-flow classification from the shareholder's cash-flow perspective.",
-      "Calculate simplified FCFE and FCFF from the Cedar Works case.",
+      "Estimate FCFE and FCFF from Microsoft’s FY 2025 cash flows. Support a conclusion with a figure from the annual report.",
       "Save and defend a complete Investor Statement Brief.",
     ],
   },

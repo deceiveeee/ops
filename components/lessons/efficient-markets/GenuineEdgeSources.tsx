@@ -18,7 +18,7 @@ const EDGES: Edge[] = [
     key: "e1",
     title: "A · Better information",
     definition: "Access to material information before other investors.",
-    example: "An industry insider who observes demand trends before they appear in public data.",
+    example: "Tracking published cloud spending plans before the next chipmaker update.",
     limitation: "Trading on material nonpublic information may violate securities law and professional ethics. Legal informational advantages are rare and often short-lived.",
     warning: "Trading on material nonpublic information may be illegal and unethical.",
   },
@@ -26,7 +26,7 @@ const EDGES: Edge[] = [
     key: "e2",
     title: "B · Better analysis",
     definition: "Interpreting public information more accurately or creatively than others.",
-    example: "A deeper model of store-level economics that reveals margins are declining faster than the consensus assumes.",
+    example: "Separate the impact of product mix from rising sales when estimating NVIDIA’s future margin.",
     limitation: "If your interpretation is correct and valuable, others may eventually reach the same conclusion, compressing the advantage.",
   },
   {

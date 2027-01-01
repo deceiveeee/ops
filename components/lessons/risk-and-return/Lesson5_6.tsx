@@ -1,1610 +1,355 @@
 "use client";
 
-import { useState, useCallback, type ReactNode } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { cn } from "@/lib/utils";
-import {
-  Reveal,
-  SectionHeading,
-  Panel,
-  Feedback,
-  InteractiveFrame,
-  TryItTag,
-  DefinitionCard,
-  FormulaExplainer,
-  type MasteryQuestion,
-  LessonSummary,
-  MasteryCheck,
-} from "./shared";
+import { useState, type ReactNode } from "react";
+import returns from "@/lib/studio-project/data/fund-total-returns.json";
+import { useReportRRComplete } from "@/lib/rr-progress";
 import { AnswerInput } from "./AnswerInput";
 import RRLayout from "./RRLayout";
 import RRSourcePanel from "./RRSourcePanel";
 import PVHero from "@/components/lessons/present-value-relations/PVHero";
-import ExpandableQA from "@/components/lessons/equities/ExpandableQA";
-import { useReportRRComplete } from "@/lib/rr-progress";
+import { LessonSummary, MasteryCheck, SectionHeading, type MasteryQuestion } from "./shared";
 
-// ===================== Case data (fictional) =====================
-// Fictional monthly returns created for the OPS Portfolio Risk Lab.
-// Values are expressed in percent for display.
-const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8];
-const MARKET_PCT = [2.0, -1.0, 3.0, -2.0, 4.0, -3.0, 1.0, 2.0];
-const ATLAS_PCT = [1.2, -0.4, 1.8, -0.8, 2.1, -1.0, 0.7, 1.1];
-const NOVA_PCT = [4.0, -3.0, 6.0, -5.0, 7.0, -6.0, 2.0, 3.0];
-const MERIDIAN_PCT = [2.0, 1.0, -1.0, 0.0, 3.0, -1.0, 2.0, 1.0];
+// The observation month and share class matter. VXUS files on a different
+// quarter-end schedule. Keep the March 2026 replay out of all 2025 estimates.
+const funds = ["VTI", "VOO", "VXUS"].map(symbol => {
+  const fund = returns.histories.find(h => h.symbol === symbol);
+  if (!fund) throw new Error("Missing fund history for " + symbol);
+  return fund;
+});
+const dates = Array.from({ length: 12 }, (_, i) => "2025-" + String(i + 1).padStart(2, "0"));
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const replay = "2026-03";
+const rows = [...dates, replay].map(month => funds.map(fund => {
+  const observation = fund.observations.find(o => o.month === month);
+  const report = fund.sources.find(s => s.accession === observation?.accession);
+  if (!observation || !report) throw new Error("Missing filing for " + fund.symbol + " " + month);
+  return { pct: observation.value * 100, report };
+}));
 
-const SUMMARY_POINTS = [
-  "Portfolio return is a weighted average of asset returns.",
-  "Portfolio volatility depends on correlations, not just individual volatilities.",
-  "Beta measures market exposure; beta ≠ total risk.",
-  "Lower correlation creates more diversification benefit.",
-  "Portfolio A (concentrated) violates the beta ≤ 1.00 mandate.",
-  "Portfolio B (diversified) satisfies the return, beta, and diversification criteria.",
-  "Stress tests show both idiosyncratic and systematic risk matter.",
-  "Eight observations cannot establish stable long-run parameters.",
-  "A defensible recommendation requires evidence, comparison, risk analysis, and stated limitations.",
-];
+type Series = number[];
+const [vti, voo, vxus] = funds.map((_, i) => rows.slice(0, dates.length).map(row => row[i].pct));
+const sum = (a: Series) => a.reduce((x, y) => x + y, 0);
+const mean = (a: Series) => sum(a) / a.length;
+const growth = (a: Series) => a.reduce((value, r) => value * (1 + r / 100), 1);
+const compound = (a: Series) => 100 * (growth(a) ** (1 / a.length) - 1);
+function covariance(a: Series, b: Series) {
+  const x = mean(a), y = mean(b);
+  return sum(a.map((r, i) => (r - x) * (b[i] - y))) / (a.length - 1);
+}
+const volatility = (a: Series) => Math.sqrt(covariance(a, a));
+const correlation = (a: Series, b: Series) => covariance(a, b) / (volatility(a) * volatility(b));
+const beta = (a: Series) => covariance(a, vti) / covariance(vti, vti);
+const pct = (n: number) => n.toFixed(2) + "%";
+const mix = (row: typeof rows[number], weight: number) =>
+  (1 - weight) * (row[0].pct + row[1].pct) / 2 + weight * row[2].pct;
+const sample = (weight: number) => rows.slice(0, dates.length).map(row => mix(row, weight));
+const a = sample(0);
+const b = sample(0.3);
+const march25 = rows[2];
+const march26 = rows[dates.length];
+const link = "underline underline-offset-4 hover:text-[var(--brass)] focus-visible:outline-2";
+const body = "ops-body text-[16px] leading-7 text-[var(--ops-text-secondary)]";
+const prompt = "font-medium text-[var(--ops-text-primary)]";
 
-const QUESTIONS: MasteryQuestion[] = [
-  {
-    id: "m1",
-    type: "single",
-    prompt: "Portfolio A beta ≈ ?",
-    choices: [
-      { id: "a", label: "1.54" },
-      { id: "b", label: "0.96" },
-      { id: "c", label: "2.00" },
-    ],
-    correctId: "a",
-    hint: "Portfolio A is 30% Atlas (β≈0.47) and 70% Nova (β≈2.00): 0.30×0.47 + 0.70×2.00 ≈ 1.54.",
-  },
-  {
-    id: "m2",
-    type: "single",
-    prompt: "Portfolio B beta ≈ ?",
-    choices: [
-      { id: "a", label: "0.96" },
-      { id: "b", label: "1.54" },
-      { id: "c", label: "0.47" },
-    ],
-    correctId: "a",
-    hint: "Portfolio B is 35/35/30 across Atlas, Nova, Meridian: 0.35×0.47 + 0.35×2.00 + 0.30×0.32 ≈ 0.96.",
-  },
-  {
-    id: "m3",
-    type: "single",
-    prompt: "Which portfolio satisfies the beta ≤ 1.00 mandate?",
-    choices: [
-      { id: "a", label: "Portfolio B" },
-      { id: "b", label: "Portfolio A" },
-      { id: "c", label: "Both" },
-    ],
-    correctId: "a",
-    hint: "Portfolio A β ≈ 1.54 violates the limit; Portfolio B β ≈ 0.96 satisfies it.",
-  },
-  {
-    id: "m4",
-    type: "single",
-    prompt: "Nova falls 40%. What is the approximate impact on Portfolio A?",
-    choices: [
-      { id: "a", label: "−28%" },
-      { id: "b", label: "−14%" },
-      { id: "c", label: "−40%" },
-    ],
-    correctId: "a",
-    hint: "Portfolio A holds 70% in Nova: 0.70 × (−40%) = −28%.",
-  },
-  {
-    id: "m5",
-    type: "single",
-    prompt: "Atlas–Nova correlation ≈ ?",
-    choices: [
-      { id: "a", label: "0.998" },
-      { id: "b", label: "0.487" },
-      { id: "c", label: "0.508" },
-    ],
-    correctId: "a",
-    hint: "Atlas and Nova move almost perfectly together in this sample: ρ ≈ 0.998.",
-  },
-  {
-    id: "m6",
-    type: "single",
-    prompt:
-      "Why does Meridian provide more diversification than simply adding more Atlas?",
-    choices: [
-      { id: "a", label: "Lower correlation with Atlas and Nova" },
-      { id: "b", label: "Higher return" },
-      { id: "c", label: "Lower cost" },
-    ],
-    correctId: "a",
-    hint: "Diversification benefit comes from low correlation, not from return or cost.",
-  },
-];
-
-const COMMON_HINTS = [
-  "Sum the returns and divide by 8.",
-  "Use T − 1 = 7 in the denominator.",
-  "Take the square root of the variance.",
-];
-
-// ===================== Shared dataset table =====================
-function ReturnTable() {
+function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-white/10 bg-white/[0.02]">
-      <table className="min-w-full border-collapse text-left">
+    <section className="mt-10 space-y-5 border-t border-[var(--ops-divider)] pt-6">
+      <SectionHeading index={`5.6.${n}`} eyebrow={`Step ${n} of 8`} title={title} />
+      {children}
+    </section>
+  );
+}
+
+function Ledger() {
+  return (
+    <div>
+      <table className="w-full text-right text-[13px] tabular-nums sm:text-[15px]">
+        <caption className="py-2 text-left">Monthly total returns in US dollars, 2025</caption>
         <thead>
-          <tr className="border-b border-white/10 bg-white/[0.03]">
-            <th className="px-4 py-3 text-[12px] font-medium tracking-[0.01em] text-slate-400">
-              Month
-            </th>
-            <th className="px-4 py-3 text-[12px] font-medium tracking-[0.01em] text-slate-300">
-              Market
-            </th>
-            <th className="px-4 py-3 text-[12px] font-medium tracking-[0.01em] text-accent-cyan">
-              Atlas
-            </th>
-            <th className="px-4 py-3 text-[12px] font-medium tracking-[0.01em] text-accent-purple">
-              Nova
-            </th>
-            <th className="px-4 py-3 text-[12px] font-medium tracking-[0.01em] text-accent-green">
-              Meridian
-            </th>
+          <tr>
+            <th scope="col" className="py-2 text-left font-medium">Month</th>
+            {funds.map(f => <th scope="col" className="font-medium" key={f.symbol}>{f.symbol}</th>)}
           </tr>
         </thead>
-        <tbody className="font-sans text-[14px] text-slate-200">
-          {MONTHS.map((m, i) => (
-            <tr key={m} className="border-b border-white/[0.06]">
-              <td className="px-4 py-2.5 text-slate-400">{m}</td>
-              <td className="px-4 py-2.5">{MARKET_PCT[i].toFixed(1)}</td>
-              <td className="px-4 py-2.5 text-accent-cyan/90">
-                {ATLAS_PCT[i].toFixed(1)}
-              </td>
-              <td className="px-4 py-2.5 text-accent-purple/90">
-                {NOVA_PCT[i].toFixed(1)}
-              </td>
-              <td className="px-4 py-2.5 text-accent-green/90">
-                {MERIDIAN_PCT[i].toFixed(1)}
-              </td>
+        <tbody>
+          {dates.map((month, i) => (
+            <tr key={month} className={i === 2 ? "bg-[var(--ops-accent-soft)]" : "border-t border-[var(--ops-divider)]"}>
+              <th scope="row" className="py-1.5 text-left font-normal">{months[i]}</th>
+              {rows[i].map(({ pct: value, report }, j) => (
+                <td key={funds[j].symbol}>
+                  <a className={link} href={report.url} target="_blank" rel="noreferrer"
+                    aria-label={funds[j].symbol + " " + month + ", " + pct(value) + ", open SEC filing"}>
+                    {pct(value)}
+                  </a>
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
       </table>
+      <details className="mt-3 text-[14px] leading-6">
+        <summary className="cursor-pointer py-2">How to verify a return in the original filing</summary>
+        <p>
+          Each number links to the report filed with the US Securities and Exchange Commission (SEC).
+          Search the document for the fund’s class ID. The monthly returns appear in time order under
+          monthlyTotReturn. For March 2025, use the third value for VTI and VOO, the second for VXUS.
+          The table rounds to two decimals. The calculations use the full published figures.
+        </p>
+        <ul className="my-3">
+          {funds.map(f => <li key={f.symbol}>{f.symbol} · {f.name} · {f.classId}</li>)}
+        </ul>
+        <a href="https://www.sec.gov/files/formn-port.pdf#page=9" className={link} target="_blank" rel="noreferrer">Form N-PORT, item B.5</a>
+      </details>
     </div>
   );
 }
 
-// ===================== Choice question (button-based) =====================
-function ChoiceQuestion({
-  prompt,
-  choices,
-  correctId,
-  onResolvedChange,
-  explain,
-}: {
-  prompt: ReactNode;
-  choices: { id: string; label: string }[];
-  correctId: string;
-  onResolvedChange?: (resolved: boolean) => void;
-  explain?: ReactNode;
-}) {
-  const [picked, setPicked] = useState<string | null>(null);
-  const resolved = picked === correctId;
-
-  const pick = (id: string) => {
-    setPicked(id);
-    onResolvedChange?.(id === correctId);
-  };
-
-  return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-      <p className="ops-body-strong text-[15px] leading-7 text-slate-100">
-        {prompt}
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {choices.map((c) => {
-          const isPicked = picked === c.id;
-          const isCorrect = c.id === correctId;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => pick(c.id)}
-              className={cn(
-                "rounded-full border px-4 py-2 text-left text-[14px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",
-                !isPicked &&
-                  "border-white/20 text-slate-100 hover:border-accent-cyan/60 hover:text-accent-cyan",
-                isPicked &&
-                  isCorrect &&
-                  "border-accent-green bg-accent-green/15 text-accent-green",
-                isPicked &&
-                  !isCorrect &&
-                  "border-accent-red bg-accent-red/15 text-accent-red",
-              )}
-            >
-              {c.label}
-            </button>
-          );
-        })}
-      </div>
-      {picked && (
-        <Feedback status={resolved ? "correct" : "incorrect"}>
-          {resolved ? (
-            <span>{explain ?? "Correct."}</span>
-          ) : (
-            <span>Not quite — try another option.</span>
-          )}
-        </Feedback>
-      )}
-    </div>
-  );
-}
-
-// ===================== Continue button =====================
-function ContinueButton({
-  enabled = true,
-  label,
-  onClick,
-}: {
-  enabled?: boolean;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={!enabled}
-      className={cn(
-        "mt-2 rounded-full border px-5 py-2.5 text-[14px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",
-        enabled
-          ? "border-accent-cyan bg-accent-cyan text-ink-950 hover:bg-accent-cyan/90"
-          : "cursor-not-allowed border-white/10 text-slate-500 opacity-60",
-      )}
-    >
-      {label}
-    </button>
-  );
-}
-
-function RoundTag({ n, label }: { n: number; label: string }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <TryItTag />
-      <span className="ops-caption text-[11px] text-slate-400">
-        Round {n} · {label}
-      </span>
-    </div>
-  );
-}
-
-// ===================== ROUND 1 — Data Inspection =====================
-function Round1DataInspection({ onComplete }: { onComplete: () => void }) {
-  const [resolved, setResolved] = useState<Record<string, boolean>>({});
-  const allResolved =
-    resolved["q1"] && resolved["q2"] && resolved["q3"] && resolved["q4"];
-
-  return (
-    <InteractiveFrame>
-      <RoundTag n={1} label="Data Inspection" />
-      <p className="ops-body mt-4 text-[15px] leading-7 text-slate-200">
-        Before computing anything, inspect the fictional return table. Form a
-        visual hypothesis — then confirm or reject it with numbers in later
-        rounds.
-      </p>
-      <div className="mt-5">
-        <ReturnTable />
-        <p className="ops-muted mt-2 text-[12px]">
-          Fictional monthly returns created for the OPS Portfolio Risk Lab.
-        </p>
-      </div>
-
-      <div className="mt-5 space-y-3">
-        <ChoiceQuestion
-          prompt="Which stock has the largest apparent swings?"
-          choices={[
-            { id: "atlas", label: "Atlas" },
-            { id: "nova", label: "Nova" },
-            { id: "meridian", label: "Meridian" },
-          ]}
-          correctId="nova"
-          explain="Nova Technology fluctuates the most month to month — it spans from −6.0% to +7.0%."
-          onResolvedChange={(v) => setResolved((p) => ({ ...p, q1: v }))}
-        />
-        <ChoiceQuestion
-          prompt="Which pair appears to move together most closely?"
-          choices={[
-            { id: "an", label: "Atlas and Nova" },
-            { id: "am", label: "Atlas and Meridian" },
-            { id: "nm", label: "Nova and Meridian" },
-          ]}
-          correctId="an"
-          explain="Atlas and Nova rise and fall together in nearly every month."
-          onResolvedChange={(v) => setResolved((p) => ({ ...p, q2: v }))}
-        />
-        <ChoiceQuestion
-          prompt="Which stock appears most different from the other two?"
-          choices={[
-            { id: "atlas", label: "Atlas" },
-            { id: "nova", label: "Nova" },
-            { id: "meridian", label: "Meridian" },
-          ]}
-          correctId="meridian"
-          explain="Meridian often moves in the opposite direction to Atlas and Nova — a hint of low correlation."
-          onResolvedChange={(v) => setResolved((p) => ({ ...p, q3: v }))}
-        />
-        <ChoiceQuestion
-          prompt="Why are visual impressions insufficient?"
-          choices={[
-            {
-              id: "precise",
-              label:
-                "Cannot precisely determine averages, volatility, correlation, or beta",
-            },
-            { id: "small", label: "The table is too small to read" },
-            { id: "colors", label: "The colors are misleading" },
-          ]}
-          correctId="precise"
-          explain="Eyeballing cannot quantify means, standard deviations, correlations, or betas — those require calculation."
-          onResolvedChange={(v) => setResolved((p) => ({ ...p, q4: v }))}
-        />
-      </div>
-
-      <ContinueButton
-        enabled={allResolved}
-        label="Continue to Round 2"
-        onClick={onComplete}
-      />
-      {!allResolved && (
-        <p className="ops-muted mt-2 text-[12px]">
-          Answer all four questions to continue.
-        </p>
-      )}
-    </InteractiveFrame>
-  );
-}
-
-// ===================== ROUND 2 — Return and Volatility =====================
-function Round2ReturnVol({ onComplete }: { onComplete: () => void }) {
-  const [revealed, setRevealed] = useState(false);
-  return (
-    <InteractiveFrame>
-      <RoundTag n={2} label="Return and Volatility" />
-      <p className="ops-body mt-4 text-[15px] leading-7 text-slate-200">
-        Compute the arithmetic mean and sample standard deviation (T − 1 = 7 in
-        the denominator) for each stock. Use percent values exactly as shown in
-        the table.
-      </p>
-
-      <div className="mt-5">
-        <FormulaExplainer
-          tone="amber"
-          label="Arithmetic mean and sample standard deviation"
-          formula={String.raw`\bar{R} = \frac{1}{T}\sum_{t=1}^{T} R_t, \qquad s = \sqrt{\frac{1}{T-1}\sum_{t=1}^{T}(R_t - \bar{R})^2}`}
-          meaning="The arithmetic mean is the simple average of returns. The sample standard deviation uses T − 1 to remain an unbiased estimator of volatility."
-          variables={[
-            {
-              symbol: String.raw`R_t`,
-              description: "Return in month t (in percent).",
-            },
-            {
-              symbol: String.raw`T`,
-              description: "Number of observations (here 8).",
-            },
-            {
-              symbol: String.raw`\bar{R}`,
-              description: "Arithmetic mean monthly return.",
-            },
-            {
-              symbol: String.raw`s`,
-              description: "Sample standard deviation of returns.",
-            },
-          ]}
-        />
-      </div>
-
-      <div className="mt-5 grid grid-cols-1 gap-3">
-        <AnswerInput
-          label="Atlas arithmetic mean (%)"
-          answer={0.5875}
-          tolerance={0.02}
-          unit="%"
-          decimals={4}
-          hints={COMMON_HINTS}
-          solution={<span>Mean = sum of returns / 8 = 0.5875%</span>}
-        />
-        <AnswerInput
-          label="Atlas sample standard deviation (%)"
-          answer={1.185}
-          tolerance={0.02}
-          unit="%"
-          decimals={4}
-          hints={COMMON_HINTS}
-          solution={<span>SD = √(variance with T−1=7) ≈ 1.1850%</span>}
-        />
-        <AnswerInput
-          label="Nova arithmetic mean (%)"
-          answer={1.0}
-          tolerance={0.02}
-          unit="%"
-          decimals={4}
-          hints={COMMON_HINTS}
-          solution={<span>Mean = sum of returns / 8 = 1.0000%</span>}
-        />
-        <AnswerInput
-          label="Nova sample standard deviation (%)"
-          answer={5.0143}
-          tolerance={0.02}
-          unit="%"
-          decimals={4}
-          hints={COMMON_HINTS}
-          solution={<span>SD ≈ 5.0143% — by far the most volatile stock.</span>}
-        />
-        <AnswerInput
-          label="Meridian arithmetic mean (%)"
-          answer={0.875}
-          tolerance={0.02}
-          unit="%"
-          decimals={4}
-          hints={COMMON_HINTS}
-          solution={<span>Mean = sum of returns / 8 = 0.8750%</span>}
-        />
-        <AnswerInput
-          label="Meridian sample standard deviation (%)"
-          answer={1.4577}
-          tolerance={0.02}
-          unit="%"
-          decimals={4}
-          hints={COMMON_HINTS}
-          solution={<span>SD ≈ 1.4577%.</span>}
-        />
-      </div>
-
-      <ContinueButton
-        label="Continue to Round 3"
-        onClick={() => {
-          setRevealed(true);
-          onComplete();
-        }}
-      />
-      {!revealed && (
-        <p className="ops-muted mt-2 text-[12px]">
-          Check all six values, then continue.
-        </p>
-      )}
-
-      {revealed && (
-        <div className="mt-5 space-y-3">
-          <Feedback status="info">
-            Nova has both the highest arithmetic return (1.00%) and the highest
-            volatility (≈ 5.01%). Atlas is the calmest (≈ 1.19%). Because
-            volatility compounds asymmetrically, Nova’s geometric (compound)
-            return sits well below its arithmetic return — this gap is
-            <strong className="text-white"> volatility drag</strong>.
-          </Feedback>
-        </div>
-      )}
-    </InteractiveFrame>
-  );
-}
-
-// ===================== ROUND 3 — Covariance and Correlation =====================
-function Round3Correlation({ onComplete }: { onComplete: () => void }) {
-  const [revealed, setRevealed] = useState(false);
-  return (
-    <InteractiveFrame>
-      <RoundTag n={3} label="Covariance and Correlation" />
-      <p className="ops-body mt-4 text-[15px] leading-7 text-slate-200">
-        Correlation standardizes covariance to the range [−1, +1]. It tells you
-        how strongly two assets move together — the key input for
-        diversification.
-      </p>
-      <div className="mt-5">
-        <FormulaExplainer
-          tone="purple"
-          label="Correlation coefficient"
-          formula={String.raw`\rho_{ij} = \frac{\sigma_{ij}}{\sigma_i\,\sigma_j}`}
-          meaning="Correlation divides covariance by the product of the two standard deviations, producing a unit-free measure between −1 and +1."
-          variables={[
-            {
-              symbol: String.raw`\sigma_{ij}`,
-              description: "Covariance between asset i and j.",
-            },
-            {
-              symbol: String.raw`\sigma_i,\,\sigma_j`,
-              description: "Standard deviations of assets i and j.",
-            },
-            {
-              symbol: String.raw`\rho_{ij}`,
-              description: "Correlation between the two assets.",
-            },
-          ]}
-        />
-      </div>
-
-      <div className="mt-5 grid grid-cols-1 gap-3">
-        <AnswerInput
-          label="Atlas–Nova correlation"
-          answer={0.9978}
-          tolerance={0.02}
-          decimals={4}
-          hints={[
-            "Check whether deviations share the same sign each month.",
-            "Standardize covariance by both standard deviations.",
-            "Values near +1 mean the pair moves almost in lockstep.",
-          ]}
-          solution={<span>ρ(Atlas, Nova) ≈ 0.9978.</span>}
-        />
-        <AnswerInput
-          label="Atlas–Meridian correlation"
-          answer={0.4869}
-          tolerance={0.02}
-          decimals={4}
-          hints={[
-            "Check whether deviations share the same sign each month.",
-            "Standardize covariance by both standard deviations.",
-          ]}
-          solution={<span>ρ(Atlas, Meridian) ≈ 0.4869.</span>}
-        />
-        <AnswerInput
-          label="Nova–Meridian correlation"
-          answer={0.5081}
-          tolerance={0.02}
-          decimals={4}
-          hints={[
-            "Check whether deviations share the same sign each month.",
-            "Standardize covariance by both standard deviations.",
-          ]}
-          solution={<span>ρ(Nova, Meridian) ≈ 0.5081.</span>}
-        />
-      </div>
-
-      <ContinueButton
-        label="Continue to Round 4"
-        onClick={() => {
-          setRevealed(true);
-          onComplete();
-        }}
-      />
-      {!revealed && (
-        <p className="ops-muted mt-2 text-[12px]">
-          Check all three correlations, then continue.
-        </p>
-      )}
-
-      {revealed && (
-        <div className="mt-5 space-y-4">
-          <div className="overflow-x-auto rounded-xl border border-white/10 bg-white/[0.02]">
-            <table className="min-w-full border-collapse text-left">
-              <thead>
-                <tr className="border-b border-white/10 bg-white/[0.03]">
-                  <th className="px-4 py-3 text-[12px] font-medium tracking-[0.01em] text-slate-400">
-                    Correlation
-                  </th>
-                  <th className="px-4 py-3 text-[12px] font-medium tracking-[0.01em] text-accent-cyan">
-                    Atlas
-                  </th>
-                  <th className="px-4 py-3 text-[12px] font-medium tracking-[0.01em] text-accent-purple">
-                    Nova
-                  </th>
-                  <th className="px-4 py-3 text-[12px] font-medium tracking-[0.01em] text-accent-green">
-                    Meridian
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="font-sans text-[14px] text-slate-200">
-                <tr className="border-b border-white/[0.06]">
-                  <td className="px-4 py-2.5 text-accent-cyan/90">Atlas</td>
-                  <td className="px-4 py-2.5">1.0000</td>
-                  <td className="px-4 py-2.5">0.9978</td>
-                  <td className="px-4 py-2.5">0.4869</td>
-                </tr>
-                <tr className="border-b border-white/[0.06]">
-                  <td className="px-4 py-2.5 text-accent-purple/90">Nova</td>
-                  <td className="px-4 py-2.5">0.9978</td>
-                  <td className="px-4 py-2.5">1.0000</td>
-                  <td className="px-4 py-2.5">0.5081</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-2.5 text-accent-green/90">Meridian</td>
-                  <td className="px-4 py-2.5">0.4869</td>
-                  <td className="px-4 py-2.5">0.5081</td>
-                  <td className="px-4 py-2.5">1.0000</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <Feedback status="info">
-            Atlas and Nova are almost perfectly correlated (ρ ≈ 0.998). Meridian
-            has materially lower correlation with both (≈ 0.49–0.51). This is
-            why Meridian provides more diversification than simply adding more
-            Atlas or Nova.
-          </Feedback>
-        </div>
-      )}
-    </InteractiveFrame>
-  );
-}
-
-// ===================== ROUND 4 — Portfolio Comparison =====================
-function Round4PortfolioCompare({ onComplete }: { onComplete: () => void }) {
-  const [revealed, setRevealed] = useState(false);
-
-  return (
-    <InteractiveFrame>
-      <RoundTag n={4} label="Portfolio Comparison" />
-      <p className="ops-body mt-4 text-[15px] leading-7 text-slate-200">
-        Two portfolios are proposed. Portfolio A is concentrated in Nova;
-        Portfolio B adds Meridian for diversification. Compute each portfolio’s
-        arithmetic mean and sample standard deviation.
-      </p>
-
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-accent-red/30 bg-accent-red/[0.06] p-5">
-          <div className="ops-caption text-[11px] text-accent-red">
-            Portfolio A · Concentrated
-          </div>
-          <p className="ops-body mt-2 text-[15px] text-slate-200">
-            30% Atlas · 70% Nova · 0% Meridian
-          </p>
-        </div>
-        <div className="rounded-xl border border-accent-green/30 bg-accent-green/[0.06] p-5">
-          <div className="ops-caption text-[11px] text-accent-green">
-            Portfolio B · Diversified
-          </div>
-          <p className="ops-body mt-2 text-[15px] text-slate-200">
-            35% Atlas · 35% Nova · 30% Meridian
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-5">
-        <FormulaExplainer
-          tone="cyan"
-          label="Portfolio return and portfolio variance"
-          formula={String.raw`\bar{R}_p = \sum_i w_i \bar{R}_i, \qquad \sigma_p^2 = \sum_i \sum_j w_i w_j \sigma_{ij}`}
-          meaning="Portfolio return is a simple weighted average. Portfolio variance must account for every pairwise covariance — that is where diversification enters."
-          variables={[
-            {
-              symbol: String.raw`w_i`,
-              description: "Weight of asset i in the portfolio.",
-            },
-            {
-              symbol: String.raw`\sigma_{ij}`,
-              description: "Covariance (or variance when i = j).",
-            },
-          ]}
-        />
-      </div>
-
-      <div className="mt-5 grid grid-cols-1 gap-3">
-        <AnswerInput
-          label="Portfolio A arithmetic mean (%)"
-          answer={0.8763}
-          tolerance={0.02}
-          unit="%"
-          decimals={4}
-          hints={[
-            "Mean of a portfolio = weighted average of asset means.",
-            "Weights are 0.30 and 0.70.",
-          ]}
-          solution={<span>0.30×0.5875 + 0.70×1.0000 ≈ 0.8763%.</span>}
-        />
-        <AnswerInput
-          label="Portfolio A sample standard deviation (%)"
-          answer={3.8648}
-          tolerance={0.02}
-          unit="%"
-          decimals={4}
-          hints={[
-            "Use the full variance formula with all pairwise covariances.",
-            "Atlas–Nova covariance is large and positive.",
-          ]}
-          solution={<span>SD ≈ 3.8648%.</span>}
-        />
-        <AnswerInput
-          label="Portfolio B arithmetic mean (%)"
-          answer={0.8181}
-          tolerance={0.02}
-          unit="%"
-          decimals={4}
-          hints={[
-            "Mean of a portfolio = weighted average of asset means.",
-            "Weights are 0.35, 0.35, 0.30.",
-          ]}
-          solution={
-            <span>0.35×0.5875 + 0.35×1.0000 + 0.30×0.8750 ≈ 0.8181%.</span>
-          }
-        />
-        <AnswerInput
-          label="Portfolio B sample standard deviation (%)"
-          answer={2.4192}
-          tolerance={0.02}
-          unit="%"
-          decimals={4}
-          hints={[
-            "Use the full variance formula with all pairwise covariances.",
-            "Meridian’s lower correlations reduce total variance.",
-          ]}
-          solution={<span>SD ≈ 2.4192%.</span>}
-        />
-      </div>
-
-      <ContinueButton
-        label="Continue to Round 5"
-        onClick={() => {
-          setRevealed(true);
-          onComplete();
-        }}
-      />
-      {!revealed && (
-        <p className="ops-muted mt-2 text-[12px]">
-          Check all four portfolio values, then continue.
-        </p>
-      )}
-
-      {revealed && (
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-            <div className="ops-caption text-[11px] text-slate-400">Return</div>
-            <p className="ops-body mt-2 text-[15px] text-slate-200">
-              Portfolio A{" "}
-              <span className="font-sans text-accent-red">0.876%</span> vs
-              Portfolio B{" "}
-              <span className="font-sans text-accent-green">0.818%</span>
-            </p>
-            <p className="ops-muted mt-1 text-[12px]">
-              A is higher by ≈ 0.058 percentage points per month — a tiny edge.
-            </p>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-            <div className="ops-caption text-[11px] text-slate-400">
-              Volatility
-            </div>
-            <p className="ops-body mt-2 text-[15px] text-slate-200">
-              Portfolio A{" "}
-              <span className="font-sans text-accent-red">3.86%</span> vs
-              Portfolio B{" "}
-              <span className="font-sans text-accent-green">2.42%</span>
-            </p>
-            <p className="ops-muted mt-1 text-[12px]">
-              B is lower by ≈ 1.45 percentage points — a material risk
-              reduction.
-            </p>
-          </div>
-        </div>
-      )}
-    </InteractiveFrame>
-  );
-}
-
-// ===================== ROUND 5 — Beta =====================
-function Round5Beta({ onComplete }: { onComplete: () => void }) {
-  const [revealed, setRevealed] = useState(false);
-  return (
-    <InteractiveFrame>
-      <RoundTag n={5} label="Beta" />
-      <p className="ops-body mt-4 text-[15px] leading-7 text-slate-200">
-        Beta measures an asset’s sensitivity to the market. A portfolio’s beta
-        is the weighted average of its holdings’ betas.
-      </p>
-      <div className="mt-5">
-        <FormulaExplainer
-          tone="amber"
-          label="Beta of an asset"
-          formula={String.raw`\beta_i = \frac{\mathrm{Cov}(R_i, R_M)}{\mathrm{Var}(R_M)}, \qquad \beta_p = \sum_i w_i \beta_i`}
-          meaning="Beta divides the asset–market covariance by the market variance. Portfolio beta is the weighted average of asset betas."
-          variables={[
-            { symbol: String.raw`R_i`, description: "Return of asset i." },
-            { symbol: String.raw`R_M`, description: "Market return." },
-            {
-              symbol: String.raw`\beta_i`,
-              description: "Beta of asset i versus the market.",
-            },
-          ]}
-        />
-      </div>
-
-      <div className="mt-5 grid grid-cols-1 gap-3">
-        <AnswerInput
-          label="Atlas beta vs market"
-          answer={0.473}
-          tolerance={0.03}
-          decimals={4}
-          hints={[
-            "Beta = Cov(R_i, R_M) / Var(R_M).",
-            "Do not divide market variance by covariance.",
-          ]}
-          solution={<span>β_Atlas ≈ 0.4730.</span>}
-        />
-        <AnswerInput
-          label="Nova beta vs market"
-          answer={2.0}
-          tolerance={0.03}
-          decimals={4}
-          hints={[
-            "Beta = Cov(R_i, R_M) / Var(R_M).",
-            "Nova swings about twice as widely as the market.",
-          ]}
-          solution={<span>β_Nova ≈ 2.0000.</span>}
-        />
-        <AnswerInput
-          label="Meridian beta vs market"
-          answer={0.3161}
-          tolerance={0.03}
-          decimals={4}
-          hints={[
-            "Beta = Cov(R_i, R_M) / Var(R_M).",
-            "Meridian is the least market-sensitive of the three.",
-          ]}
-          solution={<span>β_Meridian ≈ 0.3161.</span>}
-        />
-        <AnswerInput
-          label="Portfolio A beta"
-          answer={1.5419}
-          tolerance={0.03}
-          decimals={4}
-          hints={[
-            "Portfolio beta = weighted average of asset betas.",
-            "Weights are 0.30 Atlas, 0.70 Nova.",
-          ]}
-          solution={<span>0.30×0.4730 + 0.70×2.0000 ≈ 1.5419.</span>}
-        />
-        <AnswerInput
-          label="Portfolio B beta"
-          answer={0.9604}
-          tolerance={0.03}
-          decimals={4}
-          hints={[
-            "Portfolio beta = weighted average of asset betas.",
-            "Weights are 0.35, 0.35, 0.30 across Atlas, Nova, Meridian.",
-          ]}
-          solution={
-            <span>0.35×0.4730 + 0.35×2.0000 + 0.30×0.3161 ≈ 0.9604.</span>
-          }
-        />
-      </div>
-
-      <ContinueButton
-        label="Continue to Round 6"
-        onClick={() => {
-          setRevealed(true);
-          onComplete();
-        }}
-      />
-      {!revealed && (
-        <p className="ops-muted mt-2 text-[12px]">
-          Check all five beta values, then continue.
-        </p>
-      )}
-
-      {revealed && (
-        <div className="mt-5 space-y-3">
-          <div className="rounded-xl border border-accent-red/30 bg-accent-red/[0.06] p-5">
-            <div className="ops-caption text-[11px] text-accent-red">
-              Mandate check · beta ≤ 1.00
-            </div>
-            <p className="ops-body mt-2 text-[15px] text-slate-200">
-              Portfolio A beta ≈ <span className="font-sans">1.54</span> →{" "}
-              <strong className="text-accent-red">VIOLATES</strong> the mandate.
-            </p>
-            <p className="ops-body mt-1 text-[15px] text-slate-200">
-              Portfolio B beta ≈ <span className="font-sans">0.96</span> →{" "}
-              <strong className="text-accent-green">SATISFIES</strong> the
-              mandate.
-            </p>
-          </div>
-        </div>
-      )}
-    </InteractiveFrame>
-  );
-}
-
-// ===================== ROUND 6 — Stress Tests =====================
-function Round6Stress({ onComplete }: { onComplete: () => void }) {
-  const [revealed, setRevealed] = useState(false);
-  return (
-    <InteractiveFrame>
-      <RoundTag n={6} label="Stress Tests" />
-      <p className="ops-body mt-4 text-[15px] leading-7 text-slate-200">
-        Stress tests translate risk metrics into dollar-style impact. Scenario A
-        isolates company-specific (idiosyncratic) risk. Scenario B applies a
-        market (systematic) shock through portfolio beta.
-      </p>
-
-      <div className="mt-5 rounded-xl border border-accent-amber/30 bg-accent-amber/[0.06] p-5">
-        <div className="ops-caption text-[11px] text-accent-amber">
-          Scenario A · Nova product failure (idiosyncratic)
-        </div>
-        <p className="ops-body mt-2 text-[15px] text-slate-200">
-          Nova falls 40%. Atlas and Meridian are unchanged. Compute the impact
-          on each portfolio from the Nova weight alone.
-        </p>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <AnswerInput
-            label="Portfolio A impact (%)"
-            answer={-28.0}
-            tolerance={0.5}
-            unit="%"
-            decimals={2}
-            hints={[
-              "Only Nova moves — weight × Nova’s move.",
-              "Portfolio A holds 70% in Nova.",
-            ]}
-            solution={<span>0.70 × (−40%) = −28.0%.</span>}
-          />
-          <AnswerInput
-            label="Portfolio B impact (%)"
-            answer={-14.0}
-            tolerance={0.5}
-            unit="%"
-            decimals={2}
-            hints={[
-              "Only Nova moves — weight × Nova’s move.",
-              "Portfolio B holds 35% in Nova.",
-            ]}
-            solution={<span>0.35 × (−40%) = −14.0%.</span>}
-          />
-        </div>
-      </div>
-
-      <div className="mt-5 rounded-xl border border-accent-red/30 bg-accent-red/[0.06] p-5">
-        <div className="ops-caption text-[11px] text-accent-red">
-          Scenario B · Market recession shock (systematic)
-        </div>
-        <p className="ops-body mt-2 text-[15px] text-slate-200">
-          Unexpected market return = −15%. Apply each portfolio’s beta to
-          estimate the market-related component of the return.
-        </p>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <AnswerInput
-            label="Portfolio A market-related return (%)"
-            answer={-23.13}
-            tolerance={0.5}
-            unit="%"
-            decimals={2}
-            hints={[
-              "Market-related component ≈ β × market shock.",
-              "Portfolio A beta ≈ 1.5419.",
-            ]}
-            solution={<span>1.5419 × (−15%) ≈ −23.13%.</span>}
-          />
-          <AnswerInput
-            label="Portfolio B market-related return (%)"
-            answer={-14.41}
-            tolerance={0.5}
-            unit="%"
-            decimals={2}
-            hints={[
-              "Market-related component ≈ β × market shock.",
-              "Portfolio B beta ≈ 0.9604.",
-            ]}
-            solution={<span>0.9604 × (−15%) ≈ −14.41%.</span>}
-          />
-        </div>
-      </div>
-
-      <ContinueButton
-        label="Continue to Round 7"
-        onClick={() => {
-          setRevealed(true);
-          onComplete();
-        }}
-      />
-
-      {revealed && (
-        <div className="mt-5">
-          <Feedback status="info">
-            These are estimated market-related components, not guaranteed
-            complete returns. Actual outcomes can differ — betas and
-            correlations are estimated, and idiosyncratic shocks can layer on
-            top of systematic ones.
-          </Feedback>
-        </div>
-      )}
-    </InteractiveFrame>
-  );
-}
-
-// ===================== ROUND 7 — Empirical Evidence Review =====================
-const EVIDENCE_PAIRS = [
-  {
-    id: "e1",
-    evidence:
-      "Individual stock volatility is far larger than index volatility.",
-    choices: [
-      "Diversification removes idiosyncratic risk",
-      "Common market exposure remains",
-      "Estimates may be unstable",
-    ],
-    correct: "Diversification removes idiosyncratic risk",
-  },
-  {
-    id: "e2",
-    evidence: "Stocks show same-period co-movement.",
-    choices: [
-      "Diversification removes idiosyncratic risk",
-      "Common market exposure remains",
-      "Estimates may be unstable",
-    ],
-    correct: "Common market exposure remains",
-  },
-  {
-    id: "e3",
-    evidence: "Rolling volatility changes sharply through time.",
-    choices: [
-      "Diversification removes idiosyncratic risk",
-      "Common market exposure remains",
-      "Estimates may be unstable",
-    ],
-    correct: "Estimates may be unstable",
-  },
-];
-
-function Round7Evidence({ onComplete }: { onComplete: () => void }) {
-  const [picks, setPicks] = useState<Record<string, string>>({});
-  const [obsAnswer, setObsAnswer] = useState<string | null>(null);
-  const [sufficient, setSufficient] = useState<string | null>(null);
-
-  const allPairsCorrect = EVIDENCE_PAIRS.every(
-    (ep) => picks[ep.id] === ep.correct,
-  );
-  const obsCorrect = obsAnswer === "8";
-  const suffCorrect = sufficient === "no";
-  const allResolved = allPairsCorrect && obsCorrect && suffCorrect;
-
-  return (
-    <InteractiveFrame>
-      <RoundTag n={7} label="Empirical Evidence Review" />
-      <p className="ops-body mt-4 text-[15px] leading-7 text-slate-200">
-        Match each piece of empirical evidence to the conclusion it supports.
-      </p>
-
-      <div className="mt-5 space-y-3">
-        {EVIDENCE_PAIRS.map((ep) => {
-          const picked = picks[ep.id];
-          const correct = picked === ep.correct;
-          return (
-            <div
-              key={ep.id}
-              className="rounded-xl border border-white/10 bg-white/[0.02] p-5"
-            >
-              <p className="ops-body-strong text-[15px] leading-7 text-slate-100">
-                Evidence: {ep.evidence}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {ep.choices.map((c) => {
-                  const isPicked = picked === c;
-                  const isCorrect = c === ep.correct;
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setPicks((p) => ({ ...p, [ep.id]: c }))}
-                      className={cn(
-                        "rounded-full border px-4 py-2 text-left text-[14px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",
-                        !isPicked &&
-                          "border-white/20 text-slate-100 hover:border-accent-cyan/60 hover:text-accent-cyan",
-                        isPicked &&
-                          isCorrect &&
-                          "border-accent-green bg-accent-green/15 text-accent-green",
-                        isPicked &&
-                          !isCorrect &&
-                          "border-accent-red bg-accent-red/15 text-accent-red",
-                      )}
-                    >
-                      {c}
-                    </button>
-                  );
-                })}
-              </div>
-              {picked && !correct && (
-                <Feedback status="incorrect">Not quite — try another.</Feedback>
-              )}
-              {correct && <Feedback status="correct">Correct.</Feedback>}
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="mt-5 space-y-3">
-        <ChoiceQuestion
-          prompt="How many observations are in this fictional sample?"
-          choices={[
-            { id: "6", label: "6" },
-            { id: "8", label: "8" },
-            { id: "12", label: "12" },
-          ]}
-          correctId="8"
-          onResolvedChange={(v) => v && setObsAnswer("8")}
-        />
-        <ChoiceQuestion
-          prompt="Is 8 months sufficient for stable long-run parameter estimates?"
-          choices={[
-            { id: "yes", label: "Yes" },
-            { id: "no", label: "No" },
-          ]}
-          correctId="no"
-          explain="No. Eight observations produce noisy, unstable estimates of means, volatilities, correlations, and betas."
-          onResolvedChange={(v) => v && setSufficient("no")}
-        />
-      </div>
-
-      <ContinueButton
-        enabled={allResolved}
-        label="Continue to Round 8"
-        onClick={onComplete}
-      />
-      {!allResolved && (
-        <p className="ops-muted mt-2 text-[12px]">
-          Resolve every item to continue.
-        </p>
-      )}
-    </InteractiveFrame>
-  );
-}
-
-// ===================== ROUND 8 — Analyst Memo =====================
-function Round8Memo({ onComplete }: { onComplete: () => void }) {
-  const [s1, setS1] = useState("");
-  const [s2, setS2] = useState("");
-  const [s3, setS3] = useState("");
-  const [s4, setS4] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-
-  const sections = [
-    {
-      key: "s1",
-      label: "Recommendation",
-      ph: "Which portfolio do you recommend for Cedar Ridge, and why?",
-      val: s1,
-      set: setS1,
-    },
-    {
-      key: "s2",
-      label: "Evidence",
-      ph: "Cite arithmetic/geometric returns, standard deviations, and correlations.",
-      val: s2,
-      set: setS2,
-    },
-    {
-      key: "s3",
-      label: "Risk",
-      ph: "Compare betas, and discuss idiosyncratic and systematic stress results.",
-      val: s3,
-      set: setS3,
-    },
-    {
-      key: "s4",
-      label: "Limitations",
-      ph: "List at least two limitations of this analysis.",
-      val: s4,
-      set: setS4,
-    },
+function Compare() {
+  const [weight, setWeight] = useState(30);
+  const trial = sample(weight / 100);
+  const measures: [string, (values: Series) => string][] = [
+    ["Monthly mean", x => pct(mean(x))],
+    ["Monthly volatility", x => pct(volatility(x))],
+    ["Beta vs VTI", x => beta(x).toFixed(2)],
+    ["Year return", x => pct(100 * (growth(x) - 1))],
+    ["March 2025", x => pct(x[2])],
   ];
-
-  const allFilled = sections.every((s) => s.val.trim().length >= 20);
-
   return (
-    <InteractiveFrame>
-      <RoundTag n={8} label="Analyst Memo" />
-      <p className="ops-body mt-4 text-[15px] leading-7 text-slate-200">
-        Write a defensible recommendation for the Cedar Ridge Education Reserve
-        mandate. Each section needs at least 20 characters to submit.
+    <div className="space-y-4">
+      <p>
+        Start with equal parts VTI and VOO. Move some of each into VXUS, keeping the US funds equal.
+        We reset those weights at the start of each month and leave out taxes and trading costs.
+        The mixes are your calculations using published returns. They have no trading history of their own.
       </p>
-
-      <div className="mt-5 space-y-5">
-        {sections.map((s) => (
-          <div key={s.key}>
-            <label
-              className="ops-body-strong text-[15px] text-slate-50"
-              htmlFor={s.key}
-            >
-              {s.label}
-            </label>
-            <textarea
-              id={s.key}
-              value={s.val}
-              onChange={(e) => s.set(e.target.value)}
-              disabled={submitted}
-              rows={3}
-              placeholder={s.ph}
-              className="ops-body mt-2 w-full resize-y rounded-xl border border-white/15 bg-ink-950/60 px-4 py-3 text-[15px] text-slate-100 placeholder:text-slate-500 focus:border-accent-cyan/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/30 disabled:cursor-default"
-            />
-          </div>
-        ))}
-      </div>
-
-      {!submitted ? (
-        <button
-          type="button"
-          onClick={() => {
-            setSubmitted(true);
-            onComplete();
-          }}
-          disabled={!allFilled}
-          className={cn(
-            "mt-5 rounded-full border px-5 py-2.5 text-[14px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",
-            allFilled
-              ? "border-accent-cyan bg-accent-cyan text-ink-950 hover:bg-accent-cyan/90"
-              : "cursor-not-allowed border-white/10 text-slate-500 opacity-60",
-          )}
-        >
-          Submit memo
-        </button>
-      ) : (
-        <div className="ops-definition-card mt-5 p-5">
-          <div className="ops-caption text-[11px] text-accent-green">
-            Memo recorded · model reasoning
-          </div>
-          <p className="ops-definition mt-2.5 text-[16px] leading-7">
-            Portfolio B is recommended because: (1) its sample arithmetic return
-            exceeds 0.80%; (2) its beta ≈ 0.96 satisfies the ≤ 1.00 limit; (3)
-            it has materially lower volatility; (4) Meridian provides meaningful
-            diversification. Portfolio A violates the beta constraint. However,
-            8 observations are insufficient for reliable estimates.
-          </p>
-        </div>
-      )}
-    </InteractiveFrame>
-  );
-}
-
-// ===================== Round tracker =====================
-const ROUND_LABELS = [
-  { n: 1, label: "Data" },
-  { n: 2, label: "Return/Vol" },
-  { n: 3, label: "Correlation" },
-  { n: 4, label: "Portfolios" },
-  { n: 5, label: "Beta" },
-  { n: 6, label: "Stress" },
-  { n: 7, label: "Evidence" },
-  { n: 8, label: "Memo" },
-];
-
-function RoundTabs({
-  round,
-  setRound,
-  completed,
-  maxUnlocked,
-}: {
-  round: number;
-  setRound: (n: number) => void;
-  completed: Set<number>;
-  maxUnlocked: number;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {ROUND_LABELS.map((r) => {
-        const isDone = completed.has(r.n);
-        const isLocked = r.n > maxUnlocked;
-        return (
-          <button
-            key={r.n}
-            type="button"
-            disabled={isLocked}
-            onClick={() => !isLocked && setRound(r.n)}
-            className={cn(
-              "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-amber/50",
-              isDone &&
-                "border-accent-green/40 bg-accent-green/10 text-accent-green",
-              round === r.n &&
-                !isDone &&
-                "border-accent-amber/40 bg-accent-amber/10 text-accent-amber",
-              !isDone &&
-                r.n !== round &&
-                !isLocked &&
-                "border-white/15 text-slate-300 hover:border-white/30",
-              isLocked && "cursor-not-allowed border-white/5 text-slate-600",
-            )}
-          >
-            <span className="font-sans">
-              {isDone ? "✓" : isLocked ? "🔒" : r.n}
-            </span>
-            {r.label}
-          </button>
-        );
-      })}
+      <label className="block">
+        <span className={prompt}>Share in VXUS · {weight}%</span>
+        <input type="range" min={0} max={100} step={5} value={weight}
+          aria-label="Share in VXUS" aria-valuetext={weight + " percent"}
+          onChange={event => setWeight(Number(event.target.value))}
+          className="block h-11 w-full accent-[var(--brass)]" />
+      </label>
+      <p className="tabular-nums">VTI {(100 - weight) / 2}% · VOO {(100 - weight) / 2}% · VXUS {weight}%</p>
+      <table className="w-full text-right text-[13px] leading-5 tabular-nums sm:text-[15px]">
+        <caption className="pb-3 text-left">2025 results · A holds 0% VXUS and B holds 30%</caption>
+        <thead><tr>
+          {["Measure", "A", "B", "Yours"].map((name, i) =>
+            <th key={name} className={i ? "font-medium" : "text-left font-medium"} scope="col">{name}</th>)}
+        </tr></thead>
+        <tbody>
+          {measures.map(([label, measure]) => (
+            <tr key={label} className="border-t border-[var(--ops-divider)]">
+              <th className="py-3 text-left font-normal" scope="row">{label}</th>
+              <td>{measure(a)}</td><td>{measure(b)}</td><td className="text-[var(--brass)]">{measure(trial)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p aria-live="polite">
+        At {weight}% VXUS, monthly volatility was {pct(volatility(trial))}.
+        Your mix {volatility(trial) < volatility(a) && beta(trial) < beta(a) ? "reduced both measures" : "matched both measures"} compared with A in 2025.
+      </p>
     </div>
   );
 }
 
-// ===================== Rounds container =====================
-function PortfolioRiskLab() {
-  const reduce = useReducedMotion();
-  const [round, setRound] = useState(1);
-  const [completed, setCompleted] = useState<Set<number>>(new Set());
-
-  const complete = useCallback((r: number) => {
-    setCompleted((prev) => {
-      const next = new Set(prev);
-      next.add(r);
-      if (r < 8 && !next.has(r + 1)) setRound(r + 1);
-      return next;
-    });
-  }, []);
-
-  const maxUnlocked = Math.max(
-    1,
-    ...Array.from(completed)
-      .map((r) => r + 1)
-      .filter((r) => r <= 8),
-  );
-
-  return (
-    <div className="space-y-6">
-      <RoundTabs
-        round={round}
-        setRound={setRound}
-        completed={completed}
-        maxUnlocked={maxUnlocked}
-      />
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={round}
-          initial={reduce ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          {round === 1 && (
-            <Round1DataInspection onComplete={() => complete(1)} />
-          )}
-          {round === 2 && <Round2ReturnVol onComplete={() => complete(2)} />}
-          {round === 3 && <Round3Correlation onComplete={() => complete(3)} />}
-          {round === 4 && (
-            <Round4PortfolioCompare onComplete={() => complete(4)} />
-          )}
-          {round === 5 && <Round5Beta onComplete={() => complete(5)} />}
-          {round === 6 && <Round6Stress onComplete={() => complete(6)} />}
-          {round === 7 && <Round7Evidence onComplete={() => complete(7)} />}
-          {round === 8 && <Round8Memo onComplete={() => complete(8)} />}
-        </motion.div>
-      </AnimatePresence>
-    </div>
-  );
-}
-
-// ===================== Module 5 synthesis =====================
-const SYNTHESIS_CHAIN = [
+const questions: MasteryQuestion[] = [
   {
-    step: "Total return",
-    note: "Cash distribution + price change over a period.",
+    id: "m1", type: "single", prompt: "Which measure captures the rate that compounds to the 2025 result?",
+    choices: [{ id: "a", label: "Arithmetic monthly mean" }, { id: "b", label: "Geometric monthly mean" }, { id: "c", label: "Beta" }],
+    correctId: "b", hint: "The geometric mean multiplies monthly growth factors and takes the twelfth root.",
   },
   {
-    step: "Expected return",
-    note: "Probability-weighted average of possible future returns.",
+    id: "m2", type: "single", prompt: "Which fund moved almost in lockstep with VTI during 2025?",
+    choices: [{ id: "a", label: "VXUS" }, { id: "b", label: "Both equally" }, { id: "c", label: "VOO" }],
+    correctId: "c", hint: "VOO’s correlation with VTI was close to one.",
   },
   {
-    step: "Arithmetic vs geometric",
-    note: "Arithmetic averages returns; geometric compounds them. Volatility widens the gap.",
+    id: "m3", type: "single", prompt: "How sensitive was portfolio B to VTI in 2025?",
+    choices: [{ id: "a", label: "Beta near 0.78" }, { id: "b", label: "Beta near 0.31" }, { id: "c", label: "Beta near 0.98" }],
+    correctId: "a", hint: "Use 35% of VTI’s beta, 35% of VOO’s and 30% of VXUS’s.",
   },
   {
-    step: "Volatility",
-    note: "Standard deviation measures dispersion of returns.",
+    id: "m4", type: "single", prompt: "Which mix had both lower monthly volatility and lower beta in 2025?",
+    choices: [{ id: "a", label: "A" }, { id: "b", label: "B" }, { id: "c", label: "They were identical" }],
+    correctId: "b", hint: "B had 2.60% monthly volatility and 0.78 beta. A had 3.23% and 0.98.",
   },
   {
-    step: "Covariance & correlation",
-    note: "How assets move together — the engine of diversification.",
+    id: "m5", type: "single", prompt: "How much did VXUS contribute to B’s March 2026 return?",
+    choices: [{ id: "a", label: "−2.59 percentage points" }, { id: "b", label: "−8.62 percentage points" }, { id: "c", label: "+0.08 percentage points" }],
+    correctId: "a", hint: "B held 30% in VXUS. Multiply its return of −8.62% by 0.30.",
   },
   {
-    step: "Diversification",
-    note: "Low correlation reduces portfolio variance below the weighted average of variances.",
-  },
-  {
-    step: "Systematic vs idiosyncratic",
-    note: "Market risk cannot be diversified away; firm-specific risk can.",
-  },
-  {
-    step: "Beta",
-    note: "Sensitivity to the market — the systematic-risk measure.",
-  },
-  {
-    step: "Empirical evidence",
-    note: "Real data confirms diversification, co-movement, and unstable estimates.",
-  },
-  {
-    step: "Analyst judgment",
-    note: "Numbers inform but do not replace a defensible recommendation.",
+    id: "m6", type: "single", prompt: "What can you defend after both March declines?",
+    choices: [{ id: "a", label: "A will always lose less." }, { id: "b", label: "A lower beta sets a floor on losses." }, { id: "c", label: "B lost less in March 2025 and more in March 2026." }],
+    correctId: "c", hint: "The two dates show how the same weights can produce different rankings.",
   },
 ];
 
-// ===================== Main lesson =====================
 export default function Lesson5_6() {
   const report = useReportRRComplete("risk-portfolio-risk-lab");
-
+  const [note, setNote] = useState("");
+  const [pick, setPick] = useState("");
+  const firstQuarter = vti.slice(0, 3);
+  const cov = covariance(vti, vxus);
+  const correlationUS = correlation(vti, voo).toFixed(3);
+  const correlationIntl = correlation(vti, vxus).toFixed(3);
+  const marchContribution = march26[2].pct * 0.3;
+  const copy = "Portfolio Risk Lab · 2025 returns and March 2026 replay\n" +
+    "Weights (VTI / VOO / VXUS) · A 50/50/0 · B 35/35/30 · Monthly reset\n" +
+    `2025 volatility · A ${pct(volatility(a))} · B ${pct(volatility(b))}\n` +
+    `2025 beta vs VTI · A ${beta(a).toFixed(2)} · B ${beta(b).toFixed(2)}\n` +
+    `March 2025 · A ${pct(a[2])} · B ${pct(b[2])}\n` +
+    `March 2026 · A ${pct(mix(march26, 0))} · B ${pct(mix(march26, 0.3))}\n\n` +
+    note.trim() + "\n\nSEC Form N-PORT, item B.5\n" +
+    funds.map((f, i) => f.symbol + " · " + f.classId + "\n" +
+      [...new Set(rows.map(row => row[i].report.url))].join("\n")).join("\n");
   return (
     <RRLayout>
-      {/* HERO */}
-      <PVHero
-        index="5.6"
-        eyebrow="Lesson 5.6 · Module 5 — Risk and Return"
-        heading="Portfolio Risk Lab"
-        subheading="Apply the complete Module 5 toolkit — return, volatility, correlation, beta, diversification — to a realistic portfolio decision for Cedar Ridge Education Reserve."
-        bullets={[
-          "Inspect fictional return data",
-          "Calculate return, volatility, correlation, and beta",
-          "Compare two proposed portfolios",
-          "Stress-test idiosyncratic and systematic risks",
-          "Write a defensible analyst recommendation",
-        ]}
-        primaryLabel="Start the Portfolio Risk Lab"
-      />
-
-      {/* CLIENT MANDATE */}
-      <Reveal className="mt-8">
-        <div className="glass-panel p-6 sm:p-7">
-          <div className="ops-eyebrow flex items-center gap-2 text-[11px] text-accent-amber">
-            <span className="h-px w-6 bg-accent-amber/50" />
-            Client mandate
-          </div>
-          <h2 className="ops-display mt-3 text-2xl text-white sm:text-3xl">
-            Cedar Ridge Education Reserve
-          </h2>
-          <p className="ops-body mt-3 text-[15px] leading-7 text-slate-200">
-            Cedar Ridge has asked you to evaluate two proposed portfolios built
-            from three fictional securities. Your recommendation must satisfy the
-            mandate below — the rules Cedar Ridge requires the portfolio to follow —
-            and acknowledge the limits of the evidence.
+      <PVHero index="5.6" eyebrow="Lesson 5.6 · Risk and return" heading="Portfolio Risk Lab"
+        subheading="In March 2025, two big US stock funds each fell more than 5%. Would owning a third fund have helped? Check the returns, then try the same mix a year later."
+        primaryLabel="Compare the returns" />
+      <div className={body} id="lesson-content">
+        <Step n={1} title="What did the funds actually earn?">
+          <p>
+            A ticker is the short code used to trade a fund. Here, VTI tracks the broad US stock market,
+            VOO tracks the S&amp;P 500, and VXUS holds shares outside the US. Each holds a basket of companies.
+            We’ll use VTI as the US benchmark, the yardstick for comparing movements.
           </p>
-          <ul className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {[
-              "Average monthly return ≥ 0.80% in the sample",
-              "Estimated portfolio beta ≤ 1.00",
-              "Avoid excessive concentration",
-              "Prefer meaningful diversification",
-              "Explain limitations of the 8-observation sample",
-            ].map((m) => (
-              <li
-                key={m}
-                className="ops-body flex items-start gap-2.5 text-[15px] text-slate-200"
-              >
-                <span
-                  className="mt-2.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent-amber"
-                  aria-hidden
-                />
-                {m}
-              </li>
+          <p>
+            Each return measures the change in the value of a fund’s holdings per share, called net asset
+            value, with distributions reinvested. A negative number means a loss. Follow any number back to its filing.
+          </p>
+          <Ledger />
+        </Step>
+        <Step n={2} title="What would show up on a statement?">
+          <p>
+            The arithmetic mean is the sum divided by the number of months. For VTI in January through March,
+            (3.10 − 1.91 − 5.88) ÷ 3 gives about {pct(mean(firstQuarter))} per month.
+            Your balance compounds because each month begins where the last one ended.
+            Starting with $100 as a measuring unit gives $100 × 1.03096 × 0.98092 × 0.94116 ≈ ${(100 * growth(firstQuarter)).toFixed(2)}.
+          </p>
+          <p>
+            The geometric mean is the steady monthly rate that gets you to the same ending value.
+            Divide that ending balance by 100, take the cube root and subtract 1. Here that gives {pct(compound(firstQuarter))}.
+          </p>
+          <AnswerInput label="Use the first three rows. What was VOO’s arithmetic mean per month?" answer={mean(voo.slice(0, 3))}
+            tolerance={0.01} hints={["Keep the minus signs for February and March.", "Divide the sum by three."]}
+            solution="(2.78 − 1.31 − 5.64) ÷ 3 ≈ −1.39%." />
+        </Step>
+        <Step n={3} title="Measure the swings">
+          <p>
+            Monthly volatility measures how far individual months spread around the average.
+            For each VTI month, subtract its 2025 mean of {pct(mean(vti))}, then square the difference.
+            January contributes about {((vti[0] - mean(vti)) ** 2).toFixed(2)} squared percentage points.
+            Sum all twelve squares and divide by 11 to estimate sample variance.
+          </p>
+          <AnswerInput label={`VTI’s sample variance was ${covariance(vti, vti).toFixed(2)} in squared percentage points. Take the square root. What was monthly volatility?`}
+            answer={volatility(vti)} tolerance={0.01} hints={["The result is between 3% and 4%.", "Use the square root of 10.80."]}
+            solution={`√10.80 ≈ ${pct(volatility(vti))}.`} />
+        </Step>
+        <Step n={4} title="Does another ticker change the risk?">
+          <p>
+            Covariance measures how two funds move together. For each month, multiply their two deviations
+            from their own means. Sum those products and divide by 11.
+            For VTI and VXUS the result is {cov.toFixed(3)} squared percentage points.
+          </p>
+          <p>
+            Correlation divides covariance by both volatilities to put co-movement on a scale from −1 to +1.
+            Near +1, the returns tend to rise and fall together. VTI and VOO scored {correlationUS}.
+            For VTI and VXUS, {cov.toFixed(3)} ÷ ({volatility(vti).toFixed(3)} × {volatility(vxus).toFixed(3)}) gives about {correlationIntl}.
+          </p>
+          <p>
+            Beta estimates how much a fund’s return tended to move per one percentage point move in VTI,
+            using the slope across these twelve months. Divide covariance with VTI by VTI’s variance.
+            VTI’s own beta is 1. VOO’s is {beta(voo).toFixed(3)}.
+          </p>
+          <AnswerInput unit="" label="Estimate VXUS’s beta against VTI using the figures above." answer={beta(vxus)}
+            tolerance={0.01} hints={["Use the covariance for VTI and VXUS.", "Divide by 10.80."]}
+            solution={`${cov.toFixed(3)} ÷ 10.80 ≈ ${beta(vxus).toFixed(2)}.`} />
+        </Step>
+        <Step n={5} title="Rebuild March 2025">
+          <p>
+            Each fund contributes its weight times its return. Mix A held half in each US fund.
+            Its March return was 0.50 × ({pct(march25[0].pct)}) + 0.50 × ({pct(march25[1].pct)}) ≈ {pct(a[2])}.
+            Mix B used 35% VTI, 35% VOO and 30% VXUS. VXUS gained {pct(march25[2].pct)}.
+          </p>
+          <AnswerInput label="What was B’s March return? Enter a loss with a minus sign." answer={b[2]} tolerance={0.015}
+            hints={["B kept 70% in A and added 30% in VXUS.", "Calculate 0.70 × (−5.76) + 0.30 × 0.25."]}
+            solution={`B returned ${pct(b[2])}. Both US funds fell, so shifting part of the mix outside the US softened that loss.`} />
+        </Step>
+        <Step n={6} title="Move the weight and compare">
+          <p>
+            Your test is to reduce both volatility and beta relative to A during 2025.
+            Portfolio beta is the weighted average of fund betas. For B, 0.35 × 1 + 0.35 × {beta(voo).toFixed(3)} + 0.30 × {beta(vxus).toFixed(3)}
+            {" "}gives {beta(b).toFixed(2)}. For volatility, calculate the standard deviation of the combined monthly returns.
+            That includes how the funds moved together.
+          </p>
+          <Compare />
+        </Step>
+        <Step n={7} title="Try a second bad month">
+          <p>
+            Keep A and B unchanged. March 2026 was outside our twelve-month sample.
+            Which mix do you think lost less that month?
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {["A", "B", "Same loss"].map(option => (
+              <button type="button" key={option} aria-pressed={pick === option} onClick={() => setPick(option)}
+                className="min-h-11 border border-[var(--ops-control-border)] px-5 aria-pressed:bg-[var(--ops-accent-soft)]">{option}</button>
             ))}
-          </ul>
-        </div>
-      </Reveal>
-
-      {/* DATASET */}
-      <Reveal className="mt-10">
-        <SectionHeading
-          index="5.6.1"
-          eyebrow="The data"
-          title="Fictional monthly returns"
-        />
-      </Reveal>
-      <Reveal className="mt-5">
-        <Panel>
-          <p className="ops-body text-[15px] leading-7 text-slate-200">
-            Three fictional companies plus a market index, observed over eight
-            months. All figures are illustrative.
-          </p>
-          <div className="mt-5">
-            <ReturnTable />
           </div>
-          <p className="ops-muted mt-3 text-[12px]">
-            Fictional monthly returns created for the OPS Portfolio Risk Lab.
-          </p>
-
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <DefinitionCard term="Atlas Consumer">
-              Stable, mature consumer business. Lower volatility, cyclical but
-              less extreme than Nova.
-            </DefinitionCard>
-            <DefinitionCard term="Nova Technology">
-              Highly cyclical with high operating leverage. The largest swings
-              of the three in both directions.
-            </DefinitionCard>
-            <DefinitionCard term="Meridian Health">
-              Less correlated with Atlas and Nova than they are with each other
-              — the strongest diversifier in the set.
-            </DefinitionCard>
-          </div>
-        </Panel>
-      </Reveal>
-
-      {/* PORTFOLIO RISK LAB — 8 ROUNDS */}
-      <Reveal className="mt-10">
-        <SectionHeading
-          index="5.6.2"
-          eyebrow="The lab"
-          title="Eight-round portfolio investigation"
-        />
-      </Reveal>
-      <Reveal className="mt-5">
-        <p className="ops-body mb-5 text-[15px] leading-7 text-slate-300">
-          Work through the rounds in order. Completing a round unlocks the next.
-        </p>
-        <PortfolioRiskLab />
-      </Reveal>
-
-      {/* MODULE 5 SYNTHESIS */}
-      <Reveal className="mt-12">
-        <SectionHeading
-          index="5.6.3"
-          eyebrow="Module 5 synthesis"
-          title="Connecting the full risk-and-return chain"
-        />
-      </Reveal>
-      <Reveal className="mt-5">
-        <Panel>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {SYNTHESIS_CHAIN.map((c, i) => (
-              <div
-                key={c.step}
-                className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-4"
-              >
-                <span className="mt-0.5 inline-flex h-6 min-w-6 flex-shrink-0 items-center justify-center rounded-md border border-accent-amber/40 bg-accent-amber/10 px-1.5 font-sans text-[12px] text-accent-amber">
-                  {i + 1}
+          <div aria-live="polite">
+            {pick && <div className="space-y-4">
+              <p className={prompt}>
+                {pick === "A" ? "You spotted the reversal." : "The ranking reversed."} A returned {pct(mix(march26, 0))} and B returned {pct(mix(march26, 0.3))}.
+              </p>
+              <p>Open the March 2026 filings for {march26.map(({ pct: value, report }, j) => (
+                <span key={funds[j].symbol}>{j > 0 ? ", " : ""}
+                  <a className={link} href={report.url} target="_blank" rel="noreferrer">{funds[j].symbol} {pct(value)}</a>
                 </span>
-                <div>
-                  <div className="ops-body-strong text-[15px] text-slate-100">
-                    {c.step}
-                  </div>
-                  <div className="ops-body text-[14px] leading-6 text-slate-300">
-                    {c.note}
-                  </div>
-                </div>
-              </div>
-            ))}
+              ))}.</p>
+              <AnswerInput label="How many percentage points of B’s return came from VXUS? Include the sign." unit="" answer={marchContribution}
+                tolerance={0.01} hints={["Use the 30% weight in B.", "Multiply −8.62 by 0.30."]}
+                solution={`0.30 × (${march26[2].pct.toFixed(2)}) ≈ ${marchContribution.toFixed(2)} percentage points.`} />
+              <p>
+                A risk specific to one company is called idiosyncratic risk. Holding many companies can dilute it.
+                Shared market risk is called systematic risk. All three funds fell together this month.
+                The figures tell us how much each contributed, but they cannot identify what caused the declines.
+              </p>
+            </div>}
           </div>
-        </Panel>
-      </Reveal>
-
-      {/* Q&A */}
-      <Reveal className="mt-10">
-        <SectionHeading
-          index="5.6.4"
-          eyebrow="Common questions"
-          title="Frequently asked"
-        />
-      </Reveal>
-      <Reveal className="mt-5 space-y-3">
-        <ExpandableQA question="Why is portfolio risk not just the weighted average of individual risks?">
-          Because assets co-move. Portfolio variance includes every pairwise
-          covariance term, so low (or negative) correlation can pull total risk
-          well below the weighted average of the individual standard deviations.
-        </ExpandableQA>
-        <ExpandableQA question="Is beta the same thing as total risk?">
-          No. Beta measures sensitivity to the market — systematic risk only.
-          Total risk (standard deviation) also includes idiosyncratic risk,
-          which diversification can reduce but the market does not reward.
-        </ExpandableQA>
-        <ExpandableQA question="Why does Meridian diversify the portfolio more than adding Atlas?">
-          Atlas and Nova are almost perfectly correlated (ρ ≈ 0.998), so adding
-          Atlas to a Nova-heavy portfolio adds little diversification.
-          Meridian’s correlation with both is far lower (≈ 0.49–0.51), so it
-          reduces portfolio variance meaningfully.
-        </ExpandableQA>
-      </Reveal>
-
-      {/* MASTERY CHECK */}
-      <Reveal className="mt-12">
-        <MasteryCheck
-          title="Mastery check"
-          passCount={4}
-          onComplete={() => report()}
-          questions={QUESTIONS}
-        />
-      </Reveal>
-
-      {/* SUMMARY */}
-      <Reveal className="mt-12">
-        <LessonSummary
-          points={SUMMARY_POINTS}
-          continueLabel="Continue to Portfolio Theory"
-          continueHref="/lessons/portfolio-weights-returns"
-        />
-      </Reveal>
-
-      {/* SOURCES */}
-      <Reveal className="mt-8">
-        <RRSourcePanel />
-      </Reveal>
+        </Step>
+        <Step n={8} title="Write down what would change your mind">
+          <p>
+            Compare A and B using one measure from 2025 and the second March result. Explain what you would
+            check across a longer stretch of rising and falling markets before relying on one year of data.
+          </p>
+          <label className="block">
+            <span className={prompt}>Your conclusion</span>
+            <textarea className="mt-2 block w-full border border-[var(--ops-control-border)] bg-transparent p-3"
+              rows={4} value={note} onChange={event => setNote(event.target.value)} />
+          </label>
+          <p className="text-[14px]">This note clears when you leave. Download it with the figures and filing links to keep a copy.</p>
+          {note.trim() && <a className={link} href={"data:text/plain;charset=utf-8," + encodeURIComponent(copy)} download="fund-comparison.txt">Download my comparison</a>}
+        </Step>
+      </div>
+      <div className="mt-12">
+        <MasteryCheck title="Mastery check" passCount={4} onComplete={report} questions={questions} />
+      </div>
+      <div className="mt-12">
+        <LessonSummary points={[
+          "Use compounding to connect a return series to an ending balance.",
+          "In 2025, VTI and VOO moved together closely. Mixing them changed monthly volatility only slightly.",
+          "B had lower volatility and lower beta in 2025. It still lost more in March 2026.",
+          "Twelve observations give a fragile estimate. Recheck a different period before drawing a broader conclusion.",
+        ]} continueLabel="Continue to Portfolio Theory" continueHref="/lessons/portfolio-weights-returns" />
+      </div>
+      <div className="mt-8">
+        <RRSourcePanel sources={[
+          "MIT OpenCourseWare, Finance Theory I, Fall 2008, Andrew W. Lo, Lecture 12, Introduction to Risk and Return.",
+          "Vanguard fund filings with the SEC, Form N-PORT, item B.5. Select any monthly fund return above for its source.",
+          "Investing Studio built the two mixes for this exercise. Results reflect the given weights and period only.",
+        ]} />
+      </div>
     </RRLayout>
   );
 }

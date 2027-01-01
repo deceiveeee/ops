@@ -4,12 +4,12 @@ import { useState } from "react";
 import { Feedback, InteractiveFrame, TryItTag } from "./shared";
 
 // Ranks 95–100 of 100 equally likely outcomes, ordered best to worst.
-const losses = [200, 240, 300, 360, 450, 900];
+const losses = [219, 238, 288, 353, 512, 591];
 const worst = losses[losses.length - 1];
 const answers = [
   {
     label: "The most it could lose in a day was $75 million.",
-    feedback: "Larger losses were possible. Look at the $900 loss above, which exceeds both cutoffs.",
+    feedback: "Larger losses were possible. Look at the $591 loss above, which exceeds both cutoffs.",
   },
   {
     label: "Its model gave about a 5% chance of losing more than $75 million in a day.",
@@ -44,8 +44,10 @@ export default function ValueAtRisk() {
           the model puts about 5% of outcomes beyond that cutoff.
         </p>
         <p className="ops-body mt-3 text-[15px] leading-6">
-          Rank 100 equally likely one-day outcomes from the biggest gain to the
-          biggest loss. Here are the six worst in this fictional portfolio.
+          Take the first 100 US trading days of 2025, January 2 to May 28. What would a
+          $10,000 stake in the US stock market have lost on each day? Start each day with
+          the same amount. Rank the days from the biggest gain to the biggest loss.
+          Here are the six worst.
           At 95%, take the 95th outcome. Try 99% and watch the cutoff move.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Confidence level">
@@ -74,14 +76,16 @@ export default function ValueAtRisk() {
                   }} />
                 </div>
                 <span className="mt-1">{95 + i}th</span>
+                <span className="text-[11px]">{["Apr 16","Apr 21","Mar 10","Apr 10","Apr 3","Apr 4"][i]}</span>
                 <span className="mt-1 h-5 font-semibold">{loss === cutoff && "VaR"}</span>
               </li>
             ))}
           </ol>
+          <p className="mt-3 text-sm"><a className="underline underline-offset-4" href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html" target="_blank" rel="noreferrer">Kenneth French Data Library</a> · Daily research factors, October 2026 vintage. Add the risk-free rate to the market excess return for each day. Give every date the same weight.</p>
         </figure>
         <p className="ops-body mt-2 text-[15px] leading-6">
           The worst loss here stays at ${worst} either way. Changing the confidence
-          level changes which loss you report. The portfolio still faces the same risks.
+          level changes which loss you report. On April 4 the market fell 5.91%. Neither cutoff describes how bad that day was.
         </p>
         <fieldset className="mt-5 min-w-0 border-t border-[var(--ops-divider)]">
           <legend className="float-left mb-3 w-full pt-4 text-[15px] leading-6">

@@ -9,62 +9,59 @@ export default function GoodCompanyVsGoodInvestment() {
       {/* Formula */}
       <div className="rounded-2xl border border-accent-cyan/25 bg-white/[0.03] p-5 sm:p-6">
         <div className="font-sans text-[12px] tracking-[0.01em] text-accent-cyan">
-          The surprise formula
+          Compare the results with each company’s forecast
         </div>
         <div className="mt-3 rounded-xl border border-white/10 bg-ink-950/40 px-4 py-4">
           <BlockMath>
-            {String.raw`\text{Surprise} = \text{Actual outcome} - \text{Expected outcome}`}
+            {String.raw`\text{Gap} = \text{Revenue} - \text{Guidance midpoint}`}
           </BlockMath>
         </div>
         <p className="ops-body mt-3 text-[15px] leading-[1.65] text-slate-200">
-          Stock returns depend heavily on results relative to expectations, not merely on whether the
-          result sounds favorable in isolation.
+          Guidance is the range management publishes for the coming quarter. Subtract its midpoint from actual revenue, then divide by that midpoint to compare two companies of different sizes. Each used its own fiscal calendar.
         </p>
       </div>
 
       {/* Two companies */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {/* Company A */}
+        {/* NVIDIA */}
         <div className="rounded-2xl border border-accent-amber/25 bg-accent-amber/[0.04] p-5">
           <div className="font-sans text-[12px] tracking-[0.01em] text-accent-amber">
-            Company A · the faster grower
+            NVIDIA · Q3 FY 2026
           </div>
           <div className="mt-3 space-y-2 text-[14px]">
-            <Row label="Expected earnings growth" value="20%" />
-            <Row label="Market expectation" value="25%" />
-            <Row label="Actual result" value="20%" />
+            <Row label="Year-over-year growth" value="62%" />
+            <Row label="Guidance midpoint" value="$54,000m" />
+            <Row label="Revenue" value="$57,006m" />
             <div className="border-t border-white/10 pt-2">
-              <Row label="Surprise relative to expectations" value="−5%" tone="red" />
+              <Row label="Above midpoint" value="+$3,006m" tone="green" />
             </div>
           </div>
-          <div className="mt-3 rounded-xl border border-accent-red/20 bg-accent-red/[0.05] px-4 py-3">
-            <BlockMath>{String.raw`\text{Surprise}_A = 20\% - 25\% = -5\%`}</BlockMath>
+          <div className="mt-3 rounded-xl border border-accent-cyan/20 bg-accent-cyan/[0.05] px-4 py-3">
+            <BlockMath>{String.raw`3{,}006 / 54{,}000 \approx 5.57\%`}</BlockMath>
           </div>
           <p className="ops-body mt-2 text-[13px] leading-[1.55] text-slate-300">
-            Company A grew 20% — an impressive rate. But the market expected 25%. The disappointment
-            relative to expectations may pressure the stock.
+            <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Announces-Financial-Results-for-Second-Quarter-Fiscal-2026/">August 27 outlook ↗</a> · <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2026/default.aspx">November 19 results ↗</a><br />The August forecast allowed 2% either side of its midpoint. Sales for the quarter ended October 26, 2025 exceeded even the top of the range.
           </p>
         </div>
 
-        {/* Company B */}
+        {/* AMD */}
         <div className="rounded-2xl border border-accent-green/25 bg-accent-green/[0.04] p-5">
           <div className="font-sans text-[12px] tracking-[0.01em] text-accent-green">
-            Company B · the positive surprise
+            AMD · Q3 2025
           </div>
           <div className="mt-3 space-y-2 text-[14px]">
-            <Row label="Expected earnings growth" value="5%" />
-            <Row label="Market expectation" value="0%" />
-            <Row label="Actual result" value="5%" />
+            <Row label="Year-over-year growth" value="36%" />
+            <Row label="Guidance midpoint" value="$8,700m" />
+            <Row label="Revenue" value="$9,246m" />
             <div className="border-t border-white/10 pt-2">
-              <Row label="Surprise relative to expectations" value="+5%" tone="green" />
+              <Row label="Above midpoint" value="+$546m" tone="green" />
             </div>
           </div>
           <div className="mt-3 rounded-xl border border-accent-green/20 bg-accent-green/[0.05] px-4 py-3">
-            <BlockMath>{String.raw`\text{Surprise}_B = 5\% - 0\% = +5\%`}</BlockMath>
+            <BlockMath>{String.raw`546 / 8{,}700 \approx 6.28\%`}</BlockMath>
           </div>
           <p className="ops-body mt-2 text-[13px] leading-[1.55] text-slate-300">
-            Company B grew only 5% — slower than A. But the market expected nothing. The positive
-            surprise may lift the stock.
+            <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://ir.amd.com/news-events/press-releases/detail/1257/amd-reports-second-quarter-2025-financial-results">August 5 outlook ↗</a> · <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://ir.amd.com/news-events/press-releases/detail/1265/amd-reports-third-quarter-2025-financial-results">November 4 results ↗</a><br />AMD forecast $8.4 billion to $9 billion. Revenue in the quarter ended September 27, 2025 cleared the top by $246 million.
           </p>
         </div>
       </div>
@@ -72,12 +69,10 @@ export default function GoodCompanyVsGoodInvestment() {
       {/* Key insight */}
       <div className="rounded-2xl border border-accent-amber/30 bg-gradient-to-br from-accent-amber/[0.08] via-white/[0.03] to-transparent p-5 sm:p-6">
         <p className="ops-body text-[17px] leading-[1.5] text-white">
-          A good company can be a poor investment if the price assumes even better performance.
+          NVIDIA grew faster. AMD beat its own midpoint by a larger percentage. Which stock did better?
         </p>
         <p className="ops-body mt-3 text-[15px] leading-[1.65] text-slate-200">
-          Analyzing the company is insufficient. The investor must also analyze what the price appears
-          to assume. Company A is the better business; Company B produced the better investment result
-          — because the surprise was positive.
+          You still need stock prices over the same dates and any dividends. To explain a price move, look for evidence of what investors expected just before the news. An August forecast from management leaves room for investors to change their minds by November.
         </p>
       </div>
     </div>
@@ -87,9 +82,9 @@ export default function GoodCompanyVsGoodInvestment() {
 function Row({ label, value, tone = "neutral" }: { label: string; value: string; tone?: "neutral" | "red" | "green" }) {
   const text = tone === "red" ? "text-accent-red" : tone === "green" ? "text-accent-green" : "text-white";
   return (
-    <div className="flex items-baseline justify-between">
+    <div className="flex items-baseline justify-between gap-2">
       <span className="text-slate-300">{label}</span>
-      <span className={cn("font-sans tabular-nums", text)}>{value}</span>
+      <span className={cn("font-sans tabular-nums whitespace-nowrap", text)}>{value}</span>
     </div>
   );
 }

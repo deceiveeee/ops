@@ -12,6 +12,7 @@ type Comparable = {
   name: string;
   business: string;
   beta: number;
+  source: string;
   concentration: string;
   cyclicality: string;
   geography: string;
@@ -24,64 +25,41 @@ type Comparable = {
 const RF = 4;
 const MRP = 6;
 
-// Context: a diversified industrial company is evaluating a publishing / information-services project.
-// The relevant pure play is a company whose value comes primarily from that same activity.
+// The companies are real. The four illustrative betas are scenario inputs only.
 const COMPS: Comparable[] = [
   {
-    key: "a",
-    name: "Company A · Pure-play publisher",
-    business: "Publishing, data, and information services — the same activity as the proposed project.",
-    beta: 1.1,
-    concentration: "100% publishing and information",
-    cyclicality: "Moderate — recurring subscriptions dampen cyclicality",
-    geography: "Same region as the project",
-    leverage: "Moderate, similar to the project's planned structure",
-    size: "Mid-cap, comparable to the project's scale",
-    fit: "best",
-    reasoning:
-      "Company A is concentrated entirely in the same business activity. Its beta reflects the systematic risk of publishing and information services — exactly the risk the project carries. It is the most informative comparable, though still imperfect: its exact product mix, growth stage, and competitive position differ from the project.",
+    key: "a", name: "Chipotle Mexican Grill", beta: 1.1, fit: "best",
+    source: "https://www.sec.gov/Archives/edgar/data/1058090/000105809025000014/cmg-20241231.htm",
+    business: "Operates fast-casual restaurants serving customizable meals.",
+    concentration: "One main restaurant concept", cyclicality: "Compare customer traffic when budgets tighten.",
+    geography: "Primarily US", leverage: "Count leases as well as loans.", size: "304 company-owned openings in 2024",
+    reasoning: "Chipotle also runs its own kitchens and pays for ingredients, labor and occupancy. Its much larger footprint and different menu could change how costs and demand respond to a downturn.",
   },
   {
-    key: "b",
-    name: "Company B · Diversified media conglomerate",
-    business: "Publishing plus broadcasting, film, and theme parks.",
-    beta: 1.0,
-    concentration: "~30% publishing, the rest unrelated divisions",
-    cyclicality: "Mixed — advertising-sensitive divisions are highly cyclical",
-    geography: "Global, including faster-growing emerging markets",
-    leverage: "Higher leverage than the project",
-    size: "Large-cap",
-    fit: "partial",
-    reasoning:
-      "Company B contains a publishing division, but its beta blends several unrelated businesses. The blended beta reflects broadcasting, film, and theme parks as much as publishing — activities the project will not undertake. It is less informative than a focused comparable.",
+    key: "b", name: "McDonald’s", beta: 1.0, fit: "partial",
+    source: "https://www.sec.gov/Archives/edgar/data/63908/000006390825000012/mcd-20241231.htm",
+    business: "Operates restaurants and collects fees from franchisees.",
+    concentration: "About 95% franchised at year-end 2024", cyclicality: "Check how fees respond to lower sales.",
+    geography: "More than 100 countries", leverage: "Compare rent commitments and incoming franchise rents.",
+    size: "43,477 restaurants at year-end 2024",
+    reasoning: "The same customers might buy lunch at either chain. But a franchisee pays many of the costs that CAVA bears directly. Check the shares of sales and fees before transferring a risk estimate.",
   },
   {
-    key: "c",
-    name: "Company C · Advertising agency",
-    business: "Advertising and marketing services — media-adjacent but a different activity.",
-    beta: 1.5,
-    concentration: "100% advertising services",
-    cyclicality: "Highly cyclical — advertising spending falls sharply in recessions",
-    geography: "Global",
-    leverage: "Low",
-    size: "Mid-cap",
-    fit: "weak",
-    reasoning:
-      "Company C is focused, but on a different activity. Advertising agencies are far more cyclical than subscription-based publishing. Using its beta would import systematic risk that the project does not actually carry.",
+    key: "c", name: "Ruth’s Hospitality · before acquisition", beta: 1.5, fit: "weak",
+    source: "https://www.sec.gov/Archives/edgar/data/940944/000119312523133302/d280583dex991.htm",
+    business: "Fine dining at Ruth’s Chris Steak House.",
+    concentration: "Steakhouses", cyclicality: "Test whether guests cut out special dinners sooner than routine lunches.",
+    geography: "International", leverage: "Separate company costs from franchisee costs.",
+    size: "154 locations at the May 2023 announcement",
+    reasoning: "The occasions, service model and spending per visit differ. Darden acquired the company in 2023. Historical information is available, but there is no separate current share price for this business.",
   },
   {
-    key: "d",
-    name: "Company D · Parent company itself",
-    business: "The diversified industrial company evaluating the project.",
-    beta: 0.8,
-    concentration: "Industrial manufacturing, energy, and defense",
-    cyclicality: "Industrial-cycle exposure",
-    geography: "Global",
-    leverage: "Moderate",
-    size: "Large-cap",
-    fit: "weak",
-    reasoning:
-      "The parent company's beta reflects its existing industrial businesses, not publishing. Using it assumes the new activity carries the same systematic risk as the company's legacy operations — precisely the assumption the project-specific rate is meant to test.",
+    key: "d", name: "Apple", beta: 0.8, fit: "weak",
+    source: "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+    business: "Devices, software and services.",
+    concentration: "Consumer technology", cyclicality: "Check the timing of device upgrades.",
+    geography: "Global", leverage: "Review borrowing and supplier commitments.", size: "Global distribution",
+    reasoning: "Opening a retail store does not make a hardware maker a close match. Customers can delay replacing a phone. Product cycles and service renewals affect cash flows differently from lunch traffic.",
   },
 ];
 
@@ -106,9 +84,10 @@ export default function PurePlayComparableSelector() {
           The analytical problem
         </div>
         <p className="ops-body mt-3 text-[16px] leading-[1.65] text-slate-100">
-          A diversified industrial company is evaluating a new{" "}
-          <span className="text-white">publishing and information-services</span> project. Which
-          publicly traded company provides the most relevant evidence for the project&apos;s
+          <a className="underline" href="https://www.sec.gov/Archives/edgar/data/1639438/000162828025007882/cava-20241229.htm" target="_blank" rel="noreferrer">CAVA</a> operated 367 fast-casual restaurants at the end of fiscal 2024.
+          To assess opening another US location, which business would you study first?
+          Read the operating evidence. All betas, the 4% base rate and the 6% market premium are practice inputs.
+          Compare them to see why the choice matters for the project’s
         </p>
         <div className="mt-3">
           <InlineMath>{String.raw`\beta_{\text{project}}`}</InlineMath>
@@ -132,7 +111,7 @@ export default function PurePlayComparableSelector() {
             <div className="flex items-center justify-between gap-2">
               <span className="font-display text-[15px] font-medium text-white">{c.name}</span>
               <span className={cn("font-sans text-[11px]", selected === c.key ? fitTone[c.fit].text : "text-slate-400")}>
-                β = {c.beta}
+                Test β = {c.beta}
               </span>
             </div>
             <p className="ops-body mt-2 text-[13px] leading-[1.55] text-slate-300">{c.business}</p>
@@ -165,11 +144,12 @@ export default function PurePlayComparableSelector() {
               <Detail label="Geography" value={comp.geography} />
               <Detail label="Leverage" value={comp.leverage} />
               <Detail label="Size" value={comp.size} />
-              <Detail label="Beta" value={`${comp.beta}`} />
+              <Detail label="Practice beta" value={`${comp.beta}`} />
             </div>
 
             <p className="ops-body mt-4 text-[15px] leading-[1.7] text-slate-100">
-              {comp.reasoning}
+              {comp.reasoning}{" "}
+              <a className="underline" href={comp.source} target="_blank" rel="noreferrer">Read the company disclosure ↗</a>
             </p>
 
             {comp.fit === "best" && (

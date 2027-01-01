@@ -151,6 +151,17 @@ describe("evaluateEdgeLicense", () => {
     expect(codes(result.unmet)).toContain("net-edge-not-positive");
   });
 
+  it.each([0, -5, NaN, Infinity])("blocks an invalid active percentage %s", (allocationPct) => {
+    const result = evaluateEdgeLicense(validProposal({ allocationPct }), validContext());
+    expect(result.licensed).toBe(false);
+    expect(codes(result.unmet)).toContain("invalid-allocation");
+  });
+
+  it.each([NaN, Infinity])("blocks non-finite gross claims %s", (grossEdgePct) => {
+    const result = evaluateEdgeLicense(validProposal({ grossEdgePct }), validContext());
+    expect(result.licensed).toBe(false);
+  });
+
   it("blocks a sleeve larger than mission 5's ceiling", () => {
     const result = evaluateEdgeLicense(
       validProposal({ allocationPct: 20 }),

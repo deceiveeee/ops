@@ -30,7 +30,7 @@ export default function CAPMSourcePanel({
       </ul>
       <p className="ops-muted mt-4 text-[12px]">
         Lesson content is adapted from MIT 15.401 Lectures 15–17 for educational use.
-        Examples use illustrative figures, not current market estimates.
+        The historical estimates use dated samples. Practice inputs are separate from those observations.
       </p>
     </aside>
   );

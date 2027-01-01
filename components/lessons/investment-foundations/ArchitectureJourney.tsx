@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useIFProgress, type ArchitectureDecision } from "@/lib/if-progress";
 import Button from "@/components/ui/Button";
+import StrategyChaser from "./StrategyChaser";
 import {
   evaluateEdgeLicense,
   type EdgeProposal,
@@ -111,25 +112,30 @@ const requiredReturn = (beta: number) =>
 
 const pct = (value: number, digits = 1) => `${value.toFixed(digits)}%`;
 
+function practicePercent(raw: string) {
+  const value = Number(raw);
+  return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw.trim()) && Number.isFinite(value * 100)
+    ? value
+    : null;
+}
+
+function localDay() {
+  const d = new Date();
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+}
+
 const QUARTILES = [
   { id: "first", label: "Top quartile again — the record says it is a good fund" },
   { id: "spread", label: "Any of the four, at about 25% each" },
   { id: "fourth", label: "Bottom quartile — good runs mean-revert" },
 ] as const;
 
-/**
- * Something to actually test.
- *
- * The learner needs a claim in front of them before they can decompose one. A
- * learner arriving from mission 7 has their own candidate; everyone else gets
- * this. It is written as a story on purpose — pulling the structure out of it is
- * the exercise, so it must not arrive pre-sorted into the fields.
- */
+/** The dated corporate action is evidence. The four-point hurdle is a test input. */
 const PRACTICE_CLAIM = {
-  title: "The spin-off stub",
+  title: "Would an index fund have to sell GE HealthCare?",
   body:
-    "When a large company spins off a smaller division, the new shares land in the accounts of funds that never chose them. An index fund tracking the parent's index usually cannot hold the spin-off, so it sells — quickly, and at whatever price it gets, because matching the index matters more to it than the price of one small holding. That forced selling normally finishes within a few months, and analysts start publishing on the new company within a year or so. A friend tells you these spin-offs beat the market by about four points in the year after they list, and suggests you put a fifth of your portfolio into them.",
-  note: "A fictional OPS practice case. It is not a recommendation, and the four points is your friend's claim — not a finding.",
+    "When a company spins off a business, its shareholders receive shares of the new company. GE distributed one GE HealthCare share for every three GE shares. S&P announced that GE HealthCare would enter the S&P 500 on January 4, 2023, its first trading day. Would a fund tracking that index have to sell simply because the shares came from a spin-off?",
+  note: "Test a narrower idea. Could selling by funds that cannot keep a new stock depress its price? Try four percentage points above a benchmark over one year as a target. The notices below establish the event, not that return.",
 };
 
 const TRANSFER_VERDICTS = [
@@ -139,7 +145,7 @@ const TRANSFER_VERDICTS = [
     correct: true,
   },
   { id: "small", label: "Enable it, but at a small weight" },
-  { id: "enable", label: "Enable it — the record is strong and the manager is candid" },
+  { id: "enable", label: "Enable it because one fund led the others" },
 ] as const;
 
 export default function ArchitectureJourney() {
@@ -196,15 +202,22 @@ export default function ArchitectureJourney() {
   const [saved, setSaved] = useState(false);
 
   /** The learner's own drag from mission 8, or the source's 1% if they have none yet. */
-  const frictionPct = frictionBudget.estimatedAnnualDrag
+  const frictionSaved = Boolean(frictionBudget.updatedAt);
+  const frictionPct = frictionSaved && Number.isFinite(frictionBudget.estimatedAnnualDrag)
     ? frictionBudget.estimatedAnnualDrag * 100
     : MODEL_CLAIM.sourceCosts;
-  const frictionSaved = Boolean(frictionBudget.updatedAt);
+  const today = localDay();
 
   // The model claim, charged for risk and then for this learner's own friction.
   const modelRequired = requiredReturn(MODEL_CLAIM.beta);
   const modelAfterCosts = MODEL_CLAIM.gross - frictionPct;
-  const modelAlpha = modelAfterCosts - modelRequired;
+  const modelAlpha = Number((modelAfterCosts - modelRequired).toFixed(6));
+  const assessment = modelAlpha < 0
+    ? "Under this model it beat the market and destroyed value after accounting for risk and costs."
+    : modelAlpha > 0
+      ? "The strategy earned more than its risk required after costs."
+      : "After costs, the return exactly matched what its risk required.";
+  const alphaDigits = Math.abs(modelAlpha) > 0 && Math.abs(modelAlpha) < 0.05 ? 4 : 1;
 
   const context: InheritedContext = useMemo(
     () => ({
@@ -242,11 +255,11 @@ export default function ArchitectureJourney() {
       capability,
       falsifiableClaim: claim,
       disconfirming,
-      grossEdgePct: Number(grossEdge) || 0,
+      grossEdgePct: practicePercent(grossEdge) ?? 0,
       durabilityRisk: durability,
       thesisBreak,
       reviewDate,
-      allocationPct: Number(allocation) || 0,
+      allocationPct: practicePercent(allocation) ?? 0,
     }),
     [
       coreBenchmark,
@@ -281,7 +294,7 @@ export default function ArchitectureJourney() {
       kind: "text",
       label: "Which specific corner of the market is priced wrongly?",
       help: "Name the group of companies and the moment. “Shares are sometimes cheap” is too broad to test.",
-      example: "Small companies in the first year after they are spun off from a larger parent.",
+      example: "Newly separated companies excluded from the index their parent belongs to.",
       value: pocket,
       set: setPocket,
     },
@@ -291,7 +304,7 @@ export default function ArchitectureJourney() {
       label: "Who is selling too cheaply, and why do they do it?",
       help: "Somebody has to be on the other side. If you cannot name them, there is no mispricing to collect.",
       example:
-        "Index funds holding the parent. The spin-off is not in their index, so they must sell it whatever the price.",
+        "Check the fund rules. GE HealthCare entered the S&P 500, so exclusion would not explain selling by S&P 500 funds.",
       value: whoIsWrong,
       set: setWhoIsWrong,
     },
@@ -301,7 +314,7 @@ export default function ArchitectureJourney() {
       label: "What pushes the price back up, and how long does that take?",
       help: "A price that is low and stays low forever pays you nothing.",
       example:
-        "The forced selling runs out after a few months, and analysts begin covering the company within about a year.",
+        "If a sale deadline pushed the price down, check whether that discount closes in the following year.",
       value: mechanism,
       set: setMechanism,
     },
@@ -311,7 +324,7 @@ export default function ArchitectureJourney() {
       label: "Why could you act on this when most people do not?",
       help: "Be honest. “I read a lot” is not a capability; being able to wait when others cannot is.",
       example:
-        "Spin-offs are announced publicly months ahead, and I can hold for a year without needing the money.",
+        "I can check each index notice before trading and leave the money invested for a year.",
       value: capability,
       set: setCapability,
     },
@@ -320,7 +333,7 @@ export default function ArchitectureJourney() {
       kind: "text",
       label: "Write the claim as something a person could check.",
       help: "Put a number and a period on it, so a year from now you could say plainly whether it held.",
-      example: "Spin-offs beat the world index by four points over the twelve months after they list.",
+      example: "I will test whether excluded US spin-offs beat the S&P 500 total return by four percentage points before costs over twelve months.",
       value: claim,
       set: setClaim,
     },
@@ -329,7 +342,7 @@ export default function ArchitectureJourney() {
       kind: "text",
       label: "What result would show you were wrong?",
       help: "Decide this now. A claim with no way of losing is a belief, not a test.",
-      example: "Two years of spin-offs failing to beat the index after my costs.",
+      example: "The group falls short of the four-point target after twelve months, even before costs.",
       value: disconfirming,
       set: setDisconfirming,
     },
@@ -337,7 +350,7 @@ export default function ArchitectureJourney() {
       id: "edge-gross",
       kind: "number",
       label: "How many points a year above the benchmark?",
-      help: "Before costs. The claim above says four.",
+      help: "Enter a target before costs. Try four and check what remains after your costs.",
       value: grossEdge,
       set: setGrossEdge,
       // The consequence belongs beside the input that causes it.
@@ -357,7 +370,7 @@ export default function ArchitectureJourney() {
       label: "What happens to this once other people know about it?",
       help: "An edge that is easy to copy gets crowded, and the discount you were collecting disappears.",
       example:
-        "More funds run this each year, so the forced-selling discount is smaller than it used to be.",
+        "If more buyers step in during the selling window, the discount could shrink.",
       value: durability,
       set: setDurability,
     },
@@ -367,7 +380,7 @@ export default function ArchitectureJourney() {
       label: "What would make you close this slice?",
       help: "Not the same as being wrong once. Name the result that ends it.",
       example:
-        "Index funds change their rules and stop dumping spin-offs, so the forced selling never happens.",
+        "I would stop if fund disclosures showed that the expected selling never happened.",
       value: thesisBreak,
       set: setThesisBreak,
     },
@@ -385,9 +398,10 @@ export default function ArchitectureJourney() {
   const onVerdictStep = questionIndex >= questions.length;
 
   const decisionReady =
-    mode === "passive-only"
-      ? coreExposure.trim().length > 2 && coreBenchmark.trim().length > 2 && Boolean(reviewDate)
-      : mode === "active-sleeve" && licence.licensed && coreExposure.trim().length > 2;
+    coreExposure.trim().length > 2 &&
+    coreBenchmark.trim().length > 2 &&
+    reviewDate >= today &&
+    (mode === "passive-only" || (mode === "active-sleeve" && licence.licensed));
 
   const saveDecision = (onComplete: () => void) => {
     const next: ArchitectureDecision = {
@@ -569,14 +583,15 @@ export default function ArchitectureJourney() {
                     />
                     <Metric
                       label="Alpha"
-                      value={pct(modelAlpha)}
+                      value={pct(modelAlpha, alphaDigits)}
                       tone={modelAlpha < 0 ? "red" : "green"}
                     />
                   </div>
                   <Feedback status={verdict === "depends" ? "correct" : "incorrect"}>
-                    {verdict === "depends"
-                      ? `Correct, and the answer is no. At a beta of ${MODEL_CLAIM.beta} the strategy had to earn ${pct(modelRequired)} just to justify its risk. After your own ${pct(frictionPct)} friction it kept ${pct(modelAfterCosts)}. Alpha is ${pct(modelAlpha)} — it beat the market and destroyed value. Note this is a joint result: it also depends on the CAPM being the right risk model.`
-                      : `Neither. The strategy had to clear ${pct(modelRequired)} to justify a beta of ${MODEL_CLAIM.beta}, and after your ${pct(frictionPct)} friction it kept only ${pct(modelAfterCosts)}. That is ${pct(modelAlpha)} of alpha — beating the index is not the same as adding value.`}
+                    {verdict === "depends" ? "Correct. " : "Check both risk and costs. "}
+                    At a beta of {MODEL_CLAIM.beta}, the model requires {pct(modelRequired)}.
+                    After costs of {pct(frictionPct, alphaDigits)} the strategy kept {pct(modelAfterCosts, alphaDigits)}.
+                    Alpha is {pct(modelAlpha, alphaDigits)}. {assessment} This conclusion depends on the risk model.
                   </Feedback>
                 </>
               )}
@@ -693,11 +708,16 @@ export default function ArchitectureJourney() {
                 An unfamiliar proposal · no hints
               </h3>
               <p className="ops-body mt-2 text-[15px] text-slate-300">
-                A manager has beaten her benchmark in six of the last seven years, by an
-                average of 3.1 points a year before fees. She explains that she buys
-                high-quality companies when they are unfashionable and waits. Her fund runs a
-                1.4% fee, turns over its portfolio twice a year, and has grown from $80m to
-                $9bn. She is candid that the last two years were her hardest.
+                In August 2025 Vanguard’s international stock fund (VXUS) returned 4.18%.
+                Its broad US stock fund (VTI) returned 2.28%. These US dollar returns include
+                reinvested distributions. Does that one-month lead justify shifting money to
+                whichever region just won?
+              </p>
+              <p className="mt-3 text-[13px] leading-6">
+                SEC fund reports, item B.5{" · "}
+                <a className="underline" href="https://www.sec.gov/Archives/edgar/data/736054/000073605425000149/primary_doc.xml" target="_blank" rel="noopener noreferrer">VXUS</a>
+                {" · "}
+                <a className="underline" href="https://www.sec.gov/Archives/edgar/data/36405/000003640525000235/primary_doc.xml" target="_blank" rel="noopener noreferrer">VTI</a>
               </p>
             </Panel>
 
@@ -725,8 +745,8 @@ export default function ArchitectureJourney() {
                 <>
                   <Feedback status={transferVerdict === "disable" ? "correct" : "incorrect"}>
                     {transferVerdict === "disable"
-                      ? "Correct. The record is a streak, not a mechanism: nothing here says which pocket is mispriced, who is wrong, or what corrects it. 3.1 points gross against a 1.4% fee and twice-yearly turnover leaves very little, and growing from $80m to $9bn is exactly the capacity problem that closes this kind of edge. Being candid is a virtue, not evidence."
-                      : "Not yet. Count what is actually here: a record, a story, and a fee. There is no named mispricing, no party on the wrong side, no correction mechanism, and no falsifiable claim. A 3.1-point gross edge against a 1.4% fee and twice-yearly turnover may not survive at all, and the growth from $80m to $9bn attacks the edge directly through capacity."}
+                      ? "Correct. VXUS led VTI by about 1.90 percentage points in August. That tells you who won a single month. You still need a reason the lead should persist, a fair comparison over many months and a result after costs."
+                      : "The returns cover different regions and just one month. Look for a reason the winner should keep winning, then compare a repeatable switching rule with holding the same funds through many months."}
                   </Feedback>
                   <div className="mt-5">
                     <TextField
@@ -749,6 +769,14 @@ export default function ArchitectureJourney() {
                 </>
               )}
             </InteractiveFrame>
+            {transferVerdict && (
+              <details>
+                <summary className="cursor-pointer py-3 underline underline-offset-4">
+                  Replay three months with the actual fund returns
+                </summary>
+                <StrategyChaser />
+              </details>
+            )}
           </div>
         );
 
@@ -812,10 +840,12 @@ export default function ArchitectureJourney() {
                   <input
                     id="passive-review"
                     type="date"
+                    min={today}
                     value={reviewDate}
                     onChange={(event) => setReviewDate(event.target.value)}
                     className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.03] px-4 py-3 text-[15px] text-white outline-none focus:border-accent-amber/50 sm:max-w-xs"
                   />
+                  {reviewDate && reviewDate < today && <p role="alert">Choose today or a later date.</p>}
                 </div>
               )}
 
@@ -908,6 +938,11 @@ function ClaimStrip({
         {PRACTICE_CLAIM.body}
       </p>
       <p className="ops-body mt-2 text-[13px] text-slate-400">{PRACTICE_CLAIM.note}</p>
+      <p className="mt-2 text-[13px] leading-6">
+        <a className="underline" href="https://www.ge.com/news/press-releases/ge-board-of-directors-approves-separation-of-ge-healthcare" target="_blank" rel="noopener noreferrer">GE distribution terms</a>
+        {" · "}
+        <a className="underline" href="https://press.spglobal.com/2022-12-28-GE-HealthCare-Technologies-Set-to-Join-S-P-500-Vornado-Realty-Trust-to-Join-S-P-MidCap-400-RXO-to-Join-S-P-SmallCap-600" target="_blank" rel="noopener noreferrer">S&amp;P index notice</a>
+      </p>
     </details>
   );
 }
@@ -930,7 +965,10 @@ function QuestionStep({
   onBack?: () => void;
   onNext: () => void;
 }) {
-  const answered = question.value.trim().length > 0;
+  const number = practicePercent(question.value);
+  const invalid = question.kind === "number" && (number === null || (question.id === "edge-allocation" && number <= 0));
+  const past = question.kind === "date" && question.value < localDay();
+  const answered = question.value.trim().length > 0 && !invalid && !past;
 
   return (
     <InteractiveFrame>
@@ -968,11 +1006,17 @@ function QuestionStep({
         <input
           id={question.id}
           type="date"
+          min={localDay()}
           value={question.value}
           onChange={(event) => question.set(event.target.value)}
           className="mt-3 w-full max-w-xs rounded-xl border border-white/15 bg-white/[0.03] px-4 py-2.5 text-[15px] text-white outline-none focus:border-accent-amber/50"
         />
       )}
+
+      {question.value.trim() && invalid && <p role="alert">
+        {question.id === "edge-allocation" ? "Enter a percentage above zero, or continue with a passive core only." : "Enter a finite percentage using digits and a decimal point."}
+      </p>}
+      {question.value && past && <p role="alert">Choose today or a later date.</p>}
 
       {question.example && (
         <p className="ops-body mt-2 text-[13px] text-slate-500">

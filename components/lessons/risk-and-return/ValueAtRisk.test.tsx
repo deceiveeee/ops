@@ -9,15 +9,15 @@ it("moves the cutoff while keeping all six one-day losses fixed", () => {
   const low = levels.getByRole("button", { name: "95%" });
   const high = levels.getByRole("button", { name: "99%" });
   expect(low).toHaveAttribute("aria-pressed", "true");
-  expect(screen.getByText(/One-day VaR at 95% is \$200/).parentElement).toHaveTextContent("5 of 100");
+  expect(screen.getByText(/One-day VaR at 95% is \$219/).parentElement).toHaveTextContent("5 of 100");
   expect(tail.getAllByRole("listitem")[0]).toHaveTextContent("VaR");
   fireEvent.click(high);
   expect(high).toHaveAttribute("aria-pressed", "true");
   expect(low).toHaveAttribute("aria-pressed", "false");
-  expect(screen.getByText(/One-day VaR at 99% is \$450/).parentElement).toHaveTextContent("1 of 100");
+  expect(screen.getByText(/One-day VaR at 99% is \$512/).parentElement).toHaveTextContent("1 of 100");
   expect(tail.getAllByRole("listitem")[4]).toHaveTextContent("VaR");
   expect(tail.getAllByText(/^\$\d+$/).map((node) => node.textContent))
-    .toEqual(["$200", "$240", "$300", "$360", "$450", "$900"]);
+    .toEqual(["$219", "$238", "$288", "$353", "$512", "$591"]);
   fireEvent.click(low);
   expect(tail.getAllByRole("listitem")[0]).toHaveTextContent("VaR");
 });

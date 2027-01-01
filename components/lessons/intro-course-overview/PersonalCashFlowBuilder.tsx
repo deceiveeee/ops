@@ -68,11 +68,9 @@ export default function PersonalCashFlowBuilder({
   const done = Object.keys(picks).length === STEPS.length;
 
   const choose = (key: string, val: string) => {
-    setPicks((prev) => {
-      const next = { ...prev, [key]: val };
-      if (Object.keys(next).length === STEPS.length) onComplete?.();
-      return next;
-    });
+    const next = { ...picks, [key]: val };
+    setPicks(next);
+    if (!done && Object.keys(next).length === STEPS.length) onComplete?.();
   };
 
   return (

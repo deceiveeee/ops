@@ -15,42 +15,18 @@ type Phase = {
 };
 
 const PHASES: Phase[] = [
-  { id: "stable", label: "Stable operations", detail: "Mature, low-leverage consumer-staples business.", tone: "green" },
-  { id: "acq", label: "Acquisition-driven expansion", detail: "Rapidly integrating cyclical targets; rising operating leverage.", tone: "amber" },
-  { id: "cyc", label: "Highly leveraged cyclical operations", detail: "Debt-financed capital-intensive cycle business.", tone: "red" },
+  { id: "first", label: "2016–2020", detail: "60 earlier months. Only the ten-year estimate includes them.", tone: "green" },
+  { id: "middle", label: "2021–2023", detail: "36 months shared by the five- and ten-year estimates.", tone: "amber" },
+  { id: "last", label: "2024–2025", detail: "The last 24 months appear in all three estimates.", tone: "cyan" },
 ];
 
 const WINDOWS: { id: WindowId; label: string; years: string; beta: number; se: number; r2: number; phases: string[]; note: string }[] = [
-  {
-    id: "ten",
-    label: "Full 10-year sample",
-    years: "Years 1–10",
-    beta: 0.95,
-    se: 0.14,
-    r2: 0.41,
-    phases: ["stable", "acq", "cyc"],
-    note: "Blends three very different business phases into a single average. Statistically long, but economically mixed.",
-  },
-  {
-    id: "five",
-    label: "Recent 5-year sample",
-    years: "Years 6–10",
-    beta: 1.35,
-    se: 0.19,
-    r2: 0.34,
-    phases: ["acq", "cyc"],
-    note: "Reflects the more recent, more cyclical and more leveraged business. Higher beta, somewhat noisier.",
-  },
-  {
-    id: "two",
-    label: "Recent 2-year sample",
-    years: "Years 9–10",
-    beta: 1.62,
-    se: 0.31,
-    r2: 0.28,
-    note: "Captures the current highly leveraged cyclical operations most clearly, but the short sample makes the estimate imprecise.",
-    phases: ["cyc"],
-  },
+  { id: "ten", label: "Full 10-year sample", years: "2016–2025", beta: 1.1015, se: 0.0472, r2: 0.8219,
+    phases: ["first", "middle", "last"], note: "In these 120 months, a one-point change in the market’s excess return went with a 1.10-point change in tech’s excess return on average." },
+  { id: "five", label: "Recent 5-year sample", years: "2021–2025", beta: 1.1902, se: 0.073, r2: 0.8207,
+    phases: ["middle", "last"], note: "Drop the first 60 months. The slope rises, but look at how much the uncertainty ranges overlap." },
+  { id: "two", label: "Recent 2-year sample", years: "2024–2025", beta: 1.2546, se: 0.1626, r2: 0.7301,
+    phases: ["last"], note: "With only 24 observations the standard error more than triples compared with the full sample. A higher estimate alone is weak evidence of a change." },
 ];
 
 const TONE_TEXT: Record<string, string> = {
@@ -102,11 +78,11 @@ export default function BetaWindowExplorer() {
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-white/12 bg-white/[0.03] p-5">
-        <div className="font-sans text-[12px] tracking-[0.01em] text-accent-cyan">Company · Helix Industries (fictional)</div>
+        <div className="font-sans text-[12px] tracking-[0.01em] text-accent-cyan">US technology stocks · 2016–2025</div>
         <p className="mt-2 text-[15px] leading-[1.6] text-slate-300">
-          Over ten years Helix moved through three phases: stable operations, acquisition-driven
-          expansion, and highly leveraged cyclical operations. The window you choose changes both the
-          beta estimate and its uncertainty.
+          Would you use the last two years or a full decade to estimate how technology stocks move with the market?
+          Each estimate uses monthly returns above the risk-free rate for the value-weighted HiTec portfolio
+          and the US market. <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html" className="underline" target="_blank" rel="noreferrer">Kenneth French Data Library</a> · 10 Industry Portfolios and Research Factors, October 2026.
         </p>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {PHASES.map((p) => (
@@ -181,9 +157,7 @@ export default function BetaWindowExplorer() {
 
       <Feedback status="info">
         Which estimate is most relevant for a forward-looking CAPM analysis? There is no single automatic
-        answer. Recent data may reflect the current business better, but short samples are noisier. The
-        estimate should reflect the company&apos;s current business and capital structure, not just the
-        longest available history.
+        answer. Short windows give recent months more weight but fewer data points. Even the longest sample represents a changing mix of technology stocks.
       </Feedback>
     </div>
   );

@@ -52,7 +52,7 @@ export default function TextbookVsInvestorReality() {
       <div className="rounded-2xl border border-accent-amber/25 bg-accent-amber/[0.05] p-5 sm:p-6">
         <p className="ops-body text-[17px] leading-[1.65] text-slate-100">
           Public companies rarely provide investors with a document labeled
-          <span className="text-white"> &ldquo;Project A: cost, future cash flows, beta, and NPV.&rdquo;</span>{" "}
+          <span className="text-white"> &ldquo;Opening cost, future cash flows, beta and NPV.&rdquo;</span>{" "}
           Investors reconstruct major corporate investments from filings, earnings calls,
           investor presentations, transaction announcements, and later operating results.
         </p>

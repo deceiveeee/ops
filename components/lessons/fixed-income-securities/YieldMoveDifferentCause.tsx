@@ -40,11 +40,10 @@ export default function YieldMoveDifferentCause() {
   return (
     <div className="space-y-6">
       <DefinitionCard term="Same move, different meaning">
-        When a Treasury yield and a corporate yield both rise by{" "}
-        <span className="text-slate-50">1%</span>, the number is identical.
-        The economic story is not. A Treasury move is mostly about rates,
-        inflation, and liquidity. A corporate move can also carry credit risk,
-        a market risk premium, and issuer-specific fear.
+        On May 5, 2025, Apple priced a ten-year bond to yield 4.834%.
+        The benchmark Treasury yielded 4.334%. Find both numbers in the{" "}
+        <a target="_blank" rel="noreferrer" className="underline underline-offset-4" href="https://www.sec.gov/Archives/edgar/data/320193/000114036125017410/ny20048442x2_fwp.htm">2035 notes section of Apple’s pricing sheet</a>.
+        That gap of 0.50 percentage points equals 50 basis points.
       </DefinitionCard>
 
       <InteractiveFrame>
@@ -61,11 +60,11 @@ export default function YieldMoveDifferentCause() {
         </div>
 
         <h4 className="ops-interactive-title mt-4 text-2xl text-white">
-          Both yields rose 1%. Why?
+          What if both yields rose one percentage point?
         </h4>
         <p className="ops-body mt-3 text-[15px] leading-7 text-slate-200">
-          The two bonds sit side by side. Each shows the same +1% yield move.
-          Toggle between them to see which causes could be behind the move.
+          Start with the actual yields and apply the same increase to each as a stress test.
+          Tap each bond to compare possible causes. The second yields are model inputs.
         </p>
 
         {/* Two bond cards */}
@@ -75,7 +74,7 @@ export default function YieldMoveDifferentCause() {
             active={active === "treasury"}
             onSelect={() => setActive("treasury")}
             title="U.S. Treasury"
-            sub="Risk-free benchmark"
+            sub="4.334% → 5.334%"
             tone="green"
             reduce={reduce}
           />
@@ -83,8 +82,8 @@ export default function YieldMoveDifferentCause() {
             id="corporate"
             active={active === "corporate"}
             onSelect={() => setActive("corporate")}
-            title="Corporate bond"
-            sub="XYZ Industries · 10yr"
+            title="Apple · 2035 notes"
+            sub="4.834% → 5.834%"
             tone="amber"
             reduce={reduce}
           />
@@ -96,7 +95,7 @@ export default function YieldMoveDifferentCause() {
             <thead>
               <tr className="border-b border-white/10">
                 <th className="ops-caption px-3 py-2.5 text-[11px] text-slate-400">
-                  Possible driver of the +1% move
+                  What could move the yield?
                 </th>
                 <th className="ops-caption px-3 py-2.5 text-center text-[11px] text-slate-400">
                   Treasury
@@ -157,10 +156,7 @@ export default function YieldMoveDifferentCause() {
                 </span>
               </p>
               <p className="ops-body mt-2 text-[15px] leading-7 text-slate-200">
-                For the Treasury, the +1% is largely about rates, inflation, and
-                liquidity. For the corporate, that same +1% may also embed credit
-                risk and investor fear about the issuer — even though the headline
-                number looks identical.
+                The gap stays at 50 basis points. A change in general interest rates could move both bonds together. To test a change in how investors view Apple’s credit, compare its yield with the Treasury’s on both dates.
               </p>
             </motion.div>
           )}
@@ -212,7 +208,7 @@ function BondCard({
               : "border-white/10 text-slate-500",
           )}
         >
-          +1.00%
+          +1 point
         </motion.span>
       </div>
       <div className="mt-2 font-sans text-[18px] text-white">{title}</div>

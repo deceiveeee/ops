@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import { useState } from "react";
 import ModuleIntroLayout from "./ModuleIntroLayout";
@@ -113,7 +114,8 @@ export default function Lesson2() {
           </Panel>
         </Reveal>
         <Reveal delay={0.05} className="mt-6">
-          <AccountingConsole onComplete={() => mark(3)} />
+          <FieldCase name="books" />
+      <AccountingConsole onComplete={() => mark(3)} />
         </Reveal>
       </div>
 

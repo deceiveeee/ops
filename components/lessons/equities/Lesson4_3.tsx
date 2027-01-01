@@ -342,8 +342,13 @@ export default function Lesson4_3() {
         <SectionHeading
           index="3.5"
           eyebrow="Section 5"
-          title="A full worked example"
+          title="How far can a dividend alone take you?"
         />
+      </Reveal>
+      <Reveal className="mt-5">
+        <Panel>
+          <p className="ops-body text-[16px] text-slate-200"><a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm">Meta’s dividend record ↗</a> shows $2 per share in 2024. Use that as the last annual payment. Model 4% annual growth forever at a 10% required return. The result prices only that dividend stream. How much would you miss if a company also returned cash through buybacks?</p>
+        </Panel>
       </Reveal>
       <Reveal className="mt-5">
         <FormulaExplainer
@@ -353,7 +358,7 @@ export default function Lesson4_3() {
           meaning="Given D₀ = $2, g = 4%, r = 10%. First compute D₁, then plug into the model."
           substitution={String.raw`D_1 = \$2 \times (1.04) = \$2.08, \quad P_0 = \frac{\$2.08}{0.10 - 0.04} = \frac{\$2.08}{0.06}`}
           result="P₀ = $34.67"
-          interpretation="A stock that just paid a $2 dividend, growing at 4% per year, with a 10% required return, is worth $34.67 per share."
+          interpretation="The model gives $34.67. Its first forecast dividend was $2.08. Meta paid $2.10 in 2025. Check the difference before extrapolating one year indefinitely."
         />
       </Reveal>
 

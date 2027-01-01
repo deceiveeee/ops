@@ -220,15 +220,20 @@ export default function Lesson4_2() {
         <SectionHeading
           index="2.2"
           eyebrow="Section 2"
-          title="A numerical example"
+          title="What would you pay for a year of cash flows?"
         />
+      </Reveal>
+      <Reveal className="mt-5">
+        <Panel>
+          <p className="ops-body text-[16px] text-slate-200">When Meta <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/Archives/edgar/data/1326801/000132680124000012/meta-20231231.htm">announced its first dividend ↗</a> in February 2024, the quarterly amount was $0.50 per share. That gives $2 a year at the same rate. Try that dividend in a one-year model. Treat the four payments as one year-end sum. We choose $108 as the resale input to isolate the arithmetic. It is a practice setting, separate from Meta’s market price.</p>
+        </Panel>
       </Reveal>
       <Reveal className="mt-5">
         <FormulaExplainer
           label="Worked example"
           tone="green"
           formula={String.raw`P_0 = \frac{E[D_1 + P_1]}{1+r}`}
-          meaning="Plug in the expected dividend, expected resale price, and required return."
+          meaning="Start with the $2 annual dividend. Set the resale price to $108 and the required return to 10%. Adjust both later in the lab."
           substitution={String.raw`P_0 = \frac{\$2 + \$108}{1.10} = \frac{\$110}{1.10}`}
           result="P₀ = $100"
           interpretation="At $100, the expected return exactly equals the 10% required return. You can verify: ($2 + $108 − $100) / $100 = 10%."

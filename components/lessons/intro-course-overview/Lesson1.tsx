@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import { useState } from "react";
 import ModuleIntroLayout from "./ModuleIntroLayout";
@@ -204,7 +205,8 @@ export default function Lesson1() {
           </div>
         </Reveal>
         <Reveal delay={0.05} className="mt-6">
-          <ValuationManagementDecisionEngine onComplete={() => mark(2)} />
+          <FieldCase name="redeem" />
+      <ValuationManagementDecisionEngine onComplete={() => mark(2)} />
         </Reveal>
       </div>
 

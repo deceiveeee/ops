@@ -396,20 +396,18 @@ export default function Lesson4_4() {
         <SectionHeading
           index="4.5"
           eyebrow="Section 5"
-          title="A full worked example"
+          title="Build a dividend schedule from Apple’s announcement"
         />
       </Reveal>
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            Suppose <InlineMath>{String.raw`D_0 = \$1`}</InlineMath>, dividends
+            Apple <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://www.apple.com/newsroom/2024/05/apple-reports-second-quarter-results/">declared $0.25 per share ↗</a> in May 2024. Multiply that quarterly amount by four for a starting annual rate of $1. In this stress test, assume dividends
             grow at <InlineMath>{String.raw`g_H = 6\%`}</InlineMath> for{" "}
             <InlineMath>{String.raw`N = 7`}</InlineMath> years, then stabilize
             at <InlineMath>{String.raw`g_S = 0\%`}</InlineMath> thereafter, and
-            the cost of equity is{" "}
-            <InlineMath>{String.raw`r = 20\%`}</InlineMath>. We build the
-            dividend table, compute the terminal value, and sum the present
-            values.
+            we deliberately test a high required return of{" "}
+            <InlineMath>{String.raw`r = 20\%`}</InlineMath>. These are model choices. The calculation covers cash dividends only. Apple also authorized additional share repurchases that quarter.
           </p>
         </Panel>
       </Reveal>

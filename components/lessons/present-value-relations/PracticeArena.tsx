@@ -251,11 +251,11 @@ function TimelineSprint({ onMastered }: { onMastered: () => void }) {
 
 function NPVQuickMatch({ onMastered }: { onMastered: () => void }) {
   const projects = useMemo(
-    () => [
-      { id: "p1", name: "Project Atlas", npv: -84000 },
-      { id: "p2", name: "Project Beacon", npv: 31500 },
-      { id: "p3", name: "Project Cipher", npv: -2100 },
-    ],
+    () => [150000, 250000, 200000].map((cash, i) => ({
+      id: "p" + (i + 1),
+      name: money(cash) + " each year",
+      npv: Math.round(cash * (1 - 1.1 ** -10) / 0.1 - 1300000),
+    })),
     [],
   );
   const [picked, setPicked] = useState<string | null>(null);
@@ -266,7 +266,9 @@ function NPVQuickMatch({ onMastered }: { onMastered: () => void }) {
   return (
     <div className="mt-5">
       <p className="ops-body text-[15px] leading-7 text-slate-200">
-        Which project should the firm accept? Pick the one with positive NPV.
+        <a href="https://www.sec.gov/Archives/edgar/data/1058090/000105809025000014/cmg-20241231.htm" className="underline underline-offset-4" target="_blank" rel="noreferrer">Chipotle’s 2024 annual report</a>{" "}
+        puts average development and construction costs near $1.3 million per opening after landlord payments.
+        Test three possible cash flows against that cost. Assume ten equal year-end payments, a 10% required return and no resale value. Which scenario produces a positive NPV?
       </p>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {projects.map((p) => (
@@ -314,7 +316,7 @@ function NPVQuickMatch({ onMastered }: { onMastered: () => void }) {
       {checked && (
         <Feedback status={correct ? "correct" : "incorrect"}>
           {correct
-            ? "Correct. Beacon has the only positive NPV. A positive-NPV project creates value; a negative one destroys it."
+            ? "At $250,000 a year, the payments are worth about $1.536 million today. That clears the opening cost by roughly $236,000. The cash flows are modeling inputs."
             : "Reconsider. Accept when NPV > 0 — the present value of benefits exceeds the present value of costs."}
         </Feedback>
       )}

@@ -781,7 +781,7 @@ export default function Lesson5_4() {
               <thead>
                 <tr className="border-b border-white/15 text-left">
                   <th className="px-3 py-2 text-[12px] font-medium tracking-[0.01em] text-slate-400">
-                    Stock
+                    Industry
                   </th>
                   <th className="px-3 py-2 text-[12px] font-medium tracking-[0.01em] text-slate-400">
                     σ_i
@@ -796,37 +796,37 @@ export default function Lesson5_4() {
               </thead>
               <tbody className="text-slate-200">
                 <tr className="border-b border-white/10">
-                  <td className="px-3 py-2">Stock A</td>
-                  <td className="px-3 py-2 font-sans">30%</td>
-                  <td className="px-3 py-2 font-sans">0.20</td>
+                  <td className="px-3 py-2">Utilities</td>
+                  <td className="px-3 py-2 font-sans">14.62%</td>
+                  <td className="px-3 py-2 font-sans">0.564</td>
                   <td className="px-3 py-2 font-sans text-accent-amber">
-                    0.40
+                    0.52
                   </td>
                 </tr>
                 <tr className="border-b border-white/10">
-                  <td className="px-3 py-2">Stock B</td>
-                  <td className="px-3 py-2 font-sans">20%</td>
-                  <td className="px-3 py-2 font-sans">0.90</td>
+                  <td className="px-3 py-2">Technology</td>
+                  <td className="px-3 py-2 font-sans">19.13%</td>
+                  <td className="px-3 py-2 font-sans">0.907</td>
                   <td className="px-3 py-2 font-sans text-accent-amber">
-                    1.20
+                    1.10
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p className="mt-2 text-[13px] text-slate-500">
-            Market volatility σ_M = 15% assumed for illustration.
+            Market volatility was 15.74% annualized. These estimates use monthly excess returns of value-weighted US industry portfolios and the US market from January 2016 through December 2025. <a className="underline" href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html" target="_blank" rel="noreferrer">Kenneth French Data Library</a> · October 2026 release.
           </p>
           <div className="mt-4">
             <AnswerInput
-              label="Stock C: σ_i = 25%, ρ = 0.60, σ_M = 15%. What is beta?"
-              answer={1.0}
+              label="Consumer durables · σ_i = 40.20%, ρ = 0.696, σ_M = 15.74%. What is beta?"
+              answer={1.78}
               tolerance={0.03}
               unit=""
               decimals={2}
               hints={[
-                "β = ρ × (σ_i / σ_M) = 0.60 × (25 / 15).",
-                "0.60 × 1.667 = 1.00.",
+                "β = ρ × (σ_i / σ_M) = 0.696 × (40.20 / 15.74).",
+                "0.696 × 2.554 ≈ 1.78.",
               ]}
               solution="Beta combines correlation with the volatility ratio."
               ariaLabel="Beta from correlation and volatilities"

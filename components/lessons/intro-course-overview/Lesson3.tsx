@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import { useState } from "react";
 import ModuleIntroLayout from "./ModuleIntroLayout";
@@ -50,7 +51,8 @@ export default function Lesson3() {
       </div>
 
       <Reveal className="mt-10">
-        <LessonSummary
+        <FieldCase name="membership" />
+      <LessonSummary
           subtitle="Corporations and households use similar financial logic, but with different objectives."
           topics={["Corporate", "Personal", "Objectives"]}
         />

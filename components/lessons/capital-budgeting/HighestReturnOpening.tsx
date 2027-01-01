@@ -16,17 +16,18 @@ export default function HighestReturnOpening() {
   const [pick, setPick] = useState<Choice | null>(null);
   const [revealed, setRevealed] = useState(false);
 
-  const npvA = 1.3 / 1.1 - 1;
-  const npvB = 120 / 1.1 - 100;
+  const npvA = 1.69 / 1.1 - 1.3;
+  const npvB = 156 / 1.1 - 130;
   const higherReturn = "A";
   const higherNPV = "B";
 
   return (
     <div className="space-y-6">
+      <p className="ops-body leading-7"><a className="underline" target="_blank" rel="noreferrer" href="https://www.sec.gov/Archives/edgar/data/1058090/000105809025000014/cmg-20241231.htm">Chipotle’s 2024 annual report</a> puts average opening costs near $1.3M after landlord payments. Compare that amount with 100 times the cost for a larger rollout. Assume one year, a 10% required return and a final cash payment including resale. All payoffs in these tests are Investing Studio assumptions.</p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {([
-          { id: "A" as Choice, name: "Project A", cost: "$1M", payoff: "$1.30M", tone: "cyan" as const },
-          { id: "B" as Choice, name: "Project B", cost: "$100M", payoff: "$120M", tone: "amber" as const },
+          { id: "A" as Choice, name: "One site", cost: "$1.3M", payoff: "$1.69M", tone: "cyan" as const },
+          { id: "B" as Choice, name: "Full rollout", cost: "$130M", payoff: "$156M", tone: "amber" as const },
         ]).map((p) => (
           <button
             key={p.id}
@@ -69,24 +70,24 @@ export default function HighestReturnOpening() {
           <motion.div initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="rounded-2xl border border-accent-cyan/25 bg-accent-cyan/[0.04] p-5">
-                <div className="font-sans text-[12px] tracking-[0.01em] text-accent-cyan">Project A</div>
+                <div className="font-sans text-[12px] tracking-[0.01em] text-accent-cyan">One site</div>
                 <div className="mt-3 rounded-xl border border-white/10 bg-ink-950/40 px-4 py-3">
-                  <BlockMath>{String.raw`NPV_A = \frac{\$1.30}{1.10} - 1 \approx \$${fmt(npvA)}\,\text{M}`}</BlockMath>
+                  <BlockMath>{String.raw`NPV_{1} = \frac{\$1.69}{1.10} - 1.3 \approx \$${fmt(npvA)}\,\text{M}`}</BlockMath>
                 </div>
                 <div className="mt-2 text-[13px] text-slate-300">IRR: <span className="font-sans text-accent-cyan">30%</span> · Required: 10%</div>
               </div>
               <div className="rounded-2xl border border-accent-amber/25 bg-accent-amber/[0.04] p-5">
-                <div className="font-sans text-[12px] tracking-[0.01em] text-accent-amber">Project B</div>
+                <div className="font-sans text-[12px] tracking-[0.01em] text-accent-amber">Full rollout</div>
                 <div className="mt-3 rounded-xl border border-white/10 bg-ink-950/40 px-4 py-3">
-                  <BlockMath>{String.raw`NPV_B = \frac{\$120}{1.10} - 100 \approx \$${fmt(npvB)}\,\text{M}`}</BlockMath>
+                  <BlockMath>{String.raw`NPV_{100} = \frac{\$156}{1.10} - 130 \approx \$${fmt(npvB)}\,\text{M}`}</BlockMath>
                 </div>
                 <div className="mt-2 text-[13px] text-slate-300">IRR: <span className="font-sans text-accent-amber">20%</span> · Required: 10%</div>
               </div>
             </div>
             <div className="rounded-2xl border border-accent-amber/30 bg-gradient-to-br from-accent-amber/[0.08] via-white/[0.03] to-transparent p-5 sm:p-6">
               <p className="ops-body text-[17px] leading-[1.55] text-white">
-                Project A has the higher percentage return. Project B creates far more total value.
-                If the company can choose only one, Project B is the economically superior choice.
+                One site has the higher percentage return. Full rollout creates far more total value.
+                If the company can choose only one, Full rollout is the economically superior choice.
               </p>
               <p className="ops-body mt-2 text-[15px] leading-[1.65] text-slate-200">
                 A return percentage measures efficiency relative to capital invested. It does not

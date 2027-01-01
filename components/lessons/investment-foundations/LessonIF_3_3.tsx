@@ -11,8 +11,8 @@ export default function LessonIF_3_3() {
       <EquityRiskLessonHero
         number="3.3"
         title="What Beta Measures"
-        intro="Build CAPM, test beta against positive and negative market moves, and inspect the uncertainty inside a historical regression estimate."
-        mission="Interpret beta as estimated market exposure for a diversified investor without confusing it with total risk or investment quality."
+        intro="When the market rises 4%, how much of a move would Amgen’s historical beta imply?"
+        mission="Test several market moves and find out how much confidence to place in one estimate."
         action="Build CAPM"
         minutes="22–25 minutes"
         artifact="Qualified Beta Reading"

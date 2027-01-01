@@ -43,14 +43,14 @@ const SOURCES = [
 const QUESTIONS: MasteryQuestion[] = [
   {
     id: "q1", type: "single",
-    prompt: "A technology-focused fund returned 18% while the S&P 500 returned 12%. A comparable technology index returned 21%. Did the manager add value relative to an appropriate benchmark?",
+    prompt: "In August 2025 VXUS returned 4.18% and VTI returned 2.28%. How would you check whether VXUS tracked its market well?",
     choices: [
-      { id: "a", label: "No — the fund underperformed the appropriate benchmark by 3 percentage points before fees. The comparison to the S&P 500 was misleading because the fund's risk profile is different." },
-      { id: "b", label: "Yes — 18% is greater than 12%, so the manager added 6 percentage points." },
-      { id: "c", label: "Cannot be determined without knowing the manager's education." },
+      { id: "a", label: "Compare VXUS to its international benchmark over the same dates, in the same currency, including dividends." },
+      { id: "b", label: "Give the manager credit for the entire 1.90-point gap over the US fund." },
+      { id: "c", label: "Use the highest-returning index you can find." },
     ],
     correctId: "a",
-    hint: "The benchmark must match the strategy's opportunity set and risk. A tech fund should be compared to a tech index, not the broad market.",
+    hint: "A benchmark should reflect the stocks the fund aims to hold.",
   },
   {
     id: "q2", type: "single",
@@ -150,7 +150,7 @@ export default function Lesson9_2() {
       <CentralQuestion />
 
       {/* 1. OPENING */}
-      <ConceptSection index="9.2.1" eyebrow="Section 1 · Did the manager add value?" title="The fund advertisement problem" intro={<>A fund returned 18%. The S&P 500 returned 12%. Did the manager add 6 percentage points of value? The answer depends on context the advertisement does not provide.</>}>
+      <ConceptSection index="9.2.1" eyebrow="Section 1 · Did the manager add value?" title="Two funds, one month" intro={<>Open both SEC reports and check the August return before judging the gap.</>}>
         <Reveal><InteractiveFrame><FundAdvertisementOpening /></InteractiveFrame></Reveal>
       </ConceptSection>
 

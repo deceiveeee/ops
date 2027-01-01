@@ -26,8 +26,8 @@ const STEPS = [
     label: "Benchmark",
     title: "Use beta 1 as the market benchmark",
     guide:
-      "Beta measures market exposure for a diversified investor. Beta 1 matches the market benchmark; 1.20 indicates 20% greater market sensitivity.",
-    instruction: "Test at least three positive and negative market moves.",
+      "Beta measures market exposure for a diversified investor. Beta 1 matches the market benchmark. A beta of 0.75 implies 25% less sensitivity to market moves.",
+    instruction: "Try three market moves, including one gain and one loss.",
     next: "Estimate beta",
   },
   {
@@ -87,7 +87,7 @@ const CAPM_INPUTS = [
   {
     id: "beta",
     label: "Beta",
-    value: "1.20",
+    value: "0.75",
     definition: "The stock's estimated exposure to broad market risk for a diversified investor.",
   },
   {
@@ -121,8 +121,7 @@ function CAPMBuilderScene({ onComplete }: EquityRiskSceneProps) {
         </p>
       </RiskPanel>
       <RiskPrompt>
-        Inspect every input in this OPS teaching case, then build Northstar’s
-        required return. These inputs are illustrative, not current market data.
+        Use biotech company Amgen’s historical beta of 0.75 from <a href="https://pages.stern.nyu.edu/~adamodar/pdfiles/invphilslides/session3.pdf#page=7" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Damodaran’s 2005–07 example</a>. We set the risk-free rate at 4% and the extra return for market risk at 5% for practice. These assumptions are independent of the historical sample.
       </RiskPrompt>
       <div className="mt-5 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <RiskPanel>
@@ -150,9 +149,9 @@ function CAPMBuilderScene({ onComplete }: EquityRiskSceneProps) {
             ))}
           </div>
           <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-center">
-            <div className="text-sm text-slate-400">Required return = 4% + 1.20 × 5%</div>
+            <div className="text-sm text-slate-400">Required return = 4% + 0.75 × 5%</div>
             <div className="mt-2 text-4xl font-semibold tabular-nums text-accent-amber">
-              {calculated ? "10.0%" : "?"}
+              {calculated ? "7.75%" : "?"}
             </div>
           </div>
           <button
@@ -172,8 +171,7 @@ function CAPMBuilderScene({ onComplete }: EquityRiskSceneProps) {
       </div>
       {calculated && (
         <RiskFeedback correct>
-          4% + 1.20 × 5% = 10%. CAPM maps market exposure to a required
-          return; it does not promise that the realized return will be 10%.
+          4% + 0.75 × 5% = 7.75%. That is the required return under these assumptions. The return investors actually earn can differ.
         </RiskFeedback>
       )}
     </div>
@@ -192,7 +190,7 @@ function BetaBenchmarkScene({ onComplete }: EquityRiskSceneProps) {
     setTested(next);
     if (next.length >= 3) onComplete();
   };
-  const response = move * 1.2;
+  const response = move * 0.75;
   return (
     <div>
       <RiskPanel className="border-accent-cyan/20 bg-accent-cyan/[0.035]">
@@ -212,9 +210,7 @@ function BetaBenchmarkScene({ onComplete }: EquityRiskSceneProps) {
         </div>
       </RiskPanel>
       <RiskPrompt>
-        Northstar has an illustrative beta of 1.20. Test at least three market
-        moves. This simplified response isolates market exposure; actual returns
-        also include company-specific events and estimation error.
+        Test at least three moves using Amgen’s historical beta of 0.75. This calculation isolates the contribution of a market move. Company news and estimation error can change the realized return.
       </RiskPrompt>
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {MARKET_MOVES.map((value) => (
@@ -235,8 +231,8 @@ function BetaBenchmarkScene({ onComplete }: EquityRiskSceneProps) {
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
         <RiskMetric label="Market move" value={`${move > 0 ? "+" : ""}${move}%`} tone={move < 0 ? "red" : move > 0 ? "green" : "default"} />
-        <div className="text-center text-xl text-accent-amber">× 1.20 →</div>
-        <RiskMetric label="Illustrative stock response" value={`${response > 0 ? "+" : ""}${response.toFixed(0)}%`} tone={response < 0 ? "red" : response > 0 ? "green" : "default"} />
+        <div className="text-center text-xl text-accent-amber">× 0.75 →</div>
+        <RiskMetric label="Illustrative stock response" value={`${response > 0 ? "+" : ""}${response.toFixed(2)}%`} tone={response < 0 ? "red" : response > 0 ? "green" : "default"} />
       </div>
       <div className="mt-3 text-xs text-slate-500">{tested.length} of 3 required moves tested</div>
     </div>
@@ -254,7 +250,7 @@ const ESTIMATION_CHOICES = [
     id: "frequency",
     label: "Return frequency",
     value: "Weekly",
-    note: "The source chart uses weekly observations. The narration's monthly wording conflicts with the slide; the slide controls.",
+    note: "The chart uses weekly observations. Changing to monthly returns would give fewer observations over the same period.",
   },
   {
     id: "period",
@@ -264,10 +260,6 @@ const ESTIMATION_CHOICES = [
   },
 ] as const;
 
-const SCATTER = [
-  [42, 110], [70, 95], [98, 122], [126, 83], [151, 96], [178, 64],
-  [205, 78], [230, 52], [259, 68], [287, 39], [319, 55], [348, 28],
-] as const;
 
 function RegressionScene({ onComplete }: EquityRiskSceneProps) {
   const [opened, setOpened] = useState<string[]>([]);
@@ -289,20 +281,18 @@ function RegressionScene({ onComplete }: EquityRiskSceneProps) {
         </p>
       </RiskPanel>
       <RiskPrompt>
-        Inspect the three estimation choices attached to the source’s historical
-        Amgen regression. The chart below is an original OPS reconstruction.
+        Inspect the three choices in <a href="https://pages.stern.nyu.edu/~adamodar/pdfiles/invphilslides/session3.pdf#page=7" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">the historical Amgen regression</a>. The line shows the effect of beta alone. Every additional percentage point of market return adds 0.75 percentage points to the fitted return.
       </RiskPrompt>
       <div className="mt-5 grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
         <RiskPanel>
-          <svg viewBox="0 0 390 165" className="h-auto w-full" aria-label="Illustrative regression scatter with upward sloping fitted line">
-            <line x1="28" y1="140" x2="370" y2="140" stroke="rgba(255,255,255,.2)" />
-            <line x1="28" y1="14" x2="28" y2="140" stroke="rgba(255,255,255,.2)" />
-            <line x1="42" y1="125" x2="355" y2="30" stroke="#fbbf24" strokeWidth="2" />
-            {SCATTER.map(([x, y], index) => (
-              <circle key={index} cx={x} cy={y} r="4" fill="#22d3ee" opacity=".8" />
-            ))}
-            <text x="300" y="158" fill="#94a3b8" fontSize="10">Market return</text>
-            <text x="8" y="24" fill="#94a3b8" fontSize="10" transform="rotate(-90 8 24)">Stock return</text>
+          <svg viewBox="0 0 390 165" className="h-auto w-full" role="img" aria-label="Amgen’s historical slope. A four-point increase in market return adds three points to fitted return.">
+            <line x1="24" y1="82" x2="366" y2="82" stroke="currentColor" opacity=".35" />
+            <line x1="195" y1="12" x2="195" y2="152" stroke="currentColor" opacity=".35" />
+            <line x1="75" y1="142" x2="315" y2="22" stroke="#fbbf24" strokeWidth="2" />
+            <path d="M195 82H315V22" fill="none" stroke="currentColor" strokeDasharray="3 4" />
+            <text x="243" y="101" textAnchor="middle" fill="currentColor" fontSize="11">Market +4%</text>
+            <text x="324" y="57" fill="currentColor" fontSize="11">+3%</text>
+            <text x="15" y="28" fill="currentColor" fontSize="11">Amgen · market effect</text>
           </svg>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
             {ESTIMATION_CHOICES.map((item) => (

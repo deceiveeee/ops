@@ -76,9 +76,9 @@ export default function StatementInvestigationShell({
         <div className="border-b border-white/10 bg-white/[0.03] px-5 py-4 sm:px-7">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="ops-caption text-[12px] text-slate-500">Cedar Works · Filing investigation</div>
+              <div className="ops-caption text-[12px] text-slate-500"><a className="underline underline-offset-4" href="https://www.microsoft.com/investor/reports/ar25/index.html" target="_blank" rel="noopener noreferrer">Microsoft FY 2025 annual report ↗</a> · USD millions</div>
               <div className="ops-body-strong mt-1 text-sm text-white">
-                Evidence file {activeStep + 1} of {steps.length}
+                Step {activeStep + 1} of {steps.length}
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -97,7 +97,7 @@ export default function StatementInvestigationShell({
         </div>
 
         <div className="grid min-w-0 lg:grid-cols-[220px_minmax(0,1fr)]">
-          <nav className="border-b border-white/10 bg-white/[0.03] p-3 lg:border-b-0 lg:border-r lg:p-4" aria-label="Evidence files">
+          <nav className="border-b border-white/10 bg-white/[0.03] p-3 lg:border-b-0 lg:border-r lg:p-4" aria-label="Worksheet steps">
             <ol className="grid grid-cols-2 gap-2 lg:grid-cols-1">
               {steps.map((step, index) => {
                 const available = index === 0 || completed[index - 1];
@@ -120,7 +120,7 @@ export default function StatementInvestigationShell({
                       )}
                     >
                       <span className={cn("ops-caption text-[12px]", active ? "text-accent-amber" : done ? "text-accent-green" : "text-slate-500")}>
-                        {done ? "Verified" : `File ${index + 1}`}
+                        {done ? "Verified" : `Step ${index + 1}`}
                       </span>
                       <span className="mt-1 block text-[14px] leading-5 text-slate-200">{step.label}</span>
                     </button>
@@ -137,10 +137,10 @@ export default function StatementInvestigationShell({
                   {currentComplete ? "✓" : <ScanMark />}
                 </div>
                 <div>
-                  <div className="ops-caption text-[12px] text-accent-amber">OPS filing guide</div>
+                  <div className="ops-caption text-[12px] text-accent-amber">What to check</div>
                   <p className="ops-body mt-1 text-[15px] text-slate-200">
                     {currentComplete
-                      ? `Evidence verified: ${current.label}. The next file now has the context it needs.`
+                      ? `Step complete · ${current.label}`
                       : current.guide}
                   </p>
                   <p className="mt-2 text-[14px] text-slate-400">
@@ -161,7 +161,7 @@ export default function StatementInvestigationShell({
                   transition={{ duration: reduceMotion ? 0 : 0.22 }}
                 >
                   <div className="ops-caption text-[12px] text-accent-amber">
-                    Evidence file {activeStep + 1} · {current.label}
+                    Step {activeStep + 1} · {current.label}
                   </div>
                   <h2 className="ops-section-title mt-2 text-2xl sm:text-3xl">{current.title}</h2>
                   <div className="mt-6">{renderStep(activeStep, () => completeStep(activeStep))}</div>
@@ -179,10 +179,10 @@ export default function StatementInvestigationShell({
               disabled={activeStep === 0}
               className="order-2 rounded-full border border-white/15 px-4 py-2 text-sm text-slate-300 transition-colors hover:border-white/30 disabled:cursor-default disabled:opacity-0 sm:order-1"
             >
-              ← Previous file
+              ← Previous step
             </button>
             <div className={cn("order-1 text-center text-[14px] sm:order-2", currentComplete ? "text-accent-green" : "text-slate-400")}>
-              {currentComplete ? "Evidence saved to this investigation." : current.instruction}
+              {currentComplete ? "Step complete." : current.instruction}
             </div>
             {activeStep < steps.length - 1 ? (
               <button
@@ -202,7 +202,7 @@ export default function StatementInvestigationShell({
               </Link>
             ) : (
               <button type="button" disabled className="order-3 rounded-full border border-white/10 px-5 py-2 text-sm text-slate-500">
-                Verify this file to finish
+                Finish this step to continue
               </button>
             )}
           </div>
@@ -274,7 +274,7 @@ export function StatementFeedback({ correct, children }: { correct: boolean; chi
   return (
     <div role="status" className={cn("mt-4 rounded-xl border px-4 py-3 text-[14px] leading-6", correct ? "border-accent-green/30 bg-accent-green/[0.06] text-slate-200" : "border-accent-red/30 bg-accent-red/[0.05] text-slate-300")}>
       <span className={cn("mr-2 font-semibold", correct ? "text-accent-green" : "text-accent-red")}>
-        {correct ? "Evidence connected." : "Recheck the filing."}
+        {correct ? "That matches the evidence." : "Check the reasoning below."}
       </span>
       {children}
     </div>
@@ -290,9 +290,9 @@ export function StatementMetric({ label, value, detail, tone = "default" }: { la
     red: "border-accent-red/30 text-accent-red",
   } as const;
   return (
-    <div className={cn("rounded-xl border bg-white/[0.03] p-4", tones[tone])}>
+    <div className={cn("min-w-0 rounded-xl border bg-white/[0.03] p-4", tones[tone])}>
       <div className="ops-caption text-[12px] text-slate-500">{label}</div>
-      <div className="mt-1 text-2xl font-semibold tabular-nums">{value}</div>
+      <div className="mt-1 text-lg font-semibold tabular-nums [overflow-wrap:anywhere] sm:text-xl">{value}</div>
       {detail && <div className="mt-1 text-xs leading-5 text-slate-400">{detail}</div>}
     </div>
   );

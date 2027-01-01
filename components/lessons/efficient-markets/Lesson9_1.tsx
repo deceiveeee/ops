@@ -27,7 +27,7 @@ import { useReportEMComplete } from "@/lib/em-progress";
 
 const SUMMARY_POINTS = [
   "Public information is often incorporated into prices quickly — by the time you read the news, the market has often already moved.",
-  "A good company is not automatically a good investment. What matters is whether future results exceed what the price already assumes.",
+  "A growing business can still disappoint investors when the price already assumes even stronger growth.",
   "Obvious investment opportunities attract competition and disappear as investors buy, moving the price toward estimated value.",
   "Market efficiency does not mean prices are always correct, investors are always rational, or analysis is useless.",
   "An active investor needs a defensible edge — better information, better analysis, a longer horizon, behavioral discipline, or a structural advantage.",
@@ -39,31 +39,31 @@ const QUESTIONS: MasteryQuestion[] = [
     id: "q1",
     type: "single",
     prompt:
-      "A company reports earnings that beat analyst estimates. The stock falls 5%. Which explanation is most consistent with the concepts in this lesson?",
+      "NVIDIA’s November sales report beat its August forecast. What does this tell us about investor expectations?",
     choices: [
       {
         id: "a",
         label:
-          "The earnings beat was smaller than what the market had already priced in. The stock fell because the surprise relative to expectations was negative, even though the absolute result was favorable.",
+          "Investors may already have expected a stronger result. We need a separate estimate of what the stock price implied before the release.",
       },
       { id: "b", label: "The market is irrational and does not understand the company." },
       { id: "c", label: "Good news always causes stocks to fall — this is normal." },
     ],
     correctId: "a",
-    hint: "Returns depend on results relative to expectations. A beat that is smaller than the market anticipated produces a negative surprise.",
+    hint: "The company published the August number. Investors could revise their own views by November.",
   },
   {
     id: "q2",
     type: "single",
     prompt:
-      "You read a company's 10-K filing and discover a new store format that looks promising. The filing was published three weeks ago. What should you ask before concluding you have an edge?",
+      "You spot $51.2 billion in data center sales in NVIDIA’s November 19 release. What should you ask before claiming an advantage?",
     choices: [
       {
         id: "a",
         label:
-          "Is this information already public and widely known? Have other analysts already modeled the new format's impact? What does the current price already assume about it?",
+          "What did investors already expect, and what evidence suggests the price underestimates future demand?",
       },
-      { id: "b", label: "Nothing — the 10-K is detailed, so the market probably missed it." },
+      { id: "b", label: "Nothing. An exact sales figure gives an automatic edge." },
       { id: "c", label: "Whether the company will report good earnings next quarter." },
     ],
     correctId: "a",
@@ -73,18 +73,18 @@ const QUESTIONS: MasteryQuestion[] = [
     id: "q3",
     type: "single",
     prompt:
-      "A stock is trading at $50. You estimate its value at $60. Within days, the price rises to $59 as other investors reach similar conclusions. What happened?",
+      "In the Twitter simulation, competing bids rose from $45 to $54. What happened to the potential gain if the $54.20 deal closed?",
     choices: [
       {
         id: "a",
         label:
-          "Competition among investors moved the price toward estimated value. The more visible the opportunity, the more investors competed for it, and the less profitable it became.",
+          "The potential gain shrank from $9.20 to $0.20 per share before costs.",
       },
       { id: "b", label: "The market manipulated the price to prevent you from profiting." },
-      { id: "c", label: "The estimated value of $60 was wrong; the true value must be $59." },
+      { id: "c", label: "The deal became guaranteed once the bid reached $54." },
     ],
     correctId: "a",
-    hint: "No authority sets the efficient price. Investor competition does. The opportunity shrank because the gap between price and value closed.",
+    hint: "Subtract each bid from the agreed amount of $54.20. A higher purchase price leaves less upside.",
   },
   {
     id: "q4",
@@ -107,18 +107,18 @@ const QUESTIONS: MasteryQuestion[] = [
     id: "q5",
     type: "single",
     prompt:
-      "Two companies both grew earnings 15%. Company A's stock rose. Company B's stock fell. What is the most likely explanation?",
+      "NVIDIA’s sales grew 62% and AMD’s grew 36%. AMD beat its own forecast midpoint by 6.28% and NVIDIA by 5.57%. Which conclusion is justified?",
     choices: [
       {
         id: "a",
         label:
-          "The market expected different growth rates. Company A's 15% exceeded expectations (positive surprise). Company B's 15% fell short of expectations (negative surprise). Same growth, different reactions.",
+          "AMD cleared its forecast midpoint by a larger percentage. To compare stock returns, we also need prices and any dividends over the same period.",
       },
-      { id: "b", label: "Company A is a better company than Company B." },
-      { id: "c", label: "The market is inefficient and mispriced one of the stocks." },
+      { id: "b", label: "NVIDIA’s higher sales growth guarantees a higher stock return." },
+      { id: "c", label: "AMD’s larger percentage beat proves investors expected less than management." },
     ],
     correctId: "a",
-    hint: "Returns depend on results relative to expectations, not on absolute performance. The same growth rate can produce opposite surprises depending on what the price assumed.",
+    hint: "Year-over-year growth, results versus management guidance and shareholder returns each use a different comparison.",
   },
 ];
 
@@ -167,7 +167,7 @@ export default function Lesson9_1() {
         index="9.1.1"
         eyebrow="Section 1 · Great news. Should you buy?"
         title="The earnings announcement problem"
-        intro={<>A company reports strong earnings. Before you buy, consider: has the market already processed this information?</>}
+        intro={<>On November 19, 2025, NVIDIA reported record sales. What would you need to know before buying a share?</>}
       >
         <Reveal>
           <InteractiveFrame>
@@ -195,7 +195,7 @@ export default function Lesson9_1() {
         index="9.1.3"
         eyebrow="Section 3 · Trade away the opportunity"
         title="Competition shrinks the gap"
-        intro={<>You estimate a stock is worth $60 but it trades at $50. Advance through the rounds to see what happens as competing investors notice the same opportunity.</>}
+        intro={<>Twitter shareholders were offered $54.20 a share. See how much room is left as more buyers compete in this simulation.</>}
       >
         <Reveal>
           <InteractiveFrame>
@@ -243,8 +243,8 @@ export default function Lesson9_1() {
       <ConceptSection
         index="9.1.6"
         eyebrow="Section 6 · Good company versus good investment"
-        title="Surprise relative to expectations drives returns"
-        intro="Company A grows 20% but the market expected 25%. Company B grows 5% but the market expected 0%. Which stock performs better?"
+        title="Who came closest to predicting sales?"
+        intro="NVIDIA and AMD both published revenue forecasts in August 2025. Look up the results each reported in November. Who grew faster, and who beat guidance by a larger percentage?"
       >
         <Reveal>
           <InteractiveFrame>

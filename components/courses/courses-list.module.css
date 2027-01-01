@@ -306,3 +306,11 @@
 }
 @keyframes unstackFirst { from { transform: translate(39%, 6%) rotate(7deg) rotateY(16deg); } }
 @keyframes unstackLast { from { transform: translate(-37%, 2%) rotate(-10deg) rotateY(-10deg); } }
+
+.sample { margin-top: 25px; }
+.sample > a { display: flex; gap: 16px; align-items: center; color: var(--ink); font: 400 21px/1.1 var(--font-display), Georgia, serif; letter-spacing: -.025em; }
+.sample img { width: 92px; height: 74px; object-fit: cover; flex-shrink: 0; }
+.sample > a small { display: block; margin-bottom: 6px; color: var(--brass); font: 13px/1.4 var(--font-sans), sans-serif; letter-spacing: normal; }
+.sample > a:hover > span { color: var(--brass); }
+.sample .credit { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
+.sample .credit a { text-decoration: underline; text-underline-offset: 2px; }

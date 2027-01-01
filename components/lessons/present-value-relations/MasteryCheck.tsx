@@ -66,10 +66,10 @@ export default function MasteryCheck({
         chosen.length === q.correctIds.length &&
         q.correctIds.every((c) => chosen.includes(c));
     } else if (q.type === "explain") {
-      const text = String(a ?? "").toLowerCase();
-      correct = q.keywords.some((k) => text.includes(k.toLowerCase()));
+      const words = String(a ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ");
+      correct = q.keywords.some((k) => (" " + words + " ").includes(" " + k.toLowerCase() + " "));
     }
-    return { q, correct, answered: a !== undefined && a !== "" && !(Array.isArray(a) && a.length === 0) };
+    return { q, correct, answered: Array.isArray(a) ? a.length > 0 : Boolean(String(a ?? "").trim()) };
   });
 
   const correctCount = scored.filter((s) => s.correct).length;
@@ -237,9 +237,9 @@ export default function MasteryCheck({
       </ol>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        {!passed ? (
+        {!submitted ? (
           <Button size="md" onClick={submit} disabled={!allAnswered}>
-            {submitted ? "Re-check" : "Check answers"}
+            Check answers
           </Button>
         ) : null}
         {submitted && !passed && (

@@ -136,11 +136,11 @@ export const MINA_PRACTICE_READINESS: ReadinessRecord = {
   profileOwner: "fictional-case",
   goal: "Build long-term flexibility while protecting a tuition payment",
   horizon: "more-than-five-years",
-  contributionPlan: "$250 each month (fictional)",
-  plannedWithdrawal: "$8,000 tuition payment in 18 months (fictional)",
+  contributionPlan: "$250 each month",
+  plannedWithdrawal: "$8,000 tuition payment in 18 months",
   approximatePortfolioValue: "40000",
   nearTermNeed: "8000",
-  reserveTarget: "$4,500 fictional learner-selected target",
+  reserveTarget: "$4,500",
   reserveStatus: "target-met",
   highInterestDebt: "none",
   employerMatch: "not-applicable",
@@ -395,7 +395,7 @@ const LIFE_ACTION_OPTIONS = [
   {
     value: "protect-cash-need",
     label: "Record the $12,000 as near-term cash and hold off on investing it until it is protected",
-    detail: "Jordan can continue the full course with a paper portfolio while the cash need is resolved.",
+    detail: "Keep the bill separate from money you can leave invested. Test the rest of the plan on paper.",
   },
   {
     value: "increase-risk",
@@ -418,11 +418,11 @@ export function deriveReadinessRoute(
       route: "practice-only",
       title: "Practice case only",
       summary:
-        "Build the same complete portfolio with fictional facts and no real money.",
+        "You can test the whole plan without placing a trade.",
       reasons: [
-        "The case is fictional and carries the same teaching, assessment, and capstone standard.",
+        "Your practice budget stays separate from your personal plan. Both use the same checks.",
       ],
-      actions: ["Continue to Mission 5 with Mina's paper portfolio."],
+      actions: ["Carry your dates and amounts into the allocation exercise."],
     };
   }
 
@@ -519,7 +519,7 @@ export default function ReadinessRunway({
   const [maxVisited, setMaxVisited] = useState(0);
   // The parent owns separate personal and practice records. During the render in
   // which mode changes, never copy the prior mode's facts across that boundary.
-  // A blank practice record presents Mina's fixture until the learner edits or
+  // A blank practice record presents editable starting amounts until the learner edits or
   // completes it, at which point the controlled onChange persists that record.
   const record = useMemo(() => recordForMode(mode, value), [mode, value]);
   const routeResult = useMemo(() => deriveReadinessRoute(mode, record), [mode, record]);
@@ -767,7 +767,7 @@ function ModeStep({
             value="personal"
             title="Build mine"
             body="Use approximate personal facts. Never enter credentials, account numbers, tax IDs, or exact addresses."
-            note="A constraint creates a paper plan—not a failed course."
+            note="You can continue on paper even if you cannot invest today."
             onChange={() => onChoose("personal")}
           />
           <ModeCard
@@ -775,8 +775,8 @@ function ModeStep({
             name={groupName}
             value="practice"
             title="Practice case"
-            body="Use Mina's complete fictional profile and build the same portfolio with no real money."
-            note="Practice-complete meets the same graduation standard."
+            body="Try a tuition budget on paper. Change the goal, amounts and dates to test a bill you know."
+            note="You can finish the entire course in practice mode."
             onChange={() => onChoose("practice")}
           />
         </div>
@@ -800,8 +800,8 @@ function GoalStep({
   return (
     <div>
       <DefinitionBlock
-        title="A goal gives risk a deadline"
-        body="Capital needed soon has a different job from capital that can remain invested through a long recovery. This timeline separates those jobs before choosing an allocation."
+        title="Which bill comes due first?"
+        body="Look up a tuition date, rent payment or another bill. Round the amount and leave out personal details. The timeline shows how much could stay invested after you set that money aside."
       />
 
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -825,7 +825,7 @@ function GoalStep({
           placeholder="Approximate amount and date, or None planned"
         />
         <NumberField
-          label="Approximate portfolio or fictional amount"
+          label="Approximate portfolio or practice amount"
           value={value.approximatePortfolioValue}
           onChange={(approximatePortfolioValue) => update({ approximatePortfolioValue })}
           hint="Enter a positive rounded amount so Mission 5 can express every cash role as a portfolio percentage. If no personal amount is available, choose Practice case."
@@ -1049,14 +1049,14 @@ function LifeChangeStep({
     <div>
       <div className="rounded-2xl border border-accent-cyan/25 bg-accent-cyan/[0.05] p-5 sm:p-6">
         <div className="text-[13px] font-semibold tracking-[0.02em] text-accent-cyan">
-          Fresh life-change check · unaided
+          Check your plan
         </div>
         <h4 className="ops-interactive-title mt-2 text-[22px] font-semibold tracking-[-0.015em]">
-          Jordan&apos;s market willingness is unchanged. The finances are not.
+          Could the plan cover a break in pay?
         </h4>
         <p className="ops-body mt-3 text-[15px] leading-7 text-slate-300">
-          Jordan loses a job and now needs $12,000 within nine months. Jordan still feels
-          comfortable with market volatility and still believes in the long-term plan.
+          Stress test the budget with two assumptions. Your pay stops and you need $12,000
+          over the next nine months. You still feel comfortable with market swings.
         </p>
       </div>
 
@@ -1084,8 +1084,8 @@ function LifeChangeStep({
         <div className="mt-6 rounded-2xl border border-accent-green/30 bg-accent-green/[0.06] p-5" role="status">
           <div className="text-[14px] font-semibold text-accent-green">Life-change check passed</div>
           <p className="ops-body mt-2 text-[14px] leading-6 text-slate-300">
-            The response protects the new cash need, updates capacity, and preserves the
-            complete learning path without pretending willingness changed.
+            The same market drop could now leave you short on a bill. Your ability to absorb a loss
+            fell even though your comfort with risk stayed the same.
           </p>
         </div>
       )}
@@ -1173,7 +1173,7 @@ function RoutePanel({
         <div className="text-[12px] font-semibold text-slate-400">What the route means</div>
         <p className="ops-body mt-2 text-[13px] leading-5 text-slate-400">
           {mode === "practice"
-            ? "A complete paper path with fictional facts. It never implies personal authority to invest."
+            ? "This budget lets you test a plan on paper. It gives no permission to trade."
             : "A conditional planning status based only on recorded answers. It is not personalized advice, legal guidance, or account approval."}
         </p>
       </div>

@@ -233,23 +233,23 @@ export default function AuctionBoxSimulation({
                   <button
                     key={c.id}
                     type="button"
-                    disabled={reflect !== null}
+                    disabled={reflect === "info"}
                     onClick={() => {
                       setReflect(c.id);
                       if (correct) onComplete?.();
                     }}
                     className={cn(
                       "rounded-full border px-4 py-2 text-[14px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 disabled:cursor-default",
-                      !reflect &&
+                      reflect !== "info" && !picked &&
                         "border-white/20 text-slate-100 hover:border-accent-cyan/60 hover:text-accent-cyan",
-                      reflect &&
+                      reflect === "info" &&
                         correct &&
                         "border-accent-green bg-accent-green/15 text-accent-green",
                       reflect &&
                         picked &&
                         !correct &&
                         "border-accent-red bg-accent-red/15 text-accent-red",
-                      reflect &&
+                      reflect === "info" &&
                         !picked &&
                         !correct &&
                         "border-white/10 text-slate-500",
@@ -262,10 +262,9 @@ export default function AuctionBoxSimulation({
             </div>
             {reflect && (
               <Feedback status={reflect === "info" ? "correct" : "incorrect"}>
-                Market prices reflect available information, uncertainty, and
-                the interaction of buyers and sellers. A price is not
-                automatically the same as true value, but price discovery is one
-                of the central functions of financial markets.
+                {reflect === "info"
+                  ? "The bidders had to put a price on a box they couldn’t see inside. Uncertainty shaped the winning bid."
+                  : "Think back to the moment you placed your bid. What did you know about the contents? Try again."}
               </Feedback>
             )}
           </motion.div>

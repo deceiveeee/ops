@@ -19,7 +19,7 @@ const STEPS = [
     title: "Map return uncertainty",
     guide:
       "Expected return summarizes possible outcomes; variance describes how widely those possible returns spread around the expectation.",
-    instruction: "Inspect every possible return and reveal the expected return.",
+    instruction: "Inspect all three returns to reveal the practice average.",
     next: "Build the portfolio",
   },
   {
@@ -27,15 +27,15 @@ const STEPS = [
     title: "Combine different businesses",
     guide:
       "A portfolio is a collection of investments. Diversification spreads exposure across investments whose outcomes do not move exactly together.",
-    instruction: "Add all four businesses to the scholarship fund.",
-    next: "Trigger the shocks",
+    instruction: "Add four Berkshire Hathaway holdings to your own comparison.",
+    next: "Replay two quarters",
   },
   {
-    label: "Shocks",
+    label: "Replay",
     title: "Separate company risk from market risk",
     guide:
       "A company-specific shock can be diluted across other holdings. A market-wide shock reaches many holdings at the same time.",
-    instruction: "Trigger both shocks and compare the portfolio result.",
+    instruction: "Compare Apple with the four-stock portfolio in both quarters.",
     next: "Meet the marginal investor",
   },
   {
@@ -78,9 +78,9 @@ export default function DiversificationRiskJourney() {
 }
 
 const OUTCOME_NODES = [
-  { id: "weak", label: "Weak economy", probability: "25%", value: "−10%", x: "10%" },
-  { id: "normal", label: "Normal economy", probability: "50%", value: "+8%", x: "58%" },
-  { id: "strong", label: "Strong economy", probability: "25%", value: "+18%", x: "88%" },
+  { id: "weak", label: "Fiscal 2022", probability: "25%", value: "+3%" },
+  { id: "normal", label: "Fiscal 2023", probability: "50%", value: "+15%" },
+  { id: "strong", label: "Fiscal 2024", probability: "25%", value: "+34%" },
 ] as const;
 
 function OutcomeSpreadScene({ onComplete }: EquityRiskSceneProps) {
@@ -116,8 +116,7 @@ function OutcomeSpreadScene({ onComplete }: EquityRiskSceneProps) {
         </div>
       </RiskPanel>
       <RiskPrompt>
-        Inspect all three equally defined OPS scenarios. The probability-weighted
-        expected return is 6%, but the actual one-year result can differ.
+        Replay three annual returns from <a href="https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Apple’s performance table</a>, rounded to whole percentages. For this exercise only, give the middle result twice the weight of each of the others. A different set of probabilities would change the average.
       </RiskPrompt>
       <RiskPanel className="mt-5 relative overflow-hidden py-8">
         <div className="absolute left-6 right-6 top-1/2 h-px bg-white/15" />
@@ -144,8 +143,7 @@ function OutcomeSpreadScene({ onComplete }: EquityRiskSceneProps) {
         </div>
         {seen.length === OUTCOME_NODES.length && (
           <RiskFeedback correct>
-            25% × −10% + 50% × 8% + 25% × 18% = 6%. Variance is
-            created by the spread around 6%, not by 6% alone.
+            25% × 3% + 50% × 15% + 25% × 34% = 16.75%. Variance captures how far these outcomes spread around that average. Treat the result as practice with weights.
           </RiskFeedback>
         )}
       </RiskPanel>
@@ -154,10 +152,10 @@ function OutcomeSpreadScene({ onComplete }: EquityRiskSceneProps) {
 }
 
 const COMPANIES = [
-  ["northstar", "Northstar Transit", "Transport"],
-  ["harbor", "Harbor Grocery", "Consumer staples"],
-  ["orbit", "Orbit Software", "Technology"],
-  ["clearwater", "Clearwater Utility", "Utilities"],
+  ["apple", "Apple", "Devices and services"],
+  ["amex", "American Express", "Card payments"],
+  ["bank", "Bank of America", "Banking"],
+  ["coke", "Coca-Cola", "Beverages"],
 ] as const;
 
 function PortfolioBuildScene({ onComplete }: EquityRiskSceneProps) {
@@ -178,17 +176,17 @@ function PortfolioBuildScene({ onComplete }: EquityRiskSceneProps) {
         </p>
       </RiskPanel>
       <RiskPrompt>
-        Build an equal-weight portfolio by adding one business from each operating area.
+        Pick four companies Berkshire Hathaway held. For this exercise put 25% in each. Berkshire held them in different proportions and owned other businesses too.
       </RiskPrompt>
       <RiskPanel className="mt-5 relative overflow-hidden">
         <svg
           viewBox="0 0 520 190"
           className="h-auto w-full"
-          aria-label={`${holdings.length} of 4 companies connected to the scholarship fund`}
+          aria-label={`${holdings.length} of 4 companies in the comparison`}
         >
           <circle cx="260" cy="95" r="42" fill="rgba(251,191,36,.10)" stroke="rgba(251,191,36,.55)" />
-          <text x="260" y="91" textAnchor="middle" fill="#f8fafc" fontSize="13" fontWeight="700">Scholarship</text>
-          <text x="260" y="110" textAnchor="middle" fill="#fbbf24" fontSize="12">fund</text>
+          <text x="260" y="91" textAnchor="middle" fill="#f8fafc" fontSize="13" fontWeight="700">Equal</text>
+          <text x="260" y="110" textAnchor="middle" fill="#fbbf24" fontSize="12">weights</text>
           {COMPANIES.map(([id], index) => {
             const positions = [[70,50],[450,50],[70,150],[450,150]];
             const [x, y] = positions[index];
@@ -231,15 +229,21 @@ function PortfolioBuildScene({ onComplete }: EquityRiskSceneProps) {
 type CompanyId = (typeof COMPANIES)[number][0];
 type Shock = "company" | "market";
 
-/** One-year move of each holding, in percent, under each shock (OPS teaching example). */
-const SHOCK_MOVES: Record<Shock, Record<CompanyId, number>> = {
-  company: { northstar: -20, harbor: 1, orbit: 1, clearwater: 1 },
-  market: { northstar: -9, harbor: -9, orbit: -9, clearwater: -9 },
+// Each price is a Berkshire 13F holding value divided by its share count.
+// Use quarter-specific prices. Apple's 2020 split falls between the two periods.
+const PRICES: Record<Shock, Record<CompanyId, [number, number]>> = {
+  company: { apple: [192.53, 171.48], amex: [187.34, 227.69], bank: [33.67, 37.92], coke: [58.93, 61.18] },
+  market: { apple: [293.65, 254.29], amex: [124.49, 85.61], bank: [35.22, 21.23], coke: [55.35, 44.25] },
 };
+
+function priceMove(shock: Shock, id: CompanyId): number {
+  const [start, end] = PRICES[shock][id];
+  return (end / start - 1) * 100;
+}
 
 /** The portfolio is equal-weight, so its move is the plain average of the holdings' moves. */
 function portfolioMove(shock: Shock): number {
-  const moves = Object.values(SHOCK_MOVES[shock]);
+  const moves = COMPANIES.map(([id]) => priceMove(shock, id));
   return moves.reduce((sum, move) => sum + move, 0) / moves.length;
 }
 
@@ -262,9 +266,14 @@ export function ShockLabScene({ onComplete }: EquityRiskSceneProps) {
   return (
     <div>
       <RiskPrompt>
-        Apply both shocks to the same equal-weight portfolio. Compare the company
-        move with the total portfolio move.
+        What if you held only Apple? Compare each January–March price move with an equal starting stake in all four stocks. We exclude dividends and fees. Prices alone cannot identify the cause of a move.
       </RiskPrompt>
+      <details className="mt-3 text-sm leading-6">
+        <summary className="cursor-pointer">Check the prices in Berkshire’s filings</summary>
+        <p className="mt-2">For each company, divide the largest reported holding’s value by the number of shares in that row. The earlier filings give values in thousands of dollars. Multiply by 1,000 first. Compare the two prices within each quarter.</p>
+        <p>2024 · <a href="https://www.sec.gov/Archives/edgar/data/1067983/000095012324002518/xslForm13F_X02/30197.xml" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Dec 31, 2023</a> → <a href="https://www.sec.gov/Archives/edgar/data/1067983/000095012324005622/xslForm13F_X02/32398.xml" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Mar 31, 2024</a></p>
+        <p>2020 · <a href="https://www.sec.gov/Archives/edgar/data/1067983/000095012320002466/xslForm13F_X01/form13fInfoTable.xml" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Dec 31, 2019</a> → <a href="https://www.sec.gov/Archives/edgar/data/1067983/000095012320005345/xslForm13F_X01/form13fInfoTable.xml" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Mar 31, 2020</a></p>
+      </details>
       <div className="mt-5 flex flex-wrap gap-2">
         <button
           type="button"
@@ -276,7 +285,7 @@ export function ShockLabScene({ onComplete }: EquityRiskSceneProps) {
               : "border-white/15 text-slate-300",
           )}
         >
-          Northstar-only disruption
+          Q1 2024 · Apple falls alone
         </button>
         <button
           type="button"
@@ -288,12 +297,12 @@ export function ShockLabScene({ onComplete }: EquityRiskSceneProps) {
               : "border-white/15 text-slate-300",
           )}
         >
-          Economy-wide recession
+          Q1 2020 · All four fall
         </button>
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-4">
         {COMPANIES.map(([id, name]) => {
-          const move = active ? SHOCK_MOVES[active][id] : null;
+          const move = active ? priceMove(active, id) : null;
           const hit = move !== null && move < 0;
           return (
             <div
@@ -310,21 +319,22 @@ export function ShockLabScene({ onComplete }: EquityRiskSceneProps) {
               <div className={cn("mt-1 text-xl font-semibold tabular-nums", hit ? "text-accent-red" : "text-accent-green")}>
                 {move === null ? "—" : formatMove(move)}
               </div>
+            {active && <p className="mt-2 text-xs tabular-nums">${PRICES[active][id][0].toFixed(2)} → ${PRICES[active][id][1].toFixed(2)}</p>}
             </div>
           );
         })}
       </div>
       {active && (
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <RiskMetric label="Northstar move" value={formatMove(SHOCK_MOVES[active].northstar)} tone="red" />
+          <RiskMetric label="Apple move" value={formatMove(priceMove(active, "apple"))} tone="red" />
           <RiskMetric label="Portfolio move" value={formatMove(portfolioMove(active))} tone={active === "company" ? "amber" : "red"} />
         </div>
       )}
       {active && (
         <RiskFeedback correct>
           {active === "company"
-            ? "One holding absorbs the disruption while the other businesses remain stable. Diversification dilutes this company-specific shock."
-            : "All four holdings fall together in the shared recession, so the portfolio falls as far as Northstar does. Diversification cannot dilute a shock that every holding shares."}
+            ? "Apple fell 10.9% while each of the other three rose. A $100 investment split equally ended near $106.76, versus $89.07 in Apple alone."
+            : "All four fell. The $100 portfolio ended near $73.90, even below Apple alone at $86.60. Mixing companies still leaves you exposed to broad declines."}
         </RiskFeedback>
       )}
     </div>
@@ -348,26 +358,25 @@ function MarginalInvestorScene({ onComplete }: EquityRiskSceneProps) {
         </p>
       </RiskPanel>
       <RiskPrompt>
-        Northstar’s last trade at $42 becomes the quoted market price. Which
-        investor is marginal in this moment?
+        Berkshire’s report lets you estimate Apple’s quarter-end price. It does not identify the last buyer. Which order could establish a new last-traded price?
       </RiskPrompt>
       <RiskPanel className="mt-5">
         <div className="space-y-2">
           <RiskChoice selected={answer === "founder"} incorrect={answer === "founder"} onClick={() => choose("founder")}>
-            The founder who has held one concentrated block for twelve years and did not trade today.
+            A long-term shareholder holding existing shares without trading.
           </RiskChoice>
           <RiskChoice selected={answer === "student"} incorrect={answer === "student"} onClick={() => choose("student")}>
-            A student who placed a $39 limit order that did not execute.
+            A buy order waiting for a lower price.
           </RiskChoice>
           <RiskChoice selected={answer === "fund"} correct={correct} onClick={() => choose("fund")}>
-            The diversified fund whose buy order executed against a seller at $42.
+            A buy order that has just matched a seller and traded.
           </RiskChoice>
         </div>
         {answer && (
           <RiskFeedback correct={correct}>
             {correct
-              ? "The executed $42 trade sets the current price. Theory uses that diversified price setter's perspective."
-              : "Ownership alone does not set today's price. Look for the investor whose order actually executed at $42."}
+              ? "An executed trade establishes a new last sale. The model assumes a diversified investor at that margin."
+              : "Look for the order that actually led to a trade."}
           </RiskFeedback>
         )}
       </RiskPanel>
@@ -378,17 +387,17 @@ function MarginalInvestorScene({ onComplete }: EquityRiskSceneProps) {
 const DIAGNOSES = [
   {
     id: "plant",
-    prompt: "A fire closes only Northstar's Phoenix depot; the other holdings are unchanged.",
+    prompt: "Apple warned of lower shipments of two iPhone models due to production constraints at one assembly site in November 2022. Focus on this specific production bottleneck.",
     answer: "company",
   },
   {
     id: "recession",
-    prompt: "A recession lowers demand and prices across all four holdings.",
+    prompt: "The broad market sells off, and all four stocks in the first quarter of 2020 comparison lose value.",
     answer: "market",
   },
   {
     id: "approval",
-    prompt: "A regulator rejects one drug owned by a single biotech company.",
+    prompt: "Valaris delays interest on its own two bond issues in July 2020. Focus on the company’s payment decision.",
     answer: "company",
   },
 ] as const;
@@ -405,7 +414,7 @@ function RiskDiagnosisScene({ onComplete }: EquityRiskSceneProps) {
   return (
     <div>
       <RiskPrompt>
-        Classify each event by its source and likely portfolio reach.
+        Classify the source of each risk. See <a href="https://www.apple.com/newsroom/2022/11/update-on-supply-of-iphone-14-pro-and-iphone-14-pro-max/" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Apple’s production update</a> and <a href="https://www.sec.gov/Archives/edgar/data/314808/000031480820000134/a8k-forbearanceagreeme.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Valaris’s filing</a> for the details.
       </RiskPrompt>
       <div className="mt-5 space-y-4">
         {DIAGNOSES.map((item, index) => (

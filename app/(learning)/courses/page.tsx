@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import { photographs } from "@/components/lessons/field/photographs";
 import { courses } from "@/data/courses";
 import { courseFacts, curriculum, firstStep, type CurriculumItem } from "@/components/courses/courseFacts";
 import AmbientFilm from "@/components/layout/AmbientFilm";
@@ -9,6 +11,23 @@ export const metadata = {
   title: "Courses — Investing Studio",
   description: "What each course teaches: Finance Foundations module by module, and Investment Foundations mission by mission.",
 };
+
+function SampleLesson({ finance }: { finance: boolean }) {
+  const photo = finance ? photographs.chipotle : photographs.microsoft;
+  const slug = finance ? "sensitivity-and-scenario-analysis" : "if-4-1-the-three-financial-statements";
+  return (
+    <div className={styles.sample}>
+      <Link href={"/lessons/" + slug} prefetch={false}>
+        <Image alt="" src={photo.src} width={92} height={74} unoptimized={finance} />
+        <span>
+          <small>Try a case <span aria-hidden="true">↗</span></small>
+          {finance ? "Would you open another Chipotle?" : "Where did Microsoft’s profit go?"}
+        </span>
+      </Link>
+      <small className={styles.credit}><a href={photo.original} target="_blank" rel="noreferrer">{photo.by}</a> · <a href={photo.terms} target="_blank" rel="noreferrer">{photo.license}</a> · Cropped</small>
+    </div>
+  );
+}
 
 function Arrow() {
   return (
@@ -116,6 +135,7 @@ export default function CoursesPage() {
                   <Link href={row.start.href} className={row.primary ? styles.pill : styles.pillOutline}>{row.start.label} <Arrow /></Link>
                   <span className={styles.startTitle}>{keepTogether(row.start.title)}</span>
                 </div>
+                <SampleLesson finance={row.primary} />
               </div>
               <div className={styles.sheet}>
                 <h3 className={styles.label}>{row.learnLabel}</h3>

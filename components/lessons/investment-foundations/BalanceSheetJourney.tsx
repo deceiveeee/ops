@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useIFProgress } from "@/lib/if-progress";
-import { ASSET_ROWS, CLAIM_ROWS, CASE_RESULTS, money } from "./FinancialStatementCase";
+import { ASSET_ROWS, CLAIM_ROWS, money } from "./FinancialStatementCase";
 import StatementInvestigationShell, {
   DefinitionStrip,
   StatementChoice,
@@ -18,8 +18,8 @@ const SLUG = "if-4-2-read-the-balance-sheet";
 const STEPS: readonly StatementInvestigationStep[] = [
   { label: "Prove the equation", title: "Assets are funded by claims", guide: "A balance sheet stays in balance because creditors and shareholders have claims on the recognized assets.", instruction: "Scan both sides and reconcile the totals.", next: "Classify the lines" },
   { label: "Classify the lines", title: "Name what each line represents", guide: "Classification tells you whether a line is a resource, an operating obligation, a contractual debt claim, or the shareholder residual.", instruction: "Classify all four sampled line items.", next: "Inspect measurement" },
-  { label: "Inspect measurement", title: "Reported amount is not a universal value label", guide: "Ask which measurement basis produced each number before comparing it with current economic value.", instruction: "Open every measurement note.", next: "Test the investor claim" },
-  { label: "Investor claim", title: "Use book equity without mistaking it for market value", guide: "The source test is strongest when its qualifications remain visible: closest does not mean equal, and book equity can sit above or below market equity.", instruction: "Resolve both source concepts and file the X-ray.", next: "Open Lesson 4.3" },
+  { label: "Inspect measurement", title: "What does the amount measure?", guide: "Ask which measurement basis produced each number before comparing it with current economic value.", instruction: "Open every measurement note.", next: "Test the investor claim" },
+  { label: "Investor claim", title: "Use book equity without mistaking it for market value", guide: "A receivable may be close to what a customer will pay. A building bought years ago may be worth much more or less than its carrying amount.", instruction: "Check both claims and save your findings.", next: "Open Lesson 4.3" },
 ];
 
 export default function BalanceSheetJourney() {
@@ -44,7 +44,7 @@ function EquationScan({ onComplete }: StatementSceneProps) {
   return (
     <div>
       <DefinitionStrip term="accounting equation">
-        Recognized assets equal recognized liabilities plus shareholders&apos; equity. Equity is the residual accounting claim after liabilities.
+        Recognized assets equal recognized liabilities plus shareholders&apos; equity. Subtract liabilities from assets to find book equity. These June 30, 2025 totals group related lines. Note 13 separates operating and finance leases from other liabilities.
       </DefinitionStrip>
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <StatementPanel>
@@ -52,22 +52,22 @@ function EquationScan({ onComplete }: StatementSceneProps) {
           <div className="mt-3 space-y-2">
             {ASSET_ROWS.map((row) => <StatementRow key={row.label} label={row.label} amount={row.amount} />)}
           </div>
-          <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-3 font-semibold text-white"><span>Total assets</span><span className="tabular-nums">$250m</span></div>
+          <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-3 font-semibold text-white"><span>Total assets</span><span className="tabular-nums">$619,003m</span></div>
         </StatementPanel>
         <StatementPanel>
           <div className="flex items-center justify-between border-b border-white/10 pb-3"><span className="font-semibold text-white">Liabilities + equity</span><span className="text-sm text-accent-amber">Claims on resources</span></div>
           <div className="mt-3 space-y-2">
             {CLAIM_ROWS.map((row) => <StatementRow key={row.label} label={row.label} amount={row.amount} />)}
           </div>
-          <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-3 font-semibold text-white"><span>Total claims</span><span className="tabular-nums">$250m</span></div>
+          <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-3 font-semibold text-white"><span>Total claims</span><span className="tabular-nums">$619,003m</span></div>
         </StatementPanel>
       </div>
       <button type="button" onClick={() => setScanned(true)} className="mt-4 rounded-full border border-accent-amber/40 bg-accent-amber/10 px-5 py-2 text-sm font-semibold text-accent-amber">Run equality scan</button>
       {scanned && (
         <div className="mt-4">
           <div className="grid gap-3 sm:grid-cols-3">
-            <StatementMetric label="Assets" value="$250m" tone="cyan" />
-            <StatementMetric label="Liabilities + equity" value="$150m + $100m" tone="amber" />
+            <StatementMetric label="Assets" value="$619,003m" tone="cyan" />
+            <StatementMetric label="Liabilities + equity" value="$275,524m + $343,479m" tone="amber" />
             <StatementMetric label="Difference" value="$0m" detail="The reported statement reconciles" tone="green" />
           </div>
           <button type="button" onClick={onComplete} className="mt-4 rounded-full border border-accent-green/40 bg-accent-green/10 px-5 py-2 text-sm font-semibold text-accent-green">Verify the equation</button>
@@ -78,7 +78,7 @@ function EquationScan({ onComplete }: StatementSceneProps) {
 }
 
 function StatementRow({ label, amount }: { label: string; amount: number }) {
-  return <div className="flex items-start justify-between gap-4 text-sm"><span className="text-slate-300">{label}</span><span className="tabular-nums text-white">{money(amount)}</span></div>;
+  return <div className="flex items-start justify-between gap-2 text-sm"><span className="text-slate-300">{label}</span><span className="tabular-nums text-white">{money(amount)}</span></div>;
 }
 
 const CLASSIFY = [
@@ -148,7 +148,7 @@ function InvestorClaimCheck({ onComplete }: StatementSceneProps) {
   const firstCorrect = first === "current";
   const secondCorrect = second === "none";
   const finish = () => {
-    saveStatementBrief({ ...statementBrief, balanceSheetFinding: "Cedar Works reports $250m of assets funded by $150m of liabilities and $100m of book equity. Carrying amounts use mixed measurement bases; book equity is not automatically market or liquidation value." });
+    saveStatementBrief({ ...statementBrief, balanceSheetFinding: "Microsoft’s assets of $619,003m less liabilities of $275,524m leave book equity of $343,479m as of June 30, 2025. A market valuation requires separate evidence." });
     onComplete();
   };
   return (
@@ -156,16 +156,16 @@ function InvestorClaimCheck({ onComplete }: StatementSceneProps) {
       <StatementPanel>
         <div className="ops-caption text-[12px] text-accent-amber">Source concept 1</div>
         <p className="ops-body-strong mt-2 text-lg text-white">Which group is most likely to be closer to current value among the source choices?</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2"><StatementChoice onClick={() => setFirst("land")} disabled={Boolean(first)} incorrect={first === "land"}>Old land and buildings at carrying amount</StatementChoice><StatementChoice onClick={() => setFirst("current")} disabled={Boolean(first)} correct={first === "current"}>Accounts receivable and inventory</StatementChoice></div>
-        {first && <StatementFeedback correct={firstCorrect}>{firstCorrect ? "Best among the choices, with collectability, cost-flow, and impairment qualifications still required." : "Older long-lived assets commonly retain historical-cost-based carrying amounts. The current operating assets are the better source answer."}</StatementFeedback>}
+        <div className="mt-4 grid gap-3 sm:grid-cols-2"><StatementChoice onClick={() => setFirst("land")} disabled={firstCorrect} incorrect={first === "land"}>Old land and buildings at carrying amount</StatementChoice><StatementChoice onClick={() => setFirst("current")} disabled={firstCorrect} correct={first === "current"}>Accounts receivable and inventory</StatementChoice></div>
+        {first && <StatementFeedback correct={firstCorrect}>{firstCorrect ? "Best among the choices, with collectability, cost-flow, and impairment qualifications still required." : "An old building may still reflect a much earlier purchase price. Think about the speed at which a business collects invoices or sells goods. Try another answer."}</StatementFeedback>}
       </StatementPanel>
-      {first && <StatementPanel>
+      {firstCorrect && <StatementPanel>
         <div className="ops-caption text-[12px] text-accent-amber">Source concept 2</div>
         <p className="ops-body-strong mt-2 text-lg text-white">Which statement is always true about book shareholders&apos; equity?</p>
-        <div className="mt-4 space-y-3"><StatementChoice onClick={() => setSecond("positive")} disabled={Boolean(second)} incorrect={second === "positive"}>It must be positive and below market equity.</StatementChoice><StatementChoice onClick={() => setSecond("liquidation")} disabled={Boolean(second)} incorrect={second === "liquidation"}>It is a reliable liquidation value.</StatementChoice><StatementChoice onClick={() => setSecond("none")} disabled={Boolean(second)} correct={second === "none"}>Neither statement is always true.</StatementChoice></div>
-        {second && <StatementFeedback correct={secondCorrect}>{secondCorrect ? "Book equity can be negative, above or below market equity, and different from liquidation value." : "Book equity is a reporting residual, not a guaranteed sign, market price, or liquidation estimate."}</StatementFeedback>}
+        <div className="mt-4 space-y-3"><StatementChoice onClick={() => setSecond("positive")} disabled={secondCorrect} incorrect={second === "positive"}>It must be positive and below market equity.</StatementChoice><StatementChoice onClick={() => setSecond("liquidation")} disabled={secondCorrect} incorrect={second === "liquidation"}>It is a reliable liquidation value.</StatementChoice><StatementChoice onClick={() => setSecond("none")} disabled={secondCorrect} correct={second === "none"}>Neither statement is always true.</StatementChoice></div>
+        {second && <StatementFeedback correct={secondCorrect}>{secondCorrect ? "Book equity can be negative, above or below market equity, and different from liquidation value." : "Subtract all liabilities from reported assets. The result can be negative and may differ from what shareholders would receive on sale. Try another answer."}</StatementFeedback>}
       </StatementPanel>}
-      {first && second && <button type="button" onClick={finish} className="rounded-full border border-accent-green/40 bg-accent-green/10 px-5 py-2 text-sm font-semibold text-accent-green">File the balance-sheet X-ray</button>}
+      {firstCorrect && secondCorrect && <button type="button" onClick={finish} className="rounded-full border border-accent-green/40 bg-accent-green/10 px-5 py-2 text-sm font-semibold text-accent-green">File the balance-sheet X-ray</button>}
     </div>
   );
 }

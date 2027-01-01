@@ -22,8 +22,7 @@ export default function EMSourcePanel({ sources = EM_SOURCES }: { sources?: stri
         ))}
       </ul>
       <p className="ops-muted mt-4 text-[12px]">
-        Lesson content is adapted from MIT 15.401 Lecture 21 for educational use. All market scenarios
-        and company examples are illustrative, not investment advice. The Challenger case is discussed
+        Lesson content is adapted from MIT 15.401 Lecture 21 for educational use. Investing Studio adds dated company records and labels practice assumptions. The Challenger case is discussed
         as a historical event using publicly available facts.
       </p>
     </aside>

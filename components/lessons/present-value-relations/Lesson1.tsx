@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import { useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -396,7 +397,10 @@ const QUESTIONS: MasteryQuestion[] = [
     type: "explain",
     prompt:
       "Why can ¥150 + £300 not be added directly? (Mention conversion or currency.)",
-    keywords: ["convert", "currency", "same"],
+    keywords: [
+      "convert", "converted", "converting", "conversion", "currency", "currencies",
+      "common unit", "same unit", "exchange rate", "exchange rates",
+    ],
     hint: "Different currencies must be converted to a common unit first.",
   },
   {
@@ -454,6 +458,7 @@ export default function Lesson1() {
         primaryLabel="Start Cashflows and NPV"
         secondaryLabel="View module map"
       />
+      <FieldCase name="timing" />
 
       <div id="lesson-content" />
       <Reveal className="mt-10">

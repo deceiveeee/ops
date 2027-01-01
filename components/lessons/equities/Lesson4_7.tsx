@@ -1,342 +1,109 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
-import {
-  Reveal,
-  SectionHeading,
-  Panel,
-  DefinitionCard,
-  FormulaExplainer,
-  InlineMath,
-  MasteryCheck,
-  type MasteryQuestion,
-  LessonSummary,
-} from "./shared";
+import { LessonSummary, MasteryCheck, type MasteryQuestion } from "./shared";
 import EqLayout from "./EqLayout";
 import EqSourcePanel from "./EqSourcePanel";
 import PVHero from "@/components/lessons/present-value-relations/PVHero";
 import { useReportEqComplete } from "@/lib/eq-progress";
-import NorthstarCase from "./NorthstarCase";
-import ExpandableQA from "./ExpandableQA";
+import AppleEquityCase from "./NorthstarCase";
 
-const SUMMARY_POINTS = [
-  "A defensible valuation requires separating temporary growth from sustainable growth.",
-  "Terminal value captures all post-forecast dividends and often represents the majority of total value.",
-  "Payout policy affects value only when ROE differs from the cost of equity.",
-  "When ROE = r, changing payout changes dividend timing but not present value.",
-  "A higher cost of equity reduces valuation without changing the company's cash generation.",
-  "The simple PVGO decomposition is reliable only when the earnings baseline is sustainable.",
-  "Temporary earnings growth cannot be used as a perpetual Gordon growth rate.",
-  "Equity valuation is not mechanical — it requires judgment about which assumptions are plausible.",
-];
-
-const QUESTIONS: MasteryQuestion[] = [
+const questions: MasteryQuestion[] = [
   {
-    id: "q1",
-    type: "single",
-    prompt:
-      "Northstar's ROE falls to 10% (equal to r) in Year 4. What does this imply about mature-stage reinvestment?",
+    id: "q1", type: "single",
+    prompt: "Which number came from Apple’s 2026 filing?",
     choices: [
-      {
-        id: "zero",
-        label:
-          "Mature-stage reinvestment has zero NPV — growth continues but adds no value.",
-      },
-      { id: "nogrowth", label: "The company stops growing entirely." },
-      { id: "negative", label: "Mature-stage reinvestment destroys value." },
+      { id: "a", label: "15% return on future investments" },
+      { id: "b", label: "$8.98 diluted earnings per share" },
+      { id: "c", label: "60% mature payout" },
     ],
-    correctId: "zero",
-    hint: "When ROE = r, each retained dollar earns exactly the required return.",
+    correctId: "b", hint: "The income statement reports diluted EPS. We chose both future percentages for the exercise.",
   },
   {
-    id: "q2",
-    type: "single",
-    prompt:
-      "Why does raising early-stage payout from 30% to 60% reduce Northstar's value slightly?",
+    id: "q2", type: "single",
+    prompt: "Why did a larger early dividend reduce value in the starting model?",
     choices: [
-      {
-        id: "roe",
-        label:
-          "Because retained capital earns 15% while investors require only 10% — sacrificing positive-NPV growth.",
-      },
-      { id: "less", label: "Because paying dividends is always bad." },
-      { id: "tax", label: "Because dividends are taxed." },
+      { id: "a", label: "Retaining less gave up investments earning 15% against a required 10%." },
+      { id: "b", label: "Every dividend reduces shareholder value." },
+      { id: "c", label: "The company stopped earning money." },
     ],
-    correctId: "roe",
-    hint: "During Years 1–3, ROE (15%) exceeds r (10%). Less retention means fewer positive-NPV investments.",
+    correctId: "a", hint: "Compare the return on a new dollar of investment with the required return.",
   },
   {
-    id: "q3",
-    type: "single",
-    prompt:
-      "Why does raising mature-stage payout from 60% to 90% leave value unchanged?",
+    id: "q3", type: "single",
+    prompt: "At a required return of 10%, why did changing the later payout from 60% to 90% leave value unchanged?",
     choices: [
-      {
-        id: "eqr",
-        label:
-          "Because mature ROE = r, so reinvestment is zero-NPV regardless of payout.",
-      },
-      { id: "growth", label: "Because the company has no growth." },
-      { id: "div", label: "Because dividends don't matter." },
+      { id: "a", label: "Earnings stopped growing." },
+      { id: "b", label: "Dividend timing always has no effect." },
+      { id: "c", label: "New investments earned exactly the required 10%." },
     ],
-    correctId: "eqr",
-    hint: "When ROE = r, any retention rate produces the same present value.",
+    correctId: "c", hint: "With these assumptions a retained dollar has the same present value as a dollar distributed today.",
   },
   {
-    id: "q4",
-    type: "single",
-    prompt:
-      "A junior analyst computes PVGO = P₀ − EPS₁/r = 113.70 − 150 = −$36.30. What is wrong?",
+    id: "q4", type: "single",
+    prompt: "When would $8.98 divided by 10% give a misleading no-growth baseline?",
     choices: [
-      {
-        id: "temp",
-        label:
-          "EPS₁ = $15 is temporary (15% ROE). Capitalizing it forever overstates assets-in-place.",
-      },
-      { id: "formula", label: "The PVGO formula is wrong." },
-      { id: "price", label: "The stock price is wrong." },
+      { id: "a", label: "When $8.98 contains a temporary boost to earnings." },
+      { id: "b", label: "When the arithmetic is performed in dollars." },
+      { id: "c", label: "When the share has a ticker." },
     ],
-    correctId: "temp",
-    hint: "The simple decomposition requires a sustainable no-growth earnings baseline.",
+    correctId: "a", hint: "The PVGO shortcut needs an earnings level sustainable without new growth investment.",
   },
   {
-    id: "q5",
-    type: "single",
-    prompt:
-      "An analyst says 'dividend yield 1% + next-year EPS growth 15% = 16% expected return.' What is wrong?",
+    id: "q5", type: "single",
+    prompt: "What major cash outflow did the simplified forecast set to zero?",
     choices: [
-      {
-        id: "perp",
-        label:
-          "The Gordon formula requires sustainable perpetual growth, not one-year earnings growth.",
-      },
-      { id: "math", label: "The arithmetic is wrong." },
-      { id: "yield", label: "The yield should be higher." },
+      { id: "a", label: "All dividends" },
+      { id: "b", label: "Share repurchases" },
+      { id: "c", label: "All spending on equipment" },
     ],
-    correctId: "perp",
-    hint: "g in r = D₁/P₀ + g must be a long-run sustainable rate.",
+    correctId: "b", hint: "The fixed-share model reinvests all earnings left after dividends. Apple spent $86,390 million buying shares in fiscal 2026.",
   },
   {
-    id: "q6",
-    type: "single",
-    prompt: "When r − g is small, what happens to valuation sensitivity?",
+    id: "q6", type: "single",
+    prompt: "What happens as the required return approaches perpetual growth from above, holding the next dividend fixed?",
     choices: [
-      {
-        id: "high",
-        label:
-          "Small changes in r or g cause large changes in estimated value.",
-      },
-      { id: "low", label: "Valuation becomes insensitive." },
-      { id: "none", label: "Sensitivity is unaffected." },
+      { id: "a", label: "The value settles at the next dividend." },
+      { id: "b", label: "The formula becomes more reliable." },
+      { id: "c", label: "The denominator shrinks and the estimate becomes very sensitive." },
     ],
-    correctId: "high",
-    hint: "P₀ = D₁/(r−g). When the denominator is small, small changes in either variable cause large swings.",
+    correctId: "c", hint: "Terminal value divides the next dividend by the difference between the required return and long-run growth.",
   },
 ];
 
 export default function Lesson4_7() {
   const report = useReportEqComplete("equity-valuation-case-lab");
-
   return (
     <EqLayout>
       <PVHero
         index="4.7"
-        eyebrow="Lesson 4.7 · Module 4"
+        eyebrow="Lesson 4.7 · Equities"
         heading="Equity Valuation Case Lab"
-        subheading="Integrate every concept from Lessons 4.1–4.6 into one connected analyst case. Build a forecast, calculate terminal value, evaluate payout policies, stress-test assumptions, diagnose errors, and prepare an investment memo for Northstar Systems."
-        bullets={[
-          "Build a multi-stage earnings and dividend forecast",
-          "Evaluate payout policies when ROE ≠ r and when ROE = r",
-          "Stress-test valuation under different costs of equity",
-          "Diagnose common analyst errors and prepare an investment memo",
-        ]}
-        primaryLabel="Start the Northstar Case"
-        secondaryLabel="View module map"
+        subheading="Apple earned $8.98 per diluted share and declared $1.06 in dividends per share in fiscal 2026. What does a dividend model miss when a company buys back so much stock?"
+        primaryLabel="Read the numbers"
       />
-
-      {/* Case brief */}
-      <Reveal className="mt-8">
-        <div className="glass-panel p-6 sm:p-7">
-          <div className="ops-eyebrow text-[11px] text-slate-400">
-            Case brief
-          </div>
-          <h2 className="ops-section-title mt-3 text-2xl sm:text-3xl">
-            Northstar Systems
-          </h2>
-          <p className="ops-body mt-3 text-[16px] text-slate-200">
-            You are an equity analyst preparing a recommendation for the
-            investment committee. Northstar Systems currently enjoys temporary
-            above-normal investment opportunities. Competition is expected to
-            reduce its ROE after three years. Your job is to value the company,
-            evaluate policy alternatives, stress-test assumptions, and produce a
-            defensible memo.
-          </p>
-
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[420px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-white/10 font-sans text-[12px] tracking-[0.01em] text-slate-500">
-                  <th className="px-3 py-2">Assumption</th>
-                  <th className="px-3 py-2">Years 1–3</th>
-                  <th className="px-3 py-2">Year 4+</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-b border-white/5">
-                  <td className="px-3 py-2.5 text-slate-300">BVPS₀</td>
-                  <td className="px-3 py-2.5 font-sans text-slate-100">
-                    $100.00
-                  </td>
-                  <td className="px-3 py-2.5 font-sans text-slate-400">—</td>
-                </tr>
-                <tr className="border-b border-white/5">
-                  <td className="px-3 py-2.5 text-slate-300">ROE</td>
-                  <td className="px-3 py-2.5 font-sans text-accent-green">
-                    15%
-                  </td>
-                  <td className="px-3 py-2.5 font-sans text-accent-amber">
-                    10%
-                  </td>
-                </tr>
-                <tr className="border-b border-white/5">
-                  <td className="px-3 py-2.5 text-slate-300">Payout ratio</td>
-                  <td className="px-3 py-2.5 font-sans text-slate-100">30%</td>
-                  <td className="px-3 py-2.5 font-sans text-slate-100">60%</td>
-                </tr>
-                <tr>
-                  <td className="px-3 py-2.5 text-slate-300">
-                    Cost of equity (r)
-                  </td>
-                  <td className="px-3 py-2.5 font-sans text-accent-cyan">
-                    10%
-                  </td>
-                  <td className="px-3 py-2.5 font-sans text-accent-cyan">
-                    10%
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-4 rounded-lg border border-accent-purple/30 bg-accent-purple/5 p-4">
-            <div className="ops-caption text-[11px] text-accent-purple">
-              Key economic context
-            </div>
-            <p className="ops-body mt-1.5 text-[15px] text-slate-200">
-              During Years 1–3, ROE (15%) exceeds the cost of equity (10%), so
-              reinvestment creates value. From Year 4 onward, ROE equals r, so
-              mature-stage growth continues but has zero NPV. Northstar can
-              still grow — but that growth does not add shareholder value.
-            </p>
-          </div>
-        </div>
-      </Reveal>
-
-      {/* Prior-lesson bridge */}
-      <Reveal className="mt-8">
-        <Panel>
-          <p className="ops-body text-[16px] text-slate-200">
-            Lessons 4.1–4.6 built the toolkit: equity ownership, the DDM, the
-            Gordon model, multi-stage growth, earnings retention (
-            <InlineMath>{String.raw`g = b \times ROE`}</InlineMath>), and PVGO.
-            Now you will apply all of them to a single company in a structured
-            analyst workflow. This is not a collection of separate quiz
-            questions — it is a connected case.
-          </p>
-        </Panel>
-      </Reveal>
-
-      {/* The case */}
-      <Reveal className="mt-10">
-        <NorthstarCase />
-      </Reveal>
-
-      {/* Module synthesis */}
-      <Reveal className="mt-16">
-        <SectionHeading
-          index="★"
-          eyebrow="Module 4 synthesis"
-          title="Equity valuation is judgment, not arithmetic"
-        />
-      </Reveal>
-      <Reveal className="mt-5">
-        <Panel>
-          <div className="space-y-3">
-            {[
-              "Equity ownership → you hold a residual claim on the company's future economic benefits.",
-              "Shareholder distributions → dividends, buybacks, acquisition proceeds, or capital gains.",
-              "One-period valuation → P₀ = E[D₁ + P₁] / (1+r).",
-              "DDM → P₀ = Σ E[Dₜ] / (1+r)ᵗ — the stock is worth the PV of all future distributions.",
-              "Gordon Growth → P₀ = D₁/(r−g) — a shortcut that requires r > g and sustainable growth.",
-              "Multi-stage growth → separate explicit forecasts from terminal value.",
-              "Earnings and retention → g = b × ROE — growth comes from reinvesting at the firm's ROE.",
-              "ROE vs cost of equity → growth creates value only when ROE > r.",
-              "PVGO → P₀ = EPS₁/r + PVGO — decompose value into existing assets and future opportunities.",
-              "P/E → P/E = 1/r + PVGO/EPS₁ — safer earnings and profitable growth both raise the multiple.",
-              "Analyst judgment → which growth is temporary? Which earnings are sustainable? How sensitive is the conclusion?",
-            ].map((point, i) => (
-              <div key={i} className="flex items-start gap-3">
-                <span className="mt-0.5 inline-flex h-6 min-w-6 flex-shrink-0 items-center justify-center rounded-md border border-accent-cyan/40 bg-accent-cyan/10 px-1.5 font-sans text-[12px] text-accent-cyan">
-                  {i + 1}
-                </span>
-                <span className="ops-body text-[15px] leading-7 text-slate-200">
-                  {point}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-5 rounded-lg border border-accent-green/30 bg-accent-green/[0.06] p-4">
-            <p className="ops-definition text-[16px]">
-              Equity valuation is not a mechanical exercise of inserting numbers
-              into a formula. A defensible valuation requires the analyst to
-              determine which growth is temporary, which earnings are
-              sustainable, whether reinvestment earns more than the cost of
-              equity, whether terminal assumptions are economically plausible,
-              and how sensitive the conclusion is to market-required returns.
-            </p>
-          </div>
-        </Panel>
-      </Reveal>
-
-      {/* Mastery check */}
-      <Reveal className="mt-12">
-        <SectionHeading
-          index="✓"
-          eyebrow="Mastery"
-          title="Case mastery check"
-        />
-      </Reveal>
-      <Reveal className="mt-6">
-        <MasteryCheck
-          title="Lesson 4.7 mastery check"
-          passCount={4}
-          onComplete={() => report()}
-          continueLabel="Continue to Risk and Return"
-          continueHref="/lessons/risk-return-what-they-mean"
-          questions={QUESTIONS}
-        />
-      </Reveal>
-
-      {/* Summary */}
-      <Reveal className="mt-8">
-        <LessonSummary
-          points={SUMMARY_POINTS}
-          continueLabel="Continue to Risk and Return"
-          continueHref="/lessons/risk-return-what-they-mean"
-          backLabel="Back to PVGO and P/E"
-          backHref="/lessons/equity-growth-opportunities-pvgo-pe"
-        />
-      </Reveal>
-
-      {/* Sources */}
-      <Reveal className="mt-8">
-        <EqSourcePanel
-          sources={[
-            "MIT OpenCourseWare, 15.401 Finance Theory I, Fall 2008, Andrew W. Lo and Jiang Wang, Common Stock Problems and Solutions.",
-            "MIT 15.401 Lecture 7: Equities slides and transcript.",
-            "FINRA investor education, stocks, dividends, and shareholder rights.",
-          ]}
-        />
-      </Reveal>
+      <FieldCase name="buybacks" />
+      <AppleEquityCase />
+      <div className="mt-12">
+        <MasteryCheck title="Lesson 4.7 mastery check" passCount={4} onComplete={report}
+          continueLabel="Continue to Risk and Return" continueHref="/lessons/risk-return-what-they-mean" questions={questions} />
+      </div>
+      <div className="mt-8">
+        <LessonSummary points={[
+          "Start with a dated financial statement and identify each forward-looking assumption.",
+          "Reinvestment adds value when new capital earns more than the required return.",
+          "Terminal value depends on the next dividend and a sustainable growth rate below the required return.",
+          "Apple’s buybacks show why the assumed use of retained cash deserves scrutiny.",
+        ]} continueLabel="Continue to Risk and Return" continueHref="/lessons/risk-return-what-they-mean"
+          backLabel="Back to PVGO and P/E" backHref="/lessons/equity-growth-opportunities-pvgo-pe" />
+      </div>
+      <div className="mt-8">
+        <EqSourcePanel sources={[
+          "Apple Inc., 2026 Form 10-K, Item 8. Statements of operations, shareholders’ equity and cash flows. Link in step 1.",
+          "Investing Studio built the forecast for this exercise. The result is a scenario, separate from Apple guidance or an observed market price.",
+          "MIT OpenCourseWare, Finance Theory I, Fall 2008, Andrew W. Lo, Lecture 7, Equities.",
+        ]} />
+      </div>
     </EqLayout>
   );
 }

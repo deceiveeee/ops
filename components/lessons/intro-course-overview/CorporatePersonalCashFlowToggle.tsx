@@ -88,12 +88,10 @@ export default function CorporatePersonalCashFlowToggle({
 
   const select = (n: number) => {
     setActive(n);
-    setVisited((prev) => {
-      const next = new Set(prev);
-      next.add(n);
-      if (next.size === 5) onComplete?.();
-      return next;
-    });
+    if (visited.has(n)) return;
+    const next = new Set(visited).add(n);
+    setVisited(next);
+    if (next.size === 5) onComplete?.();
   };
 
   const switchMode = (m: Mode) => {

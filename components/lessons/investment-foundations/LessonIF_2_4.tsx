@@ -11,9 +11,9 @@ export default function LessonIF_2_4() {
       <BondLessonHero
         number="2.4"
         title="Default Risk: Can the Issuer Deliver?"
-        intro="The contract states the payments. Credit analysis studies whether the issuer’s operating cash can support those payments through changing business conditions."
-        mission="Stress an issuer’s cash-flow machine, trace the three default-risk drivers, and build a credit-rating evidence file."
-        action="Stress the issuer"
+        intro="Valaris owed about $19.3 million in interest on July 15, 2020. What arrived in investors’ accounts?"
+        mission="Check the missed payment. Then compare Apple and Amazon using their cash flow statements."
+        action="Check the payment"
         minutes="18–20 minutes"
         artifact="One credit evidence file"
       />

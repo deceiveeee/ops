@@ -56,7 +56,7 @@ export default function FinancialStatementLessonHero({
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-2">
                 <span className="ops-caption text-[12px] text-slate-500">
-                  Cedar Works · Annual report
+                  Microsoft · FY 2025
                 </span>
                 <span className="h-2 w-2 rounded-full bg-accent-amber" />
               </div>
@@ -91,7 +91,7 @@ export default function FinancialStatementLessonHero({
         <div className="ops-definition-card p-5 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="ops-caption text-[12px] text-accent-amber">Your investigation</div>
+              <div className="ops-caption text-[12px] text-accent-amber">Your task</div>
               <p className="ops-body-strong mt-2 max-w-xl text-[16px] text-white">{mission}</p>
             </div>
             <a
@@ -107,7 +107,7 @@ export default function FinancialStatementLessonHero({
       <Reveal delay={0.08} className="relative mt-4">
         <div className="flex flex-wrap gap-2 text-[14px] text-slate-400">
           <span className="rounded-full border border-white/10 px-3 py-1.5">{minutes}</span>
-          <span className="rounded-full border border-white/10 px-3 py-1.5">Four evidence scans</span>
+          <span className="rounded-full border border-white/10 px-3 py-1.5">Four steps</span>
           <span className="rounded-full border border-white/10 px-3 py-1.5">{artifact}</span>
         </div>
       </Reveal>

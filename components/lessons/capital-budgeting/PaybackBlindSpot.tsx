@@ -20,19 +20,19 @@ const PROJECTS: Record<ProjectKey, {
   tone: "cyan" | "green" | "red";
 }> = {
   A: {
-    name: "Project A · stops after payback",
+    name: "Cash stops after payback",
     blurb: "Recovers the $100 investment in 2 years, then produces nothing.",
     flows: [-100, 50, 50, 0, 0],
     tone: "cyan",
   },
   B: {
-    name: "Project B · valuable later cash",
-    blurb: "Same payback as A, but continues producing substantial cash in Years 3–4.",
+    name: "Cash keeps coming in",
+    blurb: "Two-year payback, followed by more cash in years three and four.",
     flows: [-100, 50, 50, 100, 100],
     tone: "green",
   },
   C: {
-    name: "Project C · later cleanup cost",
+    name: "Cleanup bill at closing",
     blurb: "Recovers quickly, but a large shutdown payment is required in Year 4.",
     flows: [-100, 60, 60, 0, -120],
     tone: "red",

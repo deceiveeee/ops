@@ -21,8 +21,8 @@ const STEPS = [
     label: "Define",
     title: "Match demands with capacity",
     guide:
-      "Investor–philosophy fit compares what a philosophy requires with what the investor can reliably supply. Begin with one value opportunity and two investors.",
-    instruction: "Study the worked example, then identify the binding constraint.",
+      "Take one fund and ask two questions. Could you wait out a loss with long-term savings? Could you do that with money for your next bill?",
+    instruction: "Replay a real quarter, then find the deadline that limits your options.",
     next: "Separate the three fit questions",
   },
   {
@@ -31,14 +31,14 @@ const STEPS = [
     guide:
       "A fit decision becomes clearer when strategy demands, financial capacity, and personal preference are evaluated separately.",
     instruction: "Classify all three facts in the fit audit.",
-    next: "Compare two investors",
+    next: "Compare two uses for your money",
   },
   {
     label: "Compare",
-    title: "One belief, two implementations",
+    title: "The same fund, two different jobs",
     guide:
-      "Two investors can agree about the same price gap while choosing different position sizes, holding periods, and portfolio actions.",
-    instruction: "Build the implementation that follows from each investor profile.",
+      "Believing in a long-term strategy and being able to wait for it are separate decisions. Check each goal against the same historical loss.",
+    instruction: "Decide which money could stay invested through a decline.",
     next: "Audit family demands",
   },
   {
@@ -344,6 +344,11 @@ function GuideMessage({ step, done }: { step: number; done: boolean }) {
 function FitDefinitionScene({ onComplete }: SceneProps) {
   const [choice, setChoice] = useState<string | null>(null);
   const correct = choice === "deadline";
+  const [testAmount, setTestAmount] = useState("100");
+  const cents = Math.round(Number(testAmount) * 100);
+  const valid = /^\d{1,9}(?:\.\d{1,2})?$/.test(testAmount) && cents > 0;
+  const loss = Math.round(cents * 2503 / 10000);
+  const dollars = (n: number) => (n / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 
   const choose = (id: string) => {
     setChoice(id);
@@ -360,36 +365,52 @@ function FitDefinitionScene({ onComplete }: SceneProps) {
 
       <div className="mt-5 rounded-2xl border border-accent-cyan/25 bg-accent-cyan/[0.05] p-5 sm:p-6">
         <div className="ops-caption text-[12px] text-accent-cyan">
-          Worked example · One value opportunity
+          Vanguard Value ETF · January to March 2020
         </div>
         <h3 className="ops-interactive-title mt-2 text-xl text-white sm:text-2xl">
-          The same $40 share, two different capital deadlines
+          What if the bill came due on March 31?
         </h3>
         <p className="ops-body mt-3 max-w-3xl text-[15px] leading-7 text-slate-200">
-          Both investors estimate the recovered business at $60 per share. The
-          value thesis may need three to five years, could experience a 35%
-          temporary decline, and requires six hours of research each month.
+          Vanguard’s exchange-traded fund VTV holds large US companies classified as value stocks. Its first-quarter return in 2020 was −25.03%. Check the performance table in the{" "}
+          <a href="https://www.sec.gov/Archives/edgar/data/36405/000003640526000203/f44855d1.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">April 2026 fund prospectus</a>.
         </p>
+        <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3">
+          <label className="text-sm">
+            Try a starting amount in US dollars
+            <input
+              className="mt-2 block w-full max-w-60 rounded-lg border border-current bg-transparent px-3 py-2 text-lg tabular-nums"
+              type="text"
+              inputMode="decimal"
+              value={testAmount}
+              maxLength={12}
+              onChange={(event) => setTestAmount(event.target.value)}
+              aria-invalid={!valid}
+              aria-describedby="fit-return-result"
+            />
+          </label>
+          <output className="mb-1 text-base tabular-nums" aria-live="polite" id="fit-return-result">
+            {valid ? `${dollars(cents - loss)} left · ${dollars(loss)} lost` : "Enter a positive amount with up to two decimal places."}
+          </output>
+        </div>
+        <p className="mt-2 text-xs leading-5">Practice only. The amount stays on this step. We apply the reported return before personal taxes and trading costs.</p>
 
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           <InvestorCard
-            label="Investor A"
+            label="Long-term savings"
             accent="green"
             facts={[
-              "Capital dedicated for seven years",
-              "Emergency reserve held separately",
-              "Eight research hours available each month",
-              "Predefined valuation and position-risk review rule",
+              "No fixed bill depends on this balance.",
+              "You have the option to wait.",
+              "How much could you lose without changing the goal?",
             ]}
           />
           <InvestorCard
-            label="Investor B"
+            label="Your next required payment"
             accent="amber"
             facts={[
-              "Tuition payment due in 18 months",
-              "Investment account may fund that payment",
-              "One research hour available each month",
-              "Existing portfolio concentrated in similar companies",
+              "Find an amount and due date on a bill.",
+              "Check how much you already have set aside.",
+              "Could you still pay it after the loss above?",
             ]}
           />
         </div>
@@ -399,15 +420,12 @@ function FitDefinitionScene({ onComplete }: SceneProps) {
             How to read the example
           </div>
           <p className="ops-body mt-2 text-[14px] leading-6 text-slate-200">
-            The value mechanism has a three-to-five-year clock. Investor B has
-            an 18-month cash deadline. That deadline is a binding constraint:
-            it can force the capital out before the proposed price correction
-            has time to occur.
+            A binding constraint is a limit that rules out a plan. If the bill needs the full starting amount at quarter-end, the loss leaves a shortfall. A later recovery would come too late.
           </p>
         </div>
       </div>
 
-      <QuestionBlock question="Which fact creates the clearest implementation mismatch for Investor B?">
+      <QuestionBlock question="Which fact makes the fund a poor match for the bill?">
         <ChoiceGrid>
           <ChoiceButton
             selected={choice === "deadline"}
@@ -415,7 +433,7 @@ function FitDefinitionScene({ onComplete }: SceneProps) {
             disabled={correct}
             onClick={() => choose("deadline")}
           >
-            The tuition capital may be needed 18 months into a thesis that may require three to five years.
+            The full balance must be available on a fixed date, even if markets fall.
           </ChoiceButton>
           <ChoiceButton
             selected={choice === "agreement"}
@@ -423,7 +441,7 @@ function FitDefinitionScene({ onComplete }: SceneProps) {
             disabled={correct}
             onClick={() => choose("agreement")}
           >
-            Investor B agrees that the recovered business may be worth $60.
+            The fund holds shares in several companies.
           </ChoiceButton>
           <ChoiceButton
             selected={choice === "quote"}
@@ -431,7 +449,7 @@ function FitDefinitionScene({ onComplete }: SceneProps) {
             disabled={correct}
             onClick={() => choose("quote")}
           >
-            Both investors observe the same $40 market price.
+            The fund trades on a stock exchange.
           </ChoiceButton>
         </ChoiceGrid>
       </QuestionBlock>
@@ -439,8 +457,8 @@ function FitDefinitionScene({ onComplete }: SceneProps) {
       {choice && (
         <SceneFeedback correct={correct}>
           {correct
-            ? "Correct. The cash deadline can interrupt the holding period before the value mechanism has time to produce evidence or a price response."
-            : "That fact describes the shared investment idea. Compare the strategy's required time with the date when Investor B may need the capital."}
+            ? "The bill has a due date. A market recovery has no deadline."
+            : "Look for the condition that would force you to withdraw money after a loss."}
         </SceneFeedback>
       )}
     </div>
@@ -465,15 +483,15 @@ const TERM_CASES = [
   },
   {
     label: "Fact 2 of 3",
-    prompt: "The capital is assigned to a home purchase fourteen months from today.",
+    prompt: "The money has to cover your next bill by its due date.",
     answer: "capacity",
     feedback: "The cash deadline limits how long this investor can keep the capital exposed.",
   },
   {
     label: "Fact 3 of 3",
-    prompt: "The investor chooses a smoother return experience even though the capital can remain invested for ten years.",
+    prompt: "Even with no upcoming bill, you prefer a smoother ride to large swings in value.",
     answer: "preference",
-    feedback: "The financial horizon is long; the stated choice describes the return experience the investor prefers.",
+    feedback: "You are describing the ups and downs you would choose to live with.",
   },
 ] as const;
 
@@ -545,47 +563,47 @@ function FitTermsScene({ onComplete }: SceneProps) {
 const IMPLEMENTATION_CASES = [
   {
     label: "Decision 1 of 4 · Holding period",
-    prompt: "Who can supply capital for the full three-to-five-year correction window?",
+    prompt: "Which money has more time to ride out losses?",
     answer: "a",
     options: [
-      ["a", "Investor A, whose capital is dedicated for seven years."],
-      ["b", "Investor B, whose tuition payment is due in 18 months."],
-      ["same", "Both investors have the same effective horizon."],
+      ["a", "Long-term savings with no fixed bill attached."],
+      ["b", "The full balance needed on the next payment date."],
+      ["same", "Both have the same time horizon because the fund is the same."],
     ],
-    feedback: "Investor A's seven-year capital window covers the proposed correction period.",
+    feedback: "A longer horizon leaves more options. A recovery is never guaranteed.",
   },
   {
     label: "Decision 2 of 4 · Liquidity",
-    prompt: "Which implementation protects Investor B's tuition obligation?",
+    prompt: "How can you avoid relying on a rebound to pay the bill?",
     answer: "reserve",
     options: [
-      ["reserve", "Keep tuition capital available and evaluate the value strategy only with capital beyond that obligation."],
-      ["all", "Invest the tuition capital because both investors share the same valuation estimate."],
-      ["extend", "Treat the 18-month payment date as a flexible five-year horizon."],
+      ["reserve", "Set aside the required amount first. Evaluate only the remaining money for long-term exposure."],
+      ["all", "Put the entire bill amount into the fund because you like its approach."],
+      ["extend", "Assume the market will recover by the due date."],
     ],
     feedback: "The cash obligation defines which capital can remain exposed to a multi-year mechanism.",
   },
   {
     label: "Decision 3 of 4 · Position risk",
-    prompt: "How should the two profiles affect position construction?",
+    prompt: "How would you decide how much money could face a market loss?",
     answer: "different",
     options: [
-      ["different", "Use each investor's loss capacity, liquidity, and existing concentration to set a different exposure."],
-      ["equal", "Use equal position sizes because the market belief is equal."],
-      ["price", "Use the $40 share price as the position-size rule."],
+      ["different", "Check each goal’s deadline, the shortfall you could absorb and your existing investments."],
+      ["equal", "Use an equal amount for every goal."],
+      ["price", "Let the fund’s share price set the amount."],
     ],
-    feedback: "A belief supports research; the investor profile determines how much capital can responsibly carry the implementation.",
+    feedback: "A position can be too large when a loss would put a necessary payment at risk.",
   },
   {
     label: "Decision 4 of 4 · Portfolio action",
-    prompt: "What does the shared value belief imply for these two investors?",
+    prompt: "Can the same belief about value stocks lead to two different decisions?",
     answer: "portfolios",
     options: [
-      ["portfolios", "The shared belief can lead to different position sizes, holding periods, or a decision to leave some capital uncommitted."],
-      ["identical", "The shared belief requires identical portfolios."],
-      ["deadline", "The shared belief removes Investor B's tuition deadline."],
+      ["portfolios", "Yes. The bill could rule out stock exposure even while you study value funds for long-term savings."],
+      ["identical", "No. The same belief requires identical investments."],
+      ["deadline", "No. Belief in a recovery removes the deadline."],
     ],
-    feedback: "Implementation translates one market belief through each investor's actual constraints.",
+    feedback: "You can hold the same view about stocks while giving each dollar a different job.",
   },
 ] as const;
 
@@ -605,29 +623,27 @@ function TwoInvestorScene({ onComplete }: SceneProps) {
     <div>
       <DefinitionPanel
         label="Implementation"
-        title="A belief becomes a portfolio through investor constraints"
+        title="Which money can afford to wait?"
         definition="Implementation converts a market belief into position size, diversification, expected holding period, turnover, and capital-allocation rules. Each rule must fit the investor who will carry it."
       />
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <InvestorCard
-          label="Investor A · Seven-year capital"
+          label="Long-term savings"
           accent="green"
           facts={[
-            "Stable income and separate emergency reserve",
-            "Diversified existing portfolio",
-            "Moderate financial capacity for temporary losses",
-            "Eight research hours each month",
+            "No fixed bill attached",
+            "Can the goal survive a weak quarter?",
+            "Could you wait longer if losses continued?",
           ]}
         />
         <InvestorCard
-          label="Investor B · 18-month tuition capital"
+          label="Upcoming bill"
           accent="amber"
           facts={[
-            "Large known cash payment approaching",
-            "Concentrated existing portfolio",
-            "Limited financial capacity for a prolonged decline",
-            "One research hour each month",
+            "Full amount needed by a set date",
+            "Use the March 2020 result as a check.",
+            "Every $100 would have ended at $74.97.",
           ]}
         />
       </div>
@@ -670,20 +686,20 @@ function TwoInvestorScene({ onComplete }: SceneProps) {
 const DEMAND_CASES = [
   {
     family: "Value investing",
-    mechanism: "A price gap may take four years to close and can deepen before evidence improves.",
-    profile: "The investor needs most of the capital for a down payment in twelve months.",
+    mechanism: "A value strategy can lose money before a low price recovers. VTV lost 25.03% in the first quarter of 2020.",
+    profile: "Check a bill that must be paid in full. If you need the balance on that date, what could prevent you from waiting?",
     answer: "horizon",
     options: [
       ["horizon", "Horizon and liquidity"],
       ["tools", "Charting software"],
       ["tax", "Dividend tax treatment"],
     ],
-    feedback: "The cash deadline arrives years before the proposed correction window.",
+    feedback: "A fixed payment date can force a sale before a recovery.",
   },
   {
     family: "Momentum & technical",
     mechanism: "The process updates signals daily and trades when trend and risk rules change.",
-    profile: "The investor checks the portfolio once each month and has no automated process.",
+    profile: "Check your calendar. If you cannot review daily signals or automate orders, which resource is missing?",
     answer: "operations",
     options: [
       ["operations", "Research time and execution system"],
@@ -694,20 +710,20 @@ const DEMAND_CASES = [
   },
   {
     family: "Information-based investing",
-    mechanism: "The edge requires ten hours of weekly filing and industry research using lawful public information.",
-    profile: "The investor has one research hour each week and limited accounting experience.",
+    mechanism: "This approach depends on finding something other investors missed in a company’s public filings.",
+    profile: "Open an annual report. If you cannot yet interpret the accounts or make time for the notes, what needs work?",
     answer: "research",
     options: [
       ["research", "Research time and analytical skill"],
       ["horizon", "Calendar age"],
       ["quote", "Access to a delayed price quote"],
     ],
-    feedback: "The proposed information edge depends on research capacity the profile cannot currently supply.",
+    feedback: "The approach depends on time and skill to interpret company reports.",
   },
   {
     family: "Relative-value arbitrage",
-    mechanism: "The trade requires short borrow, stable funding, and the ability to survive a widening price difference.",
-    profile: "The account has no borrowing access and must remain fully liquid.",
+    mechanism: "Selling borrowed shares and buying a related asset requires permission to borrow and enough funding to keep both positions open.",
+    profile: "Check the account agreement. If it only permits cash purchases, which requirement is missing?",
     answer: "access",
     options: [
       ["access", "Market access, funding, and liquidity"],
@@ -746,7 +762,7 @@ function DemandAuditScene({ onComplete }: SceneProps) {
       >
         <div className="mb-4 grid gap-3 sm:grid-cols-2">
           <FactCard label="Philosophy demand" value={current.mechanism} />
-          <FactCard label="Investor profile" value={current.profile} />
+          <FactCard label="What to check" value={current.profile} />
         </div>
         <ChoiceGrid>
           {current.options.map(([id, label]) => (
@@ -780,34 +796,34 @@ function DemandAuditScene({ onComplete }: SceneProps) {
 const STRESS_CASES = [
   {
     label: "Stress event 1 of 3 · Price decline",
-    prompt: "The position falls 25%. New operating evidence remains consistent with the valuation thesis, and the position remains within its risk limit.",
+    prompt: "Replay VTV’s 25.03% quarterly decline in 2020. Before changing your plan in response to that number alone, what should you check?",
     answer: "review",
     options: [
       ["review", "Review the thesis evidence, valuation range, and position risk at the scheduled checkpoint, then follow the predefined rule."],
-      ["sell", "Sell solely because the market price fell 25%."],
+      ["sell", "Sell because of the quarterly percentage alone."],
       ["double", "Double the position solely because the market price is lower."],
     ],
     feedback: "The review rule checks evidence and risk before translating the price move into an action.",
   },
   {
     label: "Stress event 2 of 3 · Thesis evidence",
-    prompt: "A major customer leaves permanently. Updated cash flows remove the estimated value gap that supported the position.",
+    prompt: "Apple warned of a supply disruption in November 2022. If your valuation depends on iPhone sales, how would you check whether the news changes it?",
     answer: "update",
     options: [
-      ["update", "Update the value estimate and resize or exit according to the thesis-invalidation rule."],
+      ["update", "Review shipment expectations and cash flows, then update the valuation if the evidence changes it."],
       ["wait", "Keep the original estimate unchanged until the market price recovers."],
       ["headline", "Base the decision on the emotional tone of the latest headline."],
     ],
-    feedback: "The original mechanism depended on recovered cash flows, so permanent cash-flow evidence changes the thesis.",
+    feedback: "Apple expected lower shipments of two models. Separate delayed sales from permanently lost sales before changing the value estimate.",
   },
   {
     label: "Stress event 3 of 3 · Cash need",
-    prompt: "The thesis remains plausible, but a required tuition payment is now due within twelve months.",
+    prompt: "If a bill now depends on money in the account, what should you revisit even if your view of the investment is unchanged?",
     answer: "liquidity",
     options: [
-      ["liquidity", "Restore the required liquidity by reducing exposure according to the cash-needs rule."],
+      ["liquidity", "Recheck the cash needed by the due date and reduce exposure if your payment rule requires it."],
       ["ignore", "Keep all capital exposed because the thesis remains plausible."],
-      ["extend", "Move the tuition deadline to match the strategy horizon."],
+      ["extend", "Assume you can move the deadline to match the strategy."],
     ],
     feedback: "A required cash payment changes capacity even when the market belief remains plausible.",
   },
@@ -838,9 +854,8 @@ function StressRehearsalScene({ onComplete }: SceneProps) {
           Model rule
         </div>
         <p className="ops-body mt-2 text-[14px] leading-6 text-slate-200">
-          At scheduled checkpoints, review thesis evidence, valuation, position
-          risk, costs, and investor constraints. Resize or exit when a
-          predefined invalidation or capacity condition is reached.
+          Check the facts, the amount at risk and the next payment date before acting. For the second decision use{" "}
+            <a href="https://www.apple.com/newsroom/2022/11/update-on-supply-of-iphone-14-pro-and-iphone-14-pro-max/" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Apple’s November 2022 update</a>. Apple expected fewer iPhone 14 Pro and Pro Max shipments because a major assembly site was operating below capacity.
         </p>
       </div>
 
@@ -1337,7 +1352,7 @@ function InvestorCard({
           accent === "green" ? "text-accent-green" : "text-accent-amber",
         )}
       >
-        Investor profile
+        Use of funds
       </div>
       <h4 className="ops-interactive-title mt-2 text-lg text-white">{label}</h4>
       <ul className="mt-3 space-y-2">

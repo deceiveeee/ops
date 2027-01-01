@@ -135,24 +135,24 @@ function MarketValueTable() {
         <thead>
           <tr className="border-b border-white/20 text-left">
             <th className="py-3 pr-8 font-sans text-[13px] tracking-[0.01em] text-slate-400">Company</th>
-            <th className="py-3 pr-8 font-sans text-[13px] tracking-[0.01em] text-slate-400">Total market value</th>
-            <th className="py-3 font-sans text-[13px] tracking-[0.01em] text-slate-400">Market weight</th>
+            <th className="py-3 pr-8 font-sans text-[13px] tracking-[0.01em] text-slate-400">Fund holding, $ millions</th>
+            <th className="py-3 font-sans text-[13px] tracking-[0.01em] text-slate-400">Share of pair</th>
           </tr>
         </thead>
         <tbody className="text-slate-100">
           <tr className="border-b border-white/5">
-            <td className="py-3 pr-8">Atlas</td>
-            <td className="py-3 pr-8 font-sans tabular-nums">$75 billion</td>
+            <td className="py-3 pr-8">Tesla</td>
+            <td className="py-3 pr-8 font-sans tabular-nums">$26,261.313</td>
             <td className="py-3 font-sans tabular-nums text-accent-cyan">75%</td>
           </tr>
           <tr className="border-b border-white/5">
-            <td className="py-3 pr-8">Beacon</td>
-            <td className="py-3 pr-8 font-sans tabular-nums">$25 billion</td>
+            <td className="py-3 pr-8">Coca-Cola</td>
+            <td className="py-3 pr-8 font-sans tabular-nums">$8,754.188</td>
             <td className="py-3 font-sans tabular-nums text-accent-cyan">25%</td>
           </tr>
           <tr>
             <td className="py-3 pr-8 font-semibold text-slate-50">Total</td>
-            <td className="py-3 pr-8 font-sans font-semibold tabular-nums text-slate-50">$100 billion</td>
+            <td className="py-3 pr-8 font-sans font-semibold tabular-nums text-slate-50">$35,015.501</td>
             <td className="py-3 font-sans font-semibold tabular-nums text-accent-green">100%</td>
           </tr>
         </tbody>
@@ -186,8 +186,8 @@ function SamePortfolioDifferentAmounts() {
           </div>
           <div className="mt-4 rounded-lg border border-white/10 bg-ink-950/40 px-3 py-2.5 text-[14px] text-slate-300">
             Risky part is always{" "}
-            <span className="font-sans text-accent-cyan">60% Atlas</span> +{" "}
-            <span className="font-sans text-accent-purple">40% Beacon</span>
+            <span className="font-sans text-accent-cyan">60% Tesla</span> +{" "}
+            <span className="font-sans text-accent-purple">40% Coca-Cola</span>
           </div>
         </div>
       ))}
@@ -319,16 +319,19 @@ export default function Lesson7_1() {
 
         <Reveal>
           <p className="max-w-3xl text-[17px] leading-[1.7] text-slate-200">
-            Use a simple two-company market to make this concrete.
+            Find Tesla and Coca-Cola in the{" "}
+            <a href="https://www.sec.gov/Archives/edgar/data/36405/000003640526000657/vg_500index.htm" target="_blank" rel="noreferrer" className="underline underline-offset-4">
+              Vanguard 500 Index Fund’s September 30, 2026 holdings
+            </a>. The report gives market values in thousands of dollars. Take only those two positions and divide each by their combined value. Tesla accounts for about 75 cents of every dollar in this pair.
           </p>
           <div className="mt-5">
             <MarketValueTable />
           </div>
           <p className="mt-5 max-w-3xl text-[17px] leading-[1.7] text-slate-200">
-            The market portfolio is therefore:
+            For this exercise, treat those two positions as the entire supply of risky assets. These rounded weights describe our model market. The actual fund holds hundreds of securities.
           </p>
           <div className="mt-3 max-w-2xl">
-            <BlockMath>{String.raw`M = 75\%\,\text{Atlas} + 25\%\,\text{Beacon}`}</BlockMath>
+            <BlockMath>{String.raw`M = 75\%\,\text{Tesla} + 25\%\,\text{Coca-Cola}`}</BlockMath>
           </div>
         </Reveal>
 
@@ -361,10 +364,10 @@ export default function Lesson7_1() {
         <Reveal>
           <SamePortfolioDifferentAmounts />
           <p className="mt-5 max-w-3xl text-[17px] leading-[1.7] text-slate-200">
-            Suppose the tangency portfolio is:
+            Test a 60/40 mix as investors’ desired portfolio. This split is a modeling choice, separate from Vanguard’s reported holdings.
           </p>
           <div className="mt-3 max-w-2xl">
-            <BlockMath>{String.raw`T = 60\%\,\text{Atlas} + 40\%\,\text{Beacon}`}</BlockMath>
+            <BlockMath>{String.raw`T = 60\%\,\text{Tesla} + 40\%\,\text{Coca-Cola}`}</BlockMath>
           </div>
         </Reveal>
         <Reveal>
@@ -395,13 +398,13 @@ export default function Lesson7_1() {
             <div className="rounded-2xl border border-accent-cyan/25 bg-accent-cyan/[0.05] p-6">
               <div className="font-sans text-[12px] tracking-[0.01em] text-accent-cyan">Investors collectively want</div>
               <div className="mt-3">
-                <BlockMath>{String.raw`T = 60\%\,\text{Atlas} + 40\%\,\text{Beacon}`}</BlockMath>
+                <BlockMath>{String.raw`T = 60\%\,\text{Tesla} + 40\%\,\text{Coca-Cola}`}</BlockMath>
               </div>
             </div>
             <div className="rounded-2xl border border-accent-amber/25 bg-accent-amber/[0.05] p-6">
               <div className="font-sans text-[12px] tracking-[0.01em] text-accent-amber">But the market supply is</div>
               <div className="mt-3">
-                <BlockMath>{String.raw`M = 75\%\,\text{Atlas} + 25\%\,\text{Beacon}`}</BlockMath>
+                <BlockMath>{String.raw`M = 75\%\,\text{Tesla} + 25\%\,\text{Coca-Cola}`}</BlockMath>
               </div>
             </div>
           </div>
@@ -411,8 +414,8 @@ export default function Lesson7_1() {
             <p className="text-[18px] leading-[1.55] text-white">This cannot be an equilibrium.</p>
             <ul className="mt-4 space-y-2.5">
               {[
-                "Investors collectively demand more Beacon than exists.",
-                "They demand less Atlas than exists.",
+                "Investors collectively demand more Coca-Cola than exists.",
+                "They demand less Tesla than exists.",
                 "Every issued share must ultimately be held by someone.",
                 "Aggregate demand does not match aggregate supply.",
               ].map((item) => (
@@ -448,14 +451,14 @@ export default function Lesson7_1() {
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div className="rounded-2xl border border-accent-purple/30 bg-accent-purple/[0.05] p-6">
               <div className="font-sans text-[12px] tracking-[0.01em] text-accent-purple">
-                Beacon is over-demanded
+                Coca-Cola is over-demanded
               </div>
               <ul className="mt-4 space-y-3">
                 {[
-                  "Investors attempt to buy more Beacon.",
-                  "Beacon's current price rises.",
+                  "Investors attempt to buy more Coca-Cola.",
+                  "Coca-Cola's current price rises.",
                   "For a given expected future payoff, its expected return falls.",
-                  "Beacon becomes less attractive in the tangency portfolio.",
+                  "Coca-Cola becomes less attractive in the tangency portfolio.",
                   "Its desired tangency weight decreases.",
                 ].map((item, i) => (
                   <li key={item} className="flex items-start gap-3 text-[16px] leading-[1.6] text-slate-200">
@@ -467,14 +470,14 @@ export default function Lesson7_1() {
             </div>
             <div className="rounded-2xl border border-accent-cyan/30 bg-accent-cyan/[0.05] p-6">
               <div className="font-sans text-[12px] tracking-[0.01em] text-accent-cyan">
-                Atlas is under-demanded
+                Tesla is under-demanded
               </div>
               <ul className="mt-4 space-y-3">
                 {[
-                  "Investors attempt to sell or avoid Atlas.",
-                  "Atlas's current price falls.",
+                  "Investors attempt to sell or avoid Tesla.",
+                  "Tesla's current price falls.",
                   "For a given expected future payoff, its expected return rises.",
-                  "Atlas becomes more attractive in the tangency portfolio.",
+                  "Tesla becomes more attractive in the tangency portfolio.",
                   "Its desired tangency weight increases.",
                 ].map((item, i) => (
                   <li key={item} className="flex items-start gap-3 text-[16px] leading-[1.6] text-slate-200">
@@ -488,7 +491,7 @@ export default function Lesson7_1() {
         </Reveal>
         <Reveal>
           <p className="max-w-3xl text-[17px] leading-[1.7] text-slate-200">
-            Continue the adjustment: Beacon&apos;s desired tangency weight falls and Atlas&apos;s rises until
+            Continue the adjustment: Coca-Cola&apos;s desired tangency weight falls and Tesla&apos;s rises until
             the desired risky portfolio matches the supply weights.
           </p>
           <div className="mt-5 max-w-2xl">

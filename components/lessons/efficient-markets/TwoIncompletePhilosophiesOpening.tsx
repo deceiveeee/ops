@@ -7,18 +7,8 @@ import { cn } from "@/lib/utils";
 type Choice = "A" | "B" | "neither" | "both";
 
 const PROFILES = [
-  {
-    key: "A" as const,
-    label: "Investor A",
-    quote: "Markets are efficient, so I never need to analyze anything. I buy whatever is popular and hold it.",
-    flaw: "Confuses passive investing with thoughtlessness. Passive investing is a deliberate decision to accept market weights at low cost — not a license to buy whatever is popular without reasoning.",
-  },
-  {
-    key: "B" as const,
-    label: "Investor B",
-    quote: "Markets are irrational, so I can beat them by buying stocks that look cheap.",
-    flaw: "Confuses the existence of mispricing with the ability to identify and exploit it. Markets can be inefficient in aggregate without giving any particular investor a reliable way to profit from it.",
-  },
+ {key: "A" as const, label: "VTI", quote: "VTI gained 2.28% in August 2025.", flaw: "A US market return says nothing about whether you can wait out a loss or when you need cash."},
+ {key: "B" as const, label: "VXUS", quote: "VXUS gained 4.18% in August 2025.", flaw: "A stronger international return in one month gives you no rule for when to buy or sell."},
 ];
 
 export default function TwoIncompletePhilosophiesOpening() {
@@ -39,7 +29,7 @@ export default function TwoIncompletePhilosophiesOpening() {
               {p.label}
             </div>
             <p className="ops-body mt-3 text-[16px] italic leading-[1.6] text-slate-100">
-              &ldquo;{p.quote}&rdquo;
+              {p.quote} <a className="text-sm underline" href={p.key === "A" ? "https://www.sec.gov/Archives/edgar/data/36405/000003640525000235/primary_doc.xml" : "https://www.sec.gov/Archives/edgar/data/736054/000073605425000149/primary_doc.xml"} target="_blank" rel="noreferrer">SEC filing</a>
             </p>
           </div>
         ))}
@@ -48,17 +38,17 @@ export default function TwoIncompletePhilosophiesOpening() {
       {/* Question */}
       <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-5 sm:p-6">
         <p className="ops-body text-[17px] leading-[1.6] text-slate-100">
-          Which investor has the stronger investment philosophy?
+          Which return gives you a complete rule for investing?
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {([
-            { val: "A" as Choice, label: "Investor A" },
-            { val: "B" as Choice, label: "Investor B" },
+            { val: "A" as Choice, label: "VTI" },
+            { val: "B" as Choice, label: "VXUS" },
             { val: "neither" as Choice, label: "Neither" },
-            { val: "both" as Choice, label: "Both are equally strong" },
+            { val: "both" as Choice, label: "Both" },
           ]).map((o) => (
             <button key={o.val} type="button"
-              disabled={choice !== null}
+              disabled={isCorrect}
               onClick={() => setChoice(o.val)}
               className={cn(
                 "rounded-full border px-5 py-2 text-[14px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 disabled:cursor-default",
@@ -84,13 +74,10 @@ export default function TwoIncompletePhilosophiesOpening() {
               isCorrect ? "border-accent-green/30 bg-accent-green/[0.05]" : "border-accent-red/30 bg-accent-red/[0.05]")}>
               <div className={cn("font-sans text-[12px] tracking-[0.01em]",
                 isCorrect ? "text-accent-green" : "text-accent-red")}>
-                {isCorrect ? "Correct" : "Reconsider"}
+                {isCorrect ? "Correct" : "Choose again"}
               </div>
               <p className="ops-body mt-2 text-[16px] leading-[1.65] text-slate-100">
-                {choice === "A" && "Investor A confuses passive investing with thoughtlessness. Passive is a deliberate strategy — not the absence of one."}
-                {choice === "B" && "Investor B confuses the existence of mispricing with the ability to profit from it. Markets can be imperfect without offering any particular investor a reliable edge."}
-                {choice === "both" && "Both philosophies are incomplete in different ways. Neither explains why the strategy should work or why the investor can execute it successfully."}
-                {choice === "neither" && "Neither. Each investor states a conclusion without the supporting beliefs and rules that make a philosophy actionable."}
+                {isCorrect ? "Exactly. A return describes what happened. A plan tells you what to do next." : "What would you do if the two funds traded places next month? Neither number supplies a decision rule."}
               </p>
             </div>
 

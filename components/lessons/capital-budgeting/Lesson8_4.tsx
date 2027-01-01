@@ -73,17 +73,17 @@ const QUESTIONS: MasteryQuestion[] = [
     id: "q2",
     type: "single",
     prompt:
-      "Project A has NPV $2M and IRR 30%. Project B has NPV $20M and IRR 18%. They are mutually exclusive. Which should the company choose and why?",
+      "In the opening-cost exercise, one site has NPV $0.24M and IRR 30%. The full rollout has NPV $11.82M and IRR 20%. They are mutually exclusive. Which should the company choose and why?",
     choices: [
       {
         id: "a",
-        label: "Project B — for mutually exclusive investments, select the highest positive NPV. Project A has a higher IRR but creates less total value.",
+        label: "The full rollout — for mutually exclusive investments, select the highest positive NPV. One site has a higher IRR but creates less total value.",
       },
-      { id: "b", label: "Project A — the higher IRR means a better return on capital." },
+      { id: "b", label: "One site — the higher IRR means a better return on capital." },
       { id: "c", label: "Both — they both have positive NPV." },
     ],
     correctId: "a",
-    hint: "NPV measures total dollars of value created. IRR can mislead when scale differs. Project B's $20M NPV far exceeds Project A's $2M.",
+    hint: "NPV measures total dollars of value created. IRR can mislead when scale differs. Compare $11.82M with $0.24M.",
   },
   {
     id: "q3",
@@ -292,7 +292,7 @@ export default function Lesson8_4() {
         index="8.4.5"
         eyebrow="Section 5 · Why scale matters"
         title="Highest return is not the same as most value created"
-        intro="Two mutually exclusive investments: one has 30% return on $1M, the other has 20% return on $100M. Which creates more value?"
+        intro="Fund one restaurant or scale up to 100? Compare the two plans assuming you can choose only one."
       >
         <Reveal>
           <InteractiveFrame>
@@ -497,8 +497,8 @@ export default function Lesson8_4() {
               relative to the return investors require.
             </ExpandableQA>
             <ExpandableQA question="Does the highest percentage return create the most value?">
-              Not necessarily. Scale matters. A 30% return on $1M creates less value than a 20%
-              return on $100M. For mutually exclusive investments, select the highest positive NPV,
+              Not necessarily. Scale matters. A 30% return on $1.3M creates less value than a 20%
+              return on $130M. For mutually exclusive investments, select the highest positive NPV,
               not the highest IRR.
             </ExpandableQA>
             <ExpandableQA question="Does positive NPV guarantee success?">

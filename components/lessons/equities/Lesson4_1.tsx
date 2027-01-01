@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import {
   Reveal,
@@ -45,32 +46,32 @@ const QUESTIONS: MasteryQuestion[] = [
   {
     id: "q1",
     type: "single",
-    prompt: "A company has 1,000 shares outstanding. You own 10. What fraction of the company do you own?",
+    prompt: "Microsoft had 7,434 million shares outstanding at June 30, 2025. What fraction would a block of 74.34 million shares represent?",
     choices: [
       { id: "one", label: "1%" },
       { id: "five", label: "5%" },
       { id: "ten", label: "10%" },
     ],
     correctId: "one",
-    hint: "10 out of 1,000 shares = 10/1000 = 1%.",
+    hint: "74.34 million ÷ 7,434 million = 1%.",
   },
   {
     id: "q2",
     type: "single",
-    prompt: "A company has assets worth $10M and debt of $6M. What is the equity worth?",
+    prompt: "Microsoft reported $619,003m in assets and $275,524m in liabilities. What was its book equity?",
     choices: [
-      { id: "four", label: "$4M" },
-      { id: "six", label: "$6M" },
-      { id: "sixteen", label: "$16M" },
+      { id: "four", label: "$343,479m" },
+      { id: "six", label: "$275,524m" },
+      { id: "sixteen", label: "$894,527m" },
     ],
     correctId: "four",
-    hint: "Equity = assets − debt = $10M − $6M.",
+    hint: "Book equity = assets less all liabilities. $619,003m − $275,524m = $343,479m.",
   },
   {
     id: "q3",
     type: "single",
     prompt:
-      "A company retains $100 and earns a 4% return while shareholders require 10%. Does this create value?",
+      "In our $100 reinvestment test, a project earns 4% while shareholders require 10%. Does this create value?",
     choices: [
       { id: "no", label: "No, it destroys value." },
       { id: "yes", label: "Yes, because earnings grew." },
@@ -115,6 +116,7 @@ export default function Lesson4_1() {
         primaryLabel="Start"
         secondaryLabel="View module map"
       />
+      <FieldCase name="claim" />
 
       {/* =================================================================== */}
       {/* LEARNING OBJECTIVES                                                 */}
@@ -179,8 +181,7 @@ export default function Lesson4_1() {
       <Reveal className="mt-5">
         <DefinitionCard term="Share of stock">
           A share of stock represents a fractional ownership claim on a company.
-          If a company has 1,000 shares outstanding and you own 10 of them, you
-          own <span className="text-slate-50">1%</span> of the company.
+          The <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://www.microsoft.com/investor/reports/ar25/index.html">Microsoft FY 2025 balance sheet ↗</a> lists 7,434 million shares outstanding. Divide 74.34 million by that total to see how many shares represent <span className="text-slate-50">1%</span> of Microsoft.
         </DefinitionCard>
       </Reveal>
       <Reveal className="mt-5">
@@ -222,11 +223,7 @@ export default function Lesson4_1() {
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            A simple balance sheet makes the residual nature of equity concrete.
-            Suppose a company has assets worth{" "}
-            <strong className="text-white">$10M</strong>, financed by{" "}
-            <strong className="text-white">$6M</strong> of debt and{" "}
-            <strong className="text-white">$4M</strong> of equity.
+            Find the balance sheet in Microsoft’s annual report. At June 30, 2025, what was left for shareholders after subtracting everything the company owed? The figures below are book amounts in millions of dollars.
           </p>
           <div className="mt-5 overflow-x-auto">
             <table className="w-full min-w-[320px] border-collapse text-left">
@@ -240,17 +237,17 @@ export default function Lesson4_1() {
               <tbody className="font-sans text-[15px] text-slate-200">
                 <tr>
                   <td className="py-2 pr-6">Assets</td>
-                  <td className="py-2 pr-6 text-slate-50">$10M</td>
+                  <td className="py-2 pr-6 text-slate-50">$619,003m</td>
                   <td className="py-2 text-slate-300">What the company owns</td>
                 </tr>
                 <tr>
-                  <td className="py-2 pr-6">Debt</td>
-                  <td className="py-2 pr-6 text-accent-amber">$6M</td>
-                  <td className="py-2 text-slate-300">Senior, contractual</td>
+                  <td className="py-2 pr-6">Liabilities</td>
+                  <td className="py-2 pr-6 text-accent-amber">$275,524m</td>
+                  <td className="py-2 text-slate-300">Debts and other obligations</td>
                 </tr>
                 <tr>
-                  <td className="py-2 pr-6">Equity</td>
-                  <td className="py-2 pr-6 text-accent-green">$4M</td>
+                  <td className="py-2 pr-6">Book equity</td>
+                  <td className="py-2 pr-6 text-accent-green">$343,479m</td>
                   <td className="py-2 text-slate-300">Residual</td>
                 </tr>
               </tbody>
@@ -271,26 +268,18 @@ export default function Lesson4_1() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-accent-red/30 bg-accent-red/[0.05] p-5">
             <div className="ops-caption text-[11px] text-accent-red">
-              Downside asymmetry
+              Stress test · Asset loss
             </div>
             <p className="ops-body mt-2 text-[15px] leading-7 text-slate-200">
-              Assets fall from <strong className="text-white">$10M</strong> to{" "}
-              <strong className="text-white">$7M</strong> (a 30% drop). Debt is
-              still <strong className="text-white">$6M</strong>. Equity collapses
-              from <strong className="text-white">$4M</strong> to{" "}
-              <strong className="text-accent-red">$1M</strong> — a 75% drop.
+              Hold liabilities fixed. Reduce assets by $100 billion to $519,003m. That is a 16.2% drop. Book equity falls to <strong className="text-accent-red">$243,479m</strong>, down 29.1%.
             </p>
           </div>
           <div className="rounded-xl border border-accent-green/30 bg-accent-green/[0.05] p-5">
             <div className="ops-caption text-[11px] text-accent-green">
-              Upside asymmetry
+              Stress test · Asset gain
             </div>
             <p className="ops-body mt-2 text-[15px] leading-7 text-slate-200">
-              Assets rise from <strong className="text-white">$10M</strong> to{" "}
-              <strong className="text-white">$15M</strong> (a 50% gain). Debt is
-              still <strong className="text-white">$6M</strong>. Equity rises
-              from <strong className="text-white">$4M</strong> to{" "}
-              <strong className="text-accent-green">$9M</strong> — a 125% gain.
+              Hold liabilities fixed. Raise assets by $100 billion to $719,003m. That is a 16.2% increase. Book equity rises to <strong className="text-accent-green">$443,479m</strong>, up 29.1%.
             </p>
           </div>
         </div>
@@ -298,11 +287,7 @@ export default function Lesson4_1() {
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[15px] text-slate-300">
-            Lenders keep their contractual <strong className="text-white">$6M</strong>{" "}
-            claim whether the company does well or badly (as long as it can pay).
-            The residual upside from good performance accrues entirely to{" "}
-            <strong className="text-white">shareholders</strong> — and so does the
-            first dollar of loss when performance deteriorates.
+            Both changes are our own stress tests using Microsoft’s starting balances. The same dollar swing has a larger percentage effect on equity because equity starts from a smaller base.
           </p>
         </Panel>
       </Reveal>
@@ -398,11 +383,7 @@ export default function Lesson4_1() {
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            A common confusion: <em>&ldquo;If the company pays no dividend, the
-            stock must be worth nothing.&rdquo;</em> This is wrong.{" "}
-            <strong className="text-white">No dividend today</strong> is not the
-            same as{" "}
-            <strong className="text-white">no economic benefit ever</strong>.
+            In 2023 Meta paid no dividend. On February 1, 2024, it announced its first cash dividend. What changed for someone who already owned a share?
           </p>
           <p className="ops-body mt-3 text-[15px] text-slate-300">
             A company that pays nothing right now may still deliver value
@@ -418,25 +399,18 @@ export default function Lesson4_1() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-accent-green/30 bg-accent-green/[0.05] p-5">
             <div className="ops-caption text-[11px] text-accent-green">
-              Growth company retaining cash
+              Meta · 2024
             </div>
             <p className="ops-body mt-2 text-[15px] leading-7 text-slate-200">
-              Pays no dividend today, but reinvests cash to grow the business.
-              Investors expect larger distributions — or a profitable sale —
-              later. The stock can be{" "}
-              <strong className="text-accent-green">very valuable</strong>.
+              Meta <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/Archives/edgar/data/1326801/000132680124000012/meta-20231231.htm">declared $0.50 per share ↗</a> for the first payment. Owners could have expected cash distributions long before the first payment arrived.
             </p>
           </div>
           <div className="rounded-xl border border-accent-red/30 bg-accent-red/[0.05] p-5">
             <div className="ops-caption text-[11px] text-accent-red">
-              Hypothetical: can never distribute
+              Check the next payment
             </div>
             <p className="ops-body mt-2 text-[15px] leading-7 text-slate-200">
-              If a security could{" "}
-              <strong className="text-white">never</strong> pay a dividend, fund
-              a buyback, be sold, or be liquidated,{" "}
-              <strong className="text-accent-red">then</strong> it would be
-              worthless to an investor. Real equities are rarely in this box.
+              Look up the <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm">dividend record ↗</a>. Meta paid $2.00 per share in 2024 and $2.10 in 2025. The board decides on each payment, so future amounts remain uncertain.
             </p>
           </div>
         </div>
@@ -455,7 +429,7 @@ export default function Lesson4_1() {
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            Imagine a company with{" "}
+            Scale the reinvestment decision to each{" "}
             <strong className="text-white">$100</strong> of cash it could either
             distribute to shareholders or retain and reinvest in the business.
           </p>
@@ -677,15 +651,7 @@ export default function Lesson4_1() {
           </ExpandableQA>
           <ExpandableQA question="Why does the equity percentage move so much more than the asset percentage?">
             <p>
-              Because equity is a residual, it sits on top of a fixed debt stack.
-              When assets move, debt does not change (until default). So the
-              entire asset change is absorbed by the thin equity layer. With{" "}
-              <strong className="text-white">$10M</strong> assets,{" "}
-              <strong className="text-white">$6M</strong> debt, and{" "}
-              <strong className="text-white">$4M</strong> equity, a{" "}
-              <strong className="text-white">$3M</strong> drop in assets is a
-              30% asset decline but a 75% equity decline ($4M → $1M). This is
-              financial leverage at work.
+              With liabilities fixed at $275,524m, a $100 billion loss cuts assets by 16.2% and equity by 29.1%. Divide the loss by each starting amount to see why. Borrowing magnifies the percentage change for shareholders.
             </p>
           </ExpandableQA>
           <ExpandableQA question="Is 'growth' always good for shareholders?">

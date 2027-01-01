@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import { useState } from "react";
 import ModuleIntroLayout from "./ModuleIntroLayout";
@@ -44,7 +45,8 @@ export default function Lesson4() {
       </div>
 
       <Reveal className="mt-10">
-        <LessonSummary
+        <FieldCase name="term" />
+      <LessonSummary
           subtitle="Why time and uncertainty make financial decisions difficult, and the six fundamental principles that guide financial analysis."
           topics={["Time", "Risk", "Principles"]}
         />

@@ -31,10 +31,10 @@ const pct = (v: number, digits = 1) =>
 
 export default function PVGODecompositionLab() {
   const reduce = useReducedMotion();
-  const [eps, setEps] = useState(8.33);
-  const [bPct, setBPct] = useState(40);
-  const [roePct, setRoePct] = useState(25);
-  const [rPct, setRPct] = useState(15);
+  const [eps, setEps] = useState(13.64);
+  const [bPct, setBPct] = useState(25);
+  const [roePct, setRoePct] = useState(20);
+  const [rPct, setRPct] = useState(10);
 
   const b = bPct / 100;
   const roe = roePct / 100;
@@ -121,7 +121,7 @@ export default function PVGODecompositionLab() {
         Decompose value into existing business and growth
       </h4>
       <p className="ops-body mt-3 text-[15px] leading-7 text-slate-200">
-        Set next-year earnings <span className="text-slate-50">EPS₁</span>, the
+        The starting EPS is Microsoft’s reported FY 2025 figure. Treat every forward input as your own assumption. Set next-year earnings <span className="text-slate-50">EPS₁</span>, the
         retention ratio <span className="text-slate-50">b</span>, the ROE on new
         investment, and the cost of equity{" "}
         <span className="text-slate-50">r</span>. The lab splits the stock price
@@ -134,7 +134,7 @@ export default function PVGODecompositionLab() {
         <NumberField
           label="Next earnings EPS₁"
           value={eps}
-          step={0.25}
+          step={0.01}
           onChange={setEps}
         />
         <SliderField

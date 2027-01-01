@@ -17,16 +17,16 @@ const SLUG = "if-4-1-the-three-financial-statements";
 
 const STEPS: readonly StatementInvestigationStep[] = [
   {
-    label: "Open the filing",
-    title: "Three statements, three views of one company",
-    guide: "Start with what each statement measures and the time window it covers. The labels are not interchangeable.",
+    label: "Read three statements",
+    title: "Which statement do you need?",
+    guide: "Check the date first. Are you looking at a balance on one day, or activity over a period?",
     instruction: "Open all three statement tabs.",
     next: "Trace one sale",
   },
   {
     label: "Trace a credit sale",
     title: "Revenue can arrive before cash",
-    guide: "A credit sale creates revenue now, a receivable at the reporting date, and cash only when the customer pays.",
+    guide: "Once the customer takes control of a product sold on credit, Microsoft can record revenue. The customer still owes money. That unpaid amount is a receivable.",
     instruction: "Run both events in order.",
     next: "Match the question",
   },
@@ -68,8 +68,8 @@ const STATEMENTS = [
     id: "balance",
     name: "Balance sheet",
     scope: "A point in time",
-    question: "What does Cedar Works control, and who has claims on it at year-end?",
-    definition: "A balance sheet reports recognized assets, liabilities, and shareholders' equity at a specified date.",
+    question: "What assets are on hand at year-end, and who has claims on them?",
+    definition: "The balance sheet lists assets, liabilities and shareholders’ equity on one date. At June 30, 2025, Microsoft had $30,242m in cash and cash equivalents.",
     tone: "amber" as const,
   },
   {
@@ -77,7 +77,7 @@ const STATEMENTS = [
     name: "Income statement",
     scope: "A period",
     question: "How did revenue become operating income and net income during the year?",
-    definition: "An income statement reports recognized revenue, expenses, and profit over a period.",
+    definition: "The income statement shows sales, expenses and profit over time. Microsoft earned $101,832m in net income in the year ended June 30, 2025.",
     tone: "cyan" as const,
   },
   {
@@ -85,7 +85,7 @@ const STATEMENTS = [
     name: "Statement of cash flows",
     scope: "A period",
     question: "Why did cash change during the year?",
-    definition: "A statement of cash flows groups cash receipts and payments into operating, investing, and financing activities over a period.",
+    definition: "Cash from operations, investing and financing, plus exchange-rate effects, lifted Microsoft’s cash balance by $11,927m. Add that to $18,315m at the start to get the $30,242m on the balance sheet.",
     tone: "green" as const,
   },
 ];
@@ -105,7 +105,7 @@ function StatementTabs({ onComplete }: StatementSceneProps) {
       <DefinitionStrip term="financial statement">
         A structured report that records one view of a company&apos;s financial position or activity. No single statement answers every investor question.
       </DefinitionStrip>
-      <div className="mt-5 grid gap-2 sm:grid-cols-3" role="tablist" aria-label="Cedar Works statements">
+      <div className="mt-5 grid gap-2 sm:grid-cols-3" role="tablist" aria-label="Practice statements">
         {STATEMENTS.map((statement) => (
           <button
             key={statement.id}
@@ -123,7 +123,7 @@ function StatementTabs({ onComplete }: StatementSceneProps) {
       <StatementPanel className="mt-4 min-h-48">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
           <div>
-            <div className="ops-caption text-[12px] text-slate-500">Cedar Works · FY 2026</div>
+            <div className="ops-caption text-[12px] text-slate-500">Microsoft · Year ended June 30, 2025</div>
             <div className="mt-1 text-lg font-semibold text-white">{item.name}</div>
           </div>
           <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-accent-amber">{item.scope}</span>
@@ -171,10 +171,10 @@ function CreditSaleTrace({ onComplete }: StatementSceneProps) {
   return (
     <div>
       <DefinitionStrip term="accrual accounting">
-        Accrual accounting recognizes economic activity when the recognition criteria are met, even when the related cash arrives earlier or later.
+        Under accrual accounting, a company records revenue when it earns it. For Microsoft hardware, follow the transfer of ownership to the customer. A subscription can be earned gradually as service is provided.
       </DefinitionStrip>
       <p className="ops-body mt-5 text-[15px] text-slate-300">
-        Cedar Works delivers $12m of products on December 20 and lets the customer pay in January. Run the events in order.
+        Microsoft sells Surface computers to stores. Use the sales policy in Note 1 to trace how a reseller buying on credit would appear in the accounts. The report groups all customers together.
       </p>
 
       {/* Top to bottom at every width, like a printed step graphic: the lesson
@@ -182,24 +182,24 @@ function CreditSaleTrace({ onComplete }: StatementSceneProps) {
       <div className="mt-5 [container-type:inline-size]" aria-live="polite">
         <ol className="flex flex-col" aria-label="One credit sale, step by step">
           <li>
-            <TraceEvent done={delivered} onRun={() => setStage((current) => Math.max(current, 1))} label="Run December 20: deliver products on credit">
-              <TraceStep tone="blue" lit={delivered} icon={<DeliveryIcon />} where="December 20" what="Deliver products on credit" value="$12m of products">
+            <TraceEvent done={delivered} onRun={() => setStage((current) => Math.max(current, 1))} label="Record delivery on credit">
+              <TraceStep tone="blue" lit={delivered} icon={<DeliveryIcon />} where="Ownership transfers" what="Transfer ownership on credit" value="Payment due later">
                 {!delivered && <RunPill />}
               </TraceStep>
             </TraceEvent>
           </li>
           <TraceLink lit={delivered} kind="arrow" />
           <li>
-            <TraceStep tone="cyan" lit={delivered} delay={0.1} icon={<LedgerIcon />} where="Income statement" what="Revenue is recorded" value={delivered ? "+$12m revenue" : "No event yet"} />
+            <TraceStep tone="cyan" lit={delivered} delay={0.1} icon={<LedgerIcon />} where="Income statement" what="Revenue is recorded" value={delivered ? "Product sale" : "No event yet"} />
           </li>
           <TraceLink lit={delivered} kind="plus" tag="Same day" delay={0.1} />
           <li>
-            <TraceStep tone="amber" lit={delivered} delay={0.2} icon={<ReceivableIcon />} where="Balance sheet at Dec. 31" what="The customer owes the money" value={delivered ? "+$12m receivable" : "No event yet"} />
+            <TraceStep tone="amber" lit={delivered} delay={0.2} icon={<ReceivableIcon />} where="Balance sheet before payment" what="The customer owes the money" value={delivered ? "Accounts receivable" : "No event yet"} />
           </li>
           <TraceLink lit={collected} kind="arrow" />
           <li>
-            <TraceEvent done={collected} disabled={!delivered} onRun={() => setStage(2)} label="Run January 15: collect the customer's cash">
-              <TraceStep tone="green" lit={collected} icon={<CashIcon />} where="January 15" what="Collect the customer's cash" value={collected ? "$12m receivable → cash" : "$0 in December"}>
+            <TraceEvent done={collected} disabled={!delivered} onRun={() => setStage(2)} label="Record collection from the customer">
+              <TraceStep tone="green" lit={collected} icon={<CashIcon />} where="At collection" what="Collect the customer's cash" value={collected ? "Receivable → cash" : "Awaiting payment"}>
                 {!collected && <RunPill disabled={!delivered} />}
               </TraceStep>
             </TraceEvent>
@@ -210,7 +210,7 @@ function CreditSaleTrace({ onComplete }: StatementSceneProps) {
       {stage === 2 && (
         <div className="mt-5">
           <StatementFeedback correct>
-            The December income statement records revenue, the December 31 balance sheet carries a receivable, and January cash collection moves value from receivable to cash without creating the revenue again.
+            Collection reduces the unpaid balance. The sale was already counted. Microsoft reported $69,905m of net receivables at year-end after allowing $944m for possible nonpayment.
           </StatementFeedback>
           <button type="button" onClick={onComplete} className="mt-4 rounded-full border border-accent-green/40 bg-accent-green/10 px-5 py-2 text-sm font-semibold text-accent-green">Save the trace</button>
         </div>
@@ -381,9 +381,9 @@ function CashIcon() {
 }
 
 const MATCHES = [
-  { prompt: "What did Cedar Works own and owe on December 31?", answer: "balance" },
-  { prompt: "How much profit did Cedar Works earn during 2026?", answer: "income" },
-  { prompt: "Why did the company's cash balance rise by $5m during 2026?", answer: "cash" },
+  { prompt: "What did Microsoft own and owe on June 30, 2025?", answer: "balance" },
+  { prompt: "How much profit was earned for the year?", answer: "income" },
+  { prompt: "Which cash flows and exchange-rate changes explain the $11,927m increase during the year?", answer: "cash" },
   { prompt: "How much customer receivable remained uncollected at year-end?", answer: "balance" },
 ];
 
@@ -443,7 +443,7 @@ function EvidenceMap({ onComplete }: StatementSceneProps) {
   const finish = () => {
     saveStatementBrief({
       ...statementBrief,
-      statementMap: "Balance sheet = year-end position; income statement and cash-flow statement = period activity. A credit sale can create revenue and a receivable before cash arrives.",
+      statementMap: "The balance sheet shows amounts at a date. The income and cash-flow statements cover a period. A sale on credit can create revenue and a receivable before cash arrives.",
     });
     onComplete();
   };
@@ -453,20 +453,20 @@ function EvidenceMap({ onComplete }: StatementSceneProps) {
       <StatementPanel>
         <div className="ops-caption text-[12px] text-accent-amber">Independent application</div>
         <p className="ops-body-strong mt-2 text-lg text-white">
-          Cedar Works reports $30m of accounts receivable on December 31. What does that number establish?
+          Microsoft lists net accounts receivable of $69,905m on June 30, 2025. What does that amount tell you?
         </p>
         <div className="mt-4 space-y-3">
-          <StatementChoice onClick={() => setSelected("cash")} disabled={Boolean(selected)} correct={selected === "cash" && false} incorrect={selected === "cash"}>The company collected $30m of cash during the year.</StatementChoice>
-          <StatementChoice onClick={() => setSelected("receivable")} disabled={Boolean(selected)} correct={selected === "receivable"} incorrect={false}>At year-end, customers owed the company $30m on recognized invoices.</StatementChoice>
-          <StatementChoice onClick={() => setSelected("profit")} disabled={Boolean(selected)} incorrect={selected === "profit"}>The company earned exactly $30m of profit during the year.</StatementChoice>
+          <StatementChoice onClick={() => setSelected("cash")} disabled={correct} incorrect={selected === "cash"}>The company collected $69,905m of cash during the year.</StatementChoice>
+          <StatementChoice onClick={() => setSelected("receivable")} disabled={correct} correct={selected === "receivable"} incorrect={false}>At year-end, Microsoft carried $69,905m in customer claims after an allowance for possible nonpayment.</StatementChoice>
+          <StatementChoice onClick={() => setSelected("profit")} disabled={correct} incorrect={selected === "profit"}>The company earned exactly $69,905m of profit during the year.</StatementChoice>
         </div>
       </StatementPanel>
       {selected && (
         <>
           <StatementFeedback correct={correct}>
-            {correct ? "Accounts receivable is a point-in-time asset. It does not state the year's cash collections or total profit." : "The line item is a balance-sheet position at a date. It is not a period cash-flow or profit total."}
+            {correct ? "Accounts receivable is a point-in-time asset. It does not state the year's cash collections or total profit." : "Receivables are amounts owed at a date. Collections and profit cover a period. Try another answer."}
           </StatementFeedback>
-          <button type="button" onClick={finish} className="mt-4 rounded-full border border-accent-green/40 bg-accent-green/10 px-5 py-2 text-sm font-semibold text-accent-green">Save evidence map</button>
+          {correct && <button type="button" onClick={finish} className="mt-4 rounded-full border border-accent-green/40 bg-accent-green/10 px-5 py-2 text-sm font-semibold text-accent-green">Save evidence map</button>}
         </>
       )}
     </div>

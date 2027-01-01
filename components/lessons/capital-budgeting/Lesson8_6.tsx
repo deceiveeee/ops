@@ -113,7 +113,7 @@ const QUESTIONS: MasteryQuestion[] = [
       { id: "c", label: "Whether the company should have paid a dividend instead." },
     ],
     correctId: "a",
-    hint: "If $500M of buybacks only reduces diluted shares by 1%, most of the repurchase is offsetting stock compensation. The 'return to shareholders' is largely illusory.",
+    hint: "Check the average price, how many shares were retired and how many the company issued. The change in diluted shares alone cannot establish the cause.",
   },
 ];
 

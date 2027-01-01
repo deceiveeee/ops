@@ -23,8 +23,7 @@ export default function CBSourcePanel({ sources = CB_SOURCES }: { sources?: stri
       </ul>
       <p className="ops-muted mt-4 text-[12px]">
         Lesson content is adapted from MIT 15.401 capital-budgeting material for educational use.
-        All cash flows are described as expected, not guaranteed. Examples use illustrative figures,
-        not current market estimates.
+        Investing Studio pairs public company filings with estimates you can change. Future cash flows remain uncertain.
       </p>
     </aside>
   );

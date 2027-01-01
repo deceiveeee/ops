@@ -119,17 +119,16 @@ export default function AppliedDiagnostic({
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const reduce = useReducedMotion();
-  const done = Object.keys(answers).length === QUESTIONS.length;
   const correctCount = QUESTIONS.filter(
     (q) => answers[q.id] === q.correctId,
   ).length;
 
+  const done = correctCount === QUESTIONS.length;
+
   const choose = (qid: string, cid: string) => {
-    setAnswers((prev) => {
-      const next = { ...prev, [qid]: cid };
-      if (Object.keys(next).length === QUESTIONS.length) onComplete?.();
-      return next;
-    });
+    const next = { ...answers, [qid]: cid };
+    setAnswers(next);
+    if (QUESTIONS.every((q) => next[q.id] === q.correctId)) onComplete?.();
   };
 
   return (
@@ -143,7 +142,7 @@ export default function AppliedDiagnostic({
             </span>
           </div>
           <span className="font-sans text-[12px] tabular-nums text-accent-cyan">
-            {Object.keys(answers).length}/{QUESTIONS.length} answered
+            {correctCount}/{QUESTIONS.length} correct
           </span>
         </div>
         <div className="mt-5 space-y-4">
@@ -178,20 +177,20 @@ export default function AppliedDiagnostic({
                       <button
                         key={c.id}
                         type="button"
-                        disabled={picked !== undefined}
+                        disabled={correct}
                         onClick={() => choose(q.id, c.id)}
                         className={cn(
                           "rounded-full border px-4 py-2 text-left text-[14px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 disabled:cursor-default",
-                          !picked &&
+                          !correct && !isPicked &&
                             "border-white/20 text-slate-100 hover:border-accent-cyan/60 hover:text-accent-cyan",
-                          picked &&
+                          correct &&
                             isCorrect &&
                             "border-accent-green bg-accent-green/15 text-accent-green",
                           picked &&
                             isPicked &&
                             !isCorrect &&
                             "border-accent-red bg-accent-red/15 text-accent-red",
-                          picked &&
+                          correct &&
                             !isPicked &&
                             !isCorrect &&
                             "border-white/10 text-slate-500",
@@ -220,26 +219,13 @@ export default function AppliedDiagnostic({
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className={cn(
-              "ops-interactive-frame p-6",
-              correctCount === QUESTIONS.length
-                ? "border-accent-green/40"
-                : "border-accent-cyan/40",
-            )}
+            className="ops-interactive-frame border-accent-green/40 p-6"
           >
             <div className="flex items-center gap-2">
               <span
-                className={cn(
-                  "inline-flex items-center rounded-full border px-3 py-1 font-sans text-[12px] tracking-[0.01em]",
-                  correctCount === QUESTIONS.length
-                    ? "border-accent-green/40 bg-accent-green/10 text-accent-green"
-                    : "border-accent-cyan/40 bg-accent-cyan/10 text-accent-cyan",
-                )}
+                className="inline-flex items-center rounded-full border border-accent-green/40 bg-accent-green/10 px-3 py-1 font-sans text-[12px] tracking-[0.01em] text-accent-green"
               >
-                {correctCount === QUESTIONS.length
-                  ? "Module complete"
-                  : "Module complete"}{" "}
-                · {correctCount}/{QUESTIONS.length} correct
+                Module complete · {correctCount}/{QUESTIONS.length} correct
               </span>
             </div>
             <p className="ops-definition mt-3 text-[16px]">

@@ -68,6 +68,7 @@ export type GateCode =
   | "friction-unknown"
   | "no-valuation-range"
   | "net-edge-not-positive"
+  | "invalid-allocation"
   | "exceeds-sleeve-ceiling"
   | "exceeds-loss-budget"
   | "no-thesis-break"
@@ -216,7 +217,7 @@ export function evaluateEdgeLicense(
 
   const gross = round2(proposal.grossEdgePct);
   const net = netEdgePct(gross, context.frictionPct);
-  if (net <= 0) {
+  if (!Number.isFinite(net) || net <= 0) {
     add(
       "net-edge-not-positive",
       "Net edge",
@@ -225,7 +226,14 @@ export function evaluateEdgeLicense(
     );
   }
 
-  if (proposal.allocationPct > context.maxSleevePct) {
+  if (!Number.isFinite(proposal.allocationPct) || proposal.allocationPct <= 0) {
+    add(
+      "invalid-allocation",
+      "Active allocation",
+      "Use a positive percentage for an active slice or choose a passive core only.",
+      "mission-10",
+    );
+  } else if (proposal.allocationPct > context.maxSleevePct) {
     add(
       "exceeds-sleeve-ceiling",
       "Position ceiling",

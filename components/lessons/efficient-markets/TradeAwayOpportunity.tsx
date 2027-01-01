@@ -5,15 +5,15 @@ import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { BlockMath } from "@/components/ui/Math";
 
-const VALUE = 60;
+const VALUE = 54.20;
 const ROUNDS = [
-  { round: 1, price: 50.0, buyers: 2 },
-  { round: 2, price: 53.0, buyers: 5 },
-  { round: 3, price: 57.0, buyers: 12 },
-  { round: 4, price: 59.5, buyers: 25 },
+  { round: 1, price: 45.0, buyers: 2 },
+  { round: 2, price: 49.0, buyers: 5 },
+  { round: 3, price: 52.0, buyers: 12 },
+  { round: 4, price: 54.0, buyers: 25 },
 ];
 
-function fmt(n: number, d = 1) {
+function fmt(n: number, d = 2) {
   return n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 
@@ -36,13 +36,10 @@ export default function TradeAwayOpportunity() {
       {/* Setup */}
       <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-5 sm:p-6">
         <div className="font-sans text-[12px] tracking-[0.01em] text-slate-400">
-          The opportunity
+          Twitter · A cash offer in April 2022
         </div>
         <p className="ops-body mt-2 text-[16px] leading-[1.6] text-slate-100">
-          You estimate the stock is worth <span className="font-sans text-accent-cyan">${VALUE}</span>.
-          The current market price is{" "}
-          <span className="font-sans text-accent-amber">${fmt(ROUNDS[0].price)}</span>. Press{" "}
-          &ldquo;Advance&rdquo; to see what happens as competing investors notice the same opportunity.
+          The <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/Archives/edgar/data/1418091/000119312522117720/d319190dex991.htm">merger agreement ↗</a> offered Twitter shareholders $54.20 in cash per share if the deal closed. Advance through four simulated bids. Only the offer price comes from the agreement. Prices and buyer counts in these rounds are model inputs.
         </p>
       </div>
 
@@ -56,11 +53,11 @@ export default function TradeAwayOpportunity() {
         <div className="mt-5 space-y-3">
           {/* Value line */}
           <div className="flex items-center gap-3">
-            <div className="w-24 flex-shrink-0 font-sans text-[11px] text-accent-cyan">Est. value</div>
+            <div className="w-24 flex-shrink-0 font-sans text-[11px] text-accent-cyan">Cash offer</div>
             <div className="relative h-7 flex-1 overflow-hidden rounded-lg border border-white/10 bg-ink-950/40">
               <div className="absolute inset-y-0 left-0 bg-accent-cyan/20" style={{ width: `${pctOfScale(VALUE)}%` }} />
               <div className="absolute inset-y-0 flex items-center px-3" style={{ left: `${pctOfScale(VALUE)}%`, transform: "translateX(-100%)" }}>
-                <span className="font-sans text-[12px] text-accent-cyan">${VALUE}</span>
+                <span className="font-sans text-[12px] text-accent-cyan">${fmt(VALUE)}</span>
               </div>
               <div className="absolute inset-y-0 border-l-2 border-accent-cyan/60" style={{ left: `${pctOfScale(VALUE)}%` }} />
             </div>
@@ -68,7 +65,7 @@ export default function TradeAwayOpportunity() {
 
           {/* Current price */}
           <div className="flex items-center gap-3">
-            <div className="w-24 flex-shrink-0 font-sans text-[11px] text-accent-amber">Price</div>
+            <div className="w-24 flex-shrink-0 font-sans text-[11px] text-accent-amber">Test bid</div>
             <div className="relative h-7 flex-1 overflow-hidden rounded-lg border border-white/10 bg-ink-950/40">
               <motion.div
                 className="absolute inset-y-0 left-0 bg-accent-amber/25"
@@ -100,7 +97,7 @@ export default function TradeAwayOpportunity() {
 
         {/* Buyers entering */}
         <div className="mt-4 flex items-center gap-2">
-          <span className="font-sans text-[12px] tracking-[0.01em] text-slate-400">Competing investors:</span>
+          <span className="font-sans text-[12px] tracking-[0.01em] text-slate-400">Simulated buyers</span>
           <div className="flex flex-wrap gap-1">
             {Array.from({ length: current.buyers }, (_, i) => (
               <motion.span
@@ -122,7 +119,7 @@ export default function TradeAwayOpportunity() {
       <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-5 sm:p-6">
         <div className="rounded-xl border border-white/10 bg-ink-950/40 px-4 py-3">
           <BlockMath>
-            {String.raw`\text{Potential gain} = \frac{${VALUE} - ${fmt(current.price)}}{${fmt(current.price)}} = ${fmt(potentialGain)}\%`}
+            {String.raw`\text{If completed} = \frac{${fmt(VALUE)} - ${fmt(current.price)}}{${fmt(current.price)}} = ${fmt(potentialGain)}\%`}
           </BlockMath>
         </div>
       </div>
@@ -151,13 +148,10 @@ export default function TradeAwayOpportunity() {
             className="rounded-2xl border border-accent-cyan/30 bg-gradient-to-br from-accent-cyan/[0.08] via-white/[0.03] to-transparent p-5 sm:p-6"
           >
             <p className="ops-body text-[17px] leading-[1.5] text-white">
-              The more visible the opportunity becomes, the more investors compete for it, and the
-              less profitable it becomes.
+              Competition can raise the entry price. At $54.00 a share, only $0.20 remains if the deal closes, before fees and taxes.
             </p>
             <p className="ops-body mt-2 text-[15px] leading-[1.65] text-slate-200">
-              No authority declared the price efficient. Competition among investors moved the price.
-              The opportunity shrank not because the value changed, but because the gap between price
-              and value closed.
+              The <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/Archives/edgar/data/876661/000087666122000890/ruleprovisionnotice.htm">NYSE notice ↗</a> confirms that common shares were exchanged for $54.20. In April, shareholders still faced the risk that the deal might fall through. A gap can compensate for risk and waiting time.
             </p>
           </motion.div>
         )}

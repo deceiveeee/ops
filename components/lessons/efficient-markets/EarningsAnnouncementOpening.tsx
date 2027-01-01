@@ -18,14 +18,14 @@ export default function EarningsAnnouncementOpening() {
         <div className="flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent-cyan/40 font-sans text-[10px] text-accent-cyan" aria-hidden>!</span>
           <span className="font-sans text-[12px] tracking-[0.01em] text-accent-cyan">
-            Breaking news · earnings release
+            <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2026/default.aspx">NVIDIA · November 19, 2025 ↗</a>
           </span>
         </div>
         <div className="mt-4 space-y-2">
           {[
-            "Quarterly earnings increased 30% year over year.",
-            "Revenue exceeded analyst expectations.",
-            "Management raised its full-year forecast.",
+            "Revenue rose 62% from the same quarter a year earlier.",
+            "Data centers brought in $51.2 billion of $57.0 billion in sales.",
+            "Diluted earnings rose from $0.78 to $1.30 per share."
           ].map((line) => (
             <div key={line} className="flex items-start gap-2.5 text-[16px] leading-[1.6] text-slate-100">
               <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent-green" aria-hidden />
@@ -39,7 +39,7 @@ export default function EarningsAnnouncementOpening() {
       {!revealed && (
         <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-5 sm:p-6">
           <p className="ops-body text-[17px] leading-[1.6] text-slate-100">
-            Should you buy the stock?
+            Does this announcement alone make the shares worth buying?
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {([
@@ -73,14 +73,13 @@ export default function EarningsAnnouncementOpening() {
           >
             <div className="rounded-2xl border border-accent-amber/25 bg-accent-amber/[0.05] p-5 sm:p-6">
               <div className="font-sans text-[12px] tracking-[0.01em] text-accent-amber">
-                The market already reacted
+                Look back to August
               </div>
               <p className="ops-body mt-3 text-[18px] leading-[1.5] text-white">
-                The stock is already up <span className="font-sans text-accent-amber">12%</span>.
+                NVIDIA’s <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Announces-Financial-Results-for-Second-Quarter-Fiscal-2026/">previous outlook ↗</a> put expected sales at <span className="font-sans text-accent-amber">$54 billion</span>, give or take 2%.
               </p>
               <p className="ops-body mt-2 text-[15px] leading-[1.65] text-slate-200">
-                By the time you read the earnings release, thousands of other investors had already
-                seen the same information. Their buying pushed the price up before you could act.
+                Actual sales beat that forecast. Between the August outlook and the November report, investors had nearly three months to update their own estimates. Which expectations were already in the price?
               </p>
             </div>
 
@@ -107,9 +106,7 @@ export default function EarningsAnnouncementOpening() {
             {/* Conclusion */}
             <div className="rounded-2xl border border-accent-cyan/30 bg-gradient-to-br from-accent-cyan/[0.08] via-white/[0.03] to-transparent p-5 sm:p-6">
               <p className="ops-body text-[17px] leading-[1.5] text-white">
-                An investment is attractive only when future results are{" "}
-                <span className="text-accent-cyan">better than what the current price already
-                assumes</span>.
+                A strong result can still disappoint. Compare the result to <span className="text-accent-cyan">what the price implied before the announcement</span>.
               </p>
             </div>
           </motion.div>

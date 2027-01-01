@@ -76,17 +76,17 @@ const QUESTIONS: MasteryQuestion[] = [
     id: "q2",
     type: "single",
     prompt:
-      "Project A has IRR 28% and NPV $1M. Project B has IRR 18% and NPV $25M. They are mutually exclusive. Which should be selected?",
+      "In the opening-cost exercise, one site has IRR 30% and NPV $0.24M. The full rollout has IRR 20% and NPV $11.82M. They are mutually exclusive. Which should be selected?",
     choices: [
       {
         id: "a",
-        label: "Project B — for mutually exclusive investments, select the highest positive NPV. Project A has a higher IRR but creates far less value.",
+        label: "The full rollout — for mutually exclusive investments, select the highest positive NPV. One site has a higher IRR but creates far less value.",
       },
-      { id: "b", label: "Project A — the higher IRR means a better project." },
+      { id: "b", label: "One site — the higher IRR means a better project." },
       { id: "c", label: "Both — they both have positive NPV." },
     ],
     correctId: "a",
-    hint: "IRR measures return per dollar, not total value created. $25M of NPV far exceeds $1M regardless of the percentage return.",
+    hint: "IRR measures return per dollar, not total value created. $11.82M of NPV far exceeds $0.24M regardless of the percentage return.",
   },
   {
     id: "q3",
@@ -124,13 +124,13 @@ const QUESTIONS: MasteryQuestion[] = [
     id: "q5",
     type: "single",
     prompt:
-      "Project A has PI 1.4 and NPV $2M. Project B has PI 1.2 and NPV $30M. They are mutually exclusive. Which metric should anchor the decision?",
+      "In the profitability exercise, one site has PI 2.0 and NPV $1.3M. The full rollout has PI 1.3 and NPV $39M. They are mutually exclusive. Which metric should anchor the decision?",
     choices: [
       {
         id: "a",
-        label: "NPV should anchor the decision. Project B creates $30M vs $2M. PI measures efficiency but can misrank mutually exclusive projects of different scale.",
+        label: "NPV should anchor the decision. The full rollout creates $39M vs $1.3M. PI measures efficiency but can misrank mutually exclusive projects of different scale.",
       },
-      { id: "b", label: "PI should anchor — Project A is more efficient per dollar." },
+      { id: "b", label: "PI should anchor — One site is more efficient per dollar." },
       { id: "c", label: "Either metric works — they produce the same ranking." },
     ],
     correctId: "a",
@@ -183,7 +183,7 @@ export default function Lesson8_5() {
         index="8.5.1"
         eyebrow="Section 1 · The highest return is not the best investment"
         title="A return percentage does not measure total value"
-        intro={<>Two mutually exclusive projects: one has 30% return on $1M, the other has 20% return on $100M. Which looks better?</>}
+        intro={<>Revisit the restaurant decision. Assume management can choose only one of these two plans.</>}
       >
         <Reveal><InteractiveFrame><HighestReturnOpening /></InteractiveFrame></Reveal>
       </ConceptSection>
@@ -246,7 +246,7 @@ export default function Lesson8_5() {
         index="8.5.5"
         eyebrow="Section 5 · Payback problem 1: ignoring time value"
         title="Basic vs. discounted payback"
-        intro="Two projects recover $100 by Year 2. But one receives cash sooner. Basic payback treats them as equivalent; discounted payback corrects the timing."
+        intro="For the timing exercises, scale the restaurant cost to $100. Compare two assumed cash schedules. Which one recovers more value today?"
       >
         <Reveal><InteractiveFrame><BasicVsDiscountedPayback /></InteractiveFrame></Reveal>
       </ConceptSection>

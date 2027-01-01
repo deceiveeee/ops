@@ -42,20 +42,20 @@ export default function MiniCheck({
             <button
               key={c.id}
               type="button"
-              disabled={answered}
+              disabled={correct}
               onClick={() => setPicked(c.id)}
               className={cn(
                 "rounded-full border px-4 py-2 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 disabled:cursor-default",
-                !answered &&
+                !correct && !isPicked &&
                   "border-white/20 text-slate-100 hover:border-accent-cyan hover:text-accent-cyan",
-                answered &&
+                correct &&
                   isCorrect &&
                   "border-accent-green bg-accent-green/15 text-accent-green",
                 answered &&
                   isPicked &&
                   !isCorrect &&
                   "border-accent-red bg-accent-red/15 text-accent-red",
-                answered &&
+                correct &&
                   !isPicked &&
                   !isCorrect &&
                   "border-white/10 text-slate-500",

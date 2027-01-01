@@ -1,4 +1,5 @@
 "use client";
+import FieldCase from "../field/FieldCase";
 
 import DiversificationRiskJourney from "./DiversificationRiskJourney";
 import EquityRiskLessonHero from "./EquityRiskLessonHero";
@@ -11,12 +12,13 @@ export default function LessonIF_3_2() {
       <EquityRiskLessonHero
         number="3.2"
         title="Why Diversification Changes the Question"
-        intro="Map return uncertainty, build a portfolio constellation, and see which shocks diversification can—and cannot—soften."
-        mission="Separate company-specific risk from market risk and explain why a diversified price-setting investor changes the risk question."
+        intro="Put $25 in each of four Berkshire Hathaway holdings. Would the mix have beaten $100 in Apple alone?"
+        mission="Replay two quarters from Berkshire’s disclosures. See how company risk differs from broad market risk."
         action="Build the portfolio"
         minutes="18–22 minutes"
         artifact="Portfolio Risk Diagnosis"
       />
+      <FieldCase name="holdings" />
       <DiversificationRiskJourney />
     </IFLessonLayout>
   );

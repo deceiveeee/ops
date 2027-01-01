@@ -40,14 +40,12 @@ export default function ValuationManagementDecisionEngine({
   const reduce = useReducedMotion();
 
   const choose = (id: string, side: Side) => {
-    setAnswers((prev) => {
-      const next = { ...prev, [id]: side };
-      if (Object.keys(next).length === TOTAL) onComplete?.();
-      return next;
-    });
+    const next = { ...answers, [id]: side };
+    setAnswers(next);
+    if (CARDS.every((item) => next[item.id] === item.side)) onComplete?.();
   };
 
-  const done = Object.keys(answers).length === TOTAL;
+  const done = CARDS.every((item) => answers[item.id] === item.side);
 
   return (
     <InteractiveFrame>
@@ -59,7 +57,7 @@ export default function ValuationManagementDecisionEngine({
           </span>
         </div>
         <span className="font-sans text-[12px] tabular-nums text-accent-cyan">
-          {Object.keys(answers).length}/{TOTAL}
+          {CARDS.filter((card) => answers[card.id] === card.side).length}/{TOTAL} correct
         </span>
       </div>
       <p className="ops-body mt-4 text-[15px] text-slate-300">
@@ -91,6 +89,7 @@ export default function ValuationManagementDecisionEngine({
                 <button
                   type="button"
                   aria-pressed={picked === "valuation"}
+                  disabled={correct}
                   onClick={() => choose(c.id, "valuation")}
                   className={cn(
                     "rounded-full border px-4 py-1.5 font-sans text-[12px] tracking-[0.01em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",
@@ -106,6 +105,7 @@ export default function ValuationManagementDecisionEngine({
                 <button
                   type="button"
                   aria-pressed={picked === "management"}
+                  disabled={correct}
                   onClick={() => choose(c.id, "management")}
                   className={cn(
                     "rounded-full border px-4 py-1.5 font-sans text-[12px] tracking-[0.01em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50",

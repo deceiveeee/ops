@@ -19,9 +19,7 @@ export default function LessonIF_1_4() {
             When a Philosophy Fits the Investor
           </h1>
           <p className="ops-body mt-5 max-w-2xl text-lg leading-8 text-slate-200 sm:text-xl">
-            An investment idea reaches the portfolio when the investor can
-            supply the time, liquidity, loss capacity, research, and behavior
-            its mechanism requires.
+            In three months, a $100 investment in Vanguard Value ETF fell to $74.97. Could you still cover your next bill?
           </p>
 
           <Reveal delay={0.05} className="mt-7">
@@ -32,9 +30,7 @@ export default function LessonIF_1_4() {
                     Your mission
                   </div>
                   <p className="ops-body-strong mt-2 max-w-xl text-[16px] text-white">
-                    Compare one philosophy with two investor profiles, diagnose
-                    capacity shortfalls, rehearse difficult moments, and save a
-                    provisional investor-fit check.
+                    Try a number of your own, compare a payment deadline with long-term savings and save a fit check for your plan.
                   </p>
                 </div>
                 <a

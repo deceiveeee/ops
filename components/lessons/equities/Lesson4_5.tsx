@@ -95,9 +95,9 @@ const QUESTIONS: MasteryQuestion[] = [
     id: "q5",
     type: "single",
     prompt:
-      "Texas Western: ROE = 10%, r = 10%. Growth strategy value vs no-growth value?",
+      "For the Microsoft earnings model, new projects earn 10% and investors require 10%. How does growth affect value?",
     choices: [
-      { id: "same", label: "Same ($10 each)" },
+      { id: "same", label: "Same ($136.40 each)" },
       { id: "growth", label: "Growth is higher" },
       { id: "nogrowth", label: "No-growth is higher" },
     ],
@@ -536,29 +536,19 @@ export default function Lesson4_5() {
       </Reveal>
 
       {/* =================================================================== */}
-      {/* SECTION 10 — Texas Western example                                  */}
+      {/* SECTION 10 — Microsoft earnings model */}
       {/* =================================================================== */}
       <Reveal className="mt-12">
         <SectionHeading
           index="5.10"
           eyebrow="Section 10"
-          title="The Texas Western example: ROE = r"
+          title="What if new projects just cover their cost?"
         />
       </Reveal>
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            A classic illustration. Suppose{" "}
-            <InlineMath>{String.raw`EPS_1 = \$1`}</InlineMath>,{" "}
-            <InlineMath>{String.raw`BVPS_0 = \$10`}</InlineMath>, book assets
-            grow at <InlineMath>{String.raw`8\%`}</InlineMath>, and both{" "}
-            <InlineMath>{String.raw`ROE = 10\%`}</InlineMath> and{" "}
-            <InlineMath>{String.raw`r = 10\%`}</InlineMath>. The firm retains{" "}
-            <InlineMath>{String.raw`\$0.80`}</InlineMath>, so{" "}
-            <InlineMath>{String.raw`b = 80\%`}</InlineMath>,{" "}
-            <InlineMath>{String.raw`p = 20\%`}</InlineMath>, and{" "}
-            <InlineMath>{String.raw`D_1 = \$0.20`}</InlineMath>. With{" "}
-            <InlineMath>{String.raw`g = b\,ROE = 8\%`}</InlineMath>:
+            Microsoft reported <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer" href="https://www.microsoft.com/investor/reports/ar25/index.html">diluted earnings of $13.64 per share ↗</a> for FY 2025. Use that as next year’s earnings in a controlled test. Set both the return on equity and the required return to 10%. This implies starting model book equity of $136.40 per share for the test. It is an assumption, separate from Microsoft’s reported book value. Retain 80% of earnings ($10.912), leaving $2.728 for dividends. At 10% on new investment, growth is 8%.
           </p>
         </Panel>
       </Reveal>
@@ -566,20 +556,20 @@ export default function Lesson4_5() {
         <FormulaExplainer
           label="Growth strategy value"
           tone="amber"
-          formula={String.raw`P_0 = \frac{D_1}{r - g} = \frac{0.20}{0.10 - 0.08}`}
-          substitution={String.raw`P_0 = \frac{0.20}{0.02} = \$10`
+          formula={String.raw`P_0 = \frac{D_1}{r - g} = \frac{2.728}{0.10 - 0.08}`}
+          substitution={String.raw`P_0 = \frac{2.728}{0.02} = \$136.40`
           }
-          result="P₀ = $10"
+          result="P₀ = $136.40"
         />
       </Reveal>
       <Reveal className="mt-5">
         <FormulaExplainer
           label="No-growth comparison"
           tone="cyan"
-          formula={String.raw`P_0^{no\text{-}growth} = \frac{EPS_1}{r} = \frac{1}{0.10}`}
-          substitution={String.raw`P_0^{no\text{-}growth} = \$10`}
-          result="P₀ = $10"
-          interpretation="Both strategies give $10. Reinvesting at ROE = r produces growth, but no extra value — the NPV of reinvestment is exactly zero."
+          formula={String.raw`P_0^{no\text{-}growth} = \frac{EPS_1}{r} = \frac{13.64}{0.10}`}
+          substitution={String.raw`P_0^{no\text{-}growth} = \$136.40`}
+          result="P₀ = $136.40"
+          interpretation="Both strategies give $136.40. Reinvesting at ROE = r produces growth, but no extra value — the NPV of reinvestment is exactly zero."
         />
       </Reveal>
       <Reveal className="mt-5">
@@ -606,13 +596,13 @@ export default function Lesson4_5() {
         <SectionHeading
           index="5.11"
           eyebrow="Section 11"
-          title="Growth slowdown: still worth $10"
+          title="Slower growth, same $136.40 model value"
         />
       </Reveal>
       <Reveal className="mt-5">
         <Panel>
           <p className="ops-body text-[16px] text-slate-200">
-            Now let the company grow at 8% through year 5, then slow to 4%.
+            Keep the model’s first five years at 8% growth, then reduce growth to 4%.
             Keep <InlineMath>{String.raw`ROE = 10\%`}</InlineMath> and{" "}
             <InlineMath>{String.raw`r = 10\%`}</InlineMath>. Retention is{" "}
             <InlineMath>{String.raw`b = 80\%`}</InlineMath> during high growth
@@ -634,74 +624,74 @@ export default function Lesson4_5() {
               </thead>
               <tbody className="font-sans text-[13px] text-slate-200">
                 <tr className="odd:bg-white/[0.015]">
-                  <td className="px-3 py-1.5">0</td>
-                  <td className="px-3 py-1.5">$10.00</td>
-                  <td className="px-3 py-1.5">$1.000</td>
-                  <td className="px-3 py-1.5">80%</td>
-                  <td className="px-3 py-1.5">$0.800</td>
-                  <td className="px-3 py-1.5">$0.200</td>
-                  <td className="px-3 py-1.5">$10.80</td>
-                </tr>
-                <tr className="odd:bg-white/[0.015]">
                   <td className="px-3 py-1.5">1</td>
-                  <td className="px-3 py-1.5">$10.80</td>
-                  <td className="px-3 py-1.5">$1.080</td>
+                  <td className="px-3 py-1.5">$136.40</td>
+                  <td className="px-3 py-1.5">$13.640</td>
                   <td className="px-3 py-1.5">80%</td>
-                  <td className="px-3 py-1.5">$0.864</td>
-                  <td className="px-3 py-1.5">$0.216</td>
-                  <td className="px-3 py-1.5">$11.66</td>
+                  <td className="px-3 py-1.5">$10.912</td>
+                  <td className="px-3 py-1.5">$2.728</td>
+                  <td className="px-3 py-1.5">$147.31</td>
                 </tr>
                 <tr className="odd:bg-white/[0.015]">
                   <td className="px-3 py-1.5">2</td>
-                  <td className="px-3 py-1.5">$11.66</td>
-                  <td className="px-3 py-1.5">$1.166</td>
+                  <td className="px-3 py-1.5">$147.31</td>
+                  <td className="px-3 py-1.5">$14.731</td>
                   <td className="px-3 py-1.5">80%</td>
-                  <td className="px-3 py-1.5">$0.933</td>
-                  <td className="px-3 py-1.5">$0.233</td>
-                  <td className="px-3 py-1.5">$12.60</td>
+                  <td className="px-3 py-1.5">$11.785</td>
+                  <td className="px-3 py-1.5">$2.946</td>
+                  <td className="px-3 py-1.5">$159.10</td>
                 </tr>
                 <tr className="odd:bg-white/[0.015]">
                   <td className="px-3 py-1.5">3</td>
-                  <td className="px-3 py-1.5">$12.60</td>
-                  <td className="px-3 py-1.5">$1.260</td>
+                  <td className="px-3 py-1.5">$159.10</td>
+                  <td className="px-3 py-1.5">$15.910</td>
                   <td className="px-3 py-1.5">80%</td>
-                  <td className="px-3 py-1.5">$1.008</td>
-                  <td className="px-3 py-1.5">$0.252</td>
-                  <td className="px-3 py-1.5">$13.60</td>
+                  <td className="px-3 py-1.5">$12.728</td>
+                  <td className="px-3 py-1.5">$3.182</td>
+                  <td className="px-3 py-1.5">$171.82</td>
                 </tr>
                 <tr className="odd:bg-white/[0.015]">
                   <td className="px-3 py-1.5">4</td>
-                  <td className="px-3 py-1.5">$13.60</td>
-                  <td className="px-3 py-1.5">$1.360</td>
+                  <td className="px-3 py-1.5">$171.82</td>
+                  <td className="px-3 py-1.5">$17.182</td>
                   <td className="px-3 py-1.5">80%</td>
-                  <td className="px-3 py-1.5">$1.088</td>
-                  <td className="px-3 py-1.5">$0.272</td>
-                  <td className="px-3 py-1.5">$14.69</td>
+                  <td className="px-3 py-1.5">$13.746</td>
+                  <td className="px-3 py-1.5">$3.436</td>
+                  <td className="px-3 py-1.5">$185.57</td>
                 </tr>
                 <tr className="odd:bg-white/[0.015]">
                   <td className="px-3 py-1.5">5</td>
-                  <td className="px-3 py-1.5">$14.69</td>
-                  <td className="px-3 py-1.5">$1.469</td>
-                  <td className="px-3 py-1.5">40%</td>
-                  <td className="px-3 py-1.5">$0.588</td>
-                  <td className="px-3 py-1.5">$0.881</td>
-                  <td className="px-3 py-1.5">$15.28</td>
+                  <td className="px-3 py-1.5">$185.57</td>
+                  <td className="px-3 py-1.5">$18.557</td>
+                  <td className="px-3 py-1.5">80%</td>
+                  <td className="px-3 py-1.5">$14.846</td>
+                  <td className="px-3 py-1.5">$3.711</td>
+                  <td className="px-3 py-1.5">$200.42</td>
                 </tr>
                 <tr className="odd:bg-white/[0.015]">
                   <td className="px-3 py-1.5">6</td>
-                  <td className="px-3 py-1.5">$15.28</td>
-                  <td className="px-3 py-1.5">$1.528</td>
+                  <td className="px-3 py-1.5">$200.42</td>
+                  <td className="px-3 py-1.5">$20.042</td>
                   <td className="px-3 py-1.5">40%</td>
-                  <td className="px-3 py-1.5">$0.611</td>
-                  <td className="px-3 py-1.5">$0.917</td>
-                  <td className="px-3 py-1.5">$15.89</td>
+                  <td className="px-3 py-1.5">$8.017</td>
+                  <td className="px-3 py-1.5">$12.025</td>
+                  <td className="px-3 py-1.5">$208.43</td>
+                </tr>
+                <tr className="odd:bg-white/[0.015]">
+                  <td className="px-3 py-1.5">7</td>
+                  <td className="px-3 py-1.5">$208.43</td>
+                  <td className="px-3 py-1.5">$20.843</td>
+                  <td className="px-3 py-1.5">40%</td>
+                  <td className="px-3 py-1.5">$8.337</td>
+                  <td className="px-3 py-1.5">$12.506</td>
+                  <td className="px-3 py-1.5">$216.77</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p className="ops-body mt-4 text-[15px] text-slate-300">
             Despite the rising earnings and dividends, the value remains{" "}
-            <InlineMath>{String.raw`\$10`}</InlineMath>. Every dollar reinvested
+            <InlineMath>{String.raw`\$136.40`}</InlineMath>. Every dollar reinvested
             earns exactly <InlineMath>{String.raw`r = 10\%`}</InlineMath>, so
             each reinvestment has NPV = 0. Growth with ROE = r adds nothing.
           </p>

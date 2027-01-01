@@ -7,7 +7,7 @@ function fmt(n: number, d = 1) {
   return n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 
-// Project A: earlier cash flows. Project B: later cash flows. Same initial cost.
+// the earlier schedule: earlier cash flows. the later schedule: later cash flows. Same initial cost.
 const FLOWS_A = [-100, 90, 30];
 const FLOWS_B = [-100, 10, 125];
 
@@ -101,10 +101,10 @@ export default function NPVProfileTimingComparison() {
             <line x1={PAD} y1={zeroY} x2={W - PAD} y2={zeroY} stroke="rgba(255,255,255,0.15)" strokeWidth={1} strokeDasharray="4 4" />
             {/* Required return line */}
             <line x1={xScale(rate)} y1={PAD} x2={xScale(rate)} y2={H - PAD} stroke="rgba(251,191,36,0.4)" strokeWidth={1.5} strokeDasharray="3 3" />
-            <text x={xScale(rate)} y={H - PAD + 18} fill="#fbbf24" fontSize={11} fontFamily="monospace" textAnchor="middle">{rate}%</text>
+            <text x={xScale(rate)} y={H - PAD + 18} fill="#fbbf24" fontSize={11} fontFamily="inherit" textAnchor="middle">{rate}%</text>
             {/* Crossover line */}
             <line x1={xScale(crossover)} y1={PAD} x2={xScale(crossover)} y2={H - PAD} stroke="rgba(167,139,250,0.3)" strokeWidth={1} strokeDasharray="2 4" />
-            <text x={xScale(crossover)} y={H - PAD + 32} fill="#a78bfa" fontSize={10} fontFamily="monospace" textAnchor="middle">crossover {crossover.toFixed(1)}%</text>
+            <text x={xScale(crossover)} y={H - PAD + 32} fill="#a78bfa" fontSize={10} fontFamily="inherit" textAnchor="middle">crossover {crossover.toFixed(1)}%</text>
             {/* Path A */}
             <path d={pathA} fill="none" stroke="#22d3ee" strokeWidth={2.5} />
             {/* Path B */}
@@ -116,36 +116,36 @@ export default function NPVProfileTimingComparison() {
             <circle cx={xScale(rate)} cy={yScale(npvAtRate_A)} r={5} fill="#22d3ee" stroke="#05070d" strokeWidth={2} />
             <circle cx={xScale(rate)} cy={yScale(npvAtRate_B)} r={5} fill="#fbbf24" stroke="#05070d" strokeWidth={2} />
             {/* Labels */}
-            <text x={PAD} y={PAD - 12} fill="rgba(255,255,255,0.6)" fontSize={11} fontFamily="monospace">NPV ($)</text>
-            <text x={W - PAD} y={H - PAD + 18} fill="rgba(255,255,255,0.6)" fontSize={11} fontFamily="monospace" textAnchor="end">Discount rate (%)</text>
+            <text x={PAD} y={PAD - 12} fill="rgba(255,255,255,0.6)" fontSize={11} fontFamily="inherit">NPV ($)</text>
+            <text x={W - PAD} y={H - PAD + 18} fill="rgba(255,255,255,0.6)" fontSize={11} fontFamily="inherit" textAnchor="end">Discount rate (%)</text>
             {/* Y-axis ticks */}
-            <text x={PAD - 8} y={zeroY + 4} fill="rgba(255,255,255,0.5)" fontSize={10} fontFamily="monospace" textAnchor="end">0</text>
-            <text x={PAD - 8} y={yScale(maxNPV) + 4} fill="rgba(255,255,255,0.5)" fontSize={10} fontFamily="monospace" textAnchor="end">{Math.round(maxNPV)}</text>
+            <text x={PAD - 8} y={zeroY + 4} fill="rgba(255,255,255,0.5)" fontSize={10} fontFamily="inherit" textAnchor="end">0</text>
+            <text x={PAD - 8} y={yScale(maxNPV) + 4} fill="rgba(255,255,255,0.5)" fontSize={10} fontFamily="inherit" textAnchor="end">{Math.round(maxNPV)}</text>
             {/* Legend */}
             <rect x={W - PAD - 120} y={PAD} width={12} height={3} fill="#22d3ee" />
-            <text x={W - PAD - 102} y={PAD + 6} fill="#22d3ee" fontSize={11} fontFamily="monospace">Project A · early</text>
+            <text x={W - PAD - 102} y={PAD + 6} fill="#22d3ee" fontSize={11} fontFamily="inherit">Early cash</text>
             <rect x={W - PAD - 120} y={PAD + 18} width={12} height={3} fill="#fbbf24" />
-            <text x={W - PAD - 102} y={PAD + 24} fill="#fbbf24" fontSize={11} fontFamily="monospace">Project B · late</text>
+            <text x={W - PAD - 102} y={PAD + 24} fill="#fbbf24" fontSize={11} fontFamily="inherit">Late cash</text>
           </svg>
         </div>
       </div>
 
       {/* Readouts */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Readout label="NPV_A at current rate" value={`$${fmt(npvAtRate_A)}`} tone={npvAtRate_A > npvAtRate_B ? "green" : "neutral"} />
-        <Readout label="NPV_B at current rate" value={`$${fmt(npvAtRate_B)}`} tone={npvAtRate_B > npvAtRate_A ? "green" : "neutral"} />
-        {irrA !== null && <Readout label="IRR_A" value={`${fmt(irrA)}%`} tone="cyan" />}
-        {irrB !== null && <Readout label="IRR_B" value={`${fmt(irrB)}%`} tone="amber" />}
+        <Readout label="Early NPV" value={`$${fmt(npvAtRate_A)}`} tone={npvAtRate_A > npvAtRate_B ? "green" : "neutral"} />
+        <Readout label="Late NPV" value={`$${fmt(npvAtRate_B)}`} tone={npvAtRate_B > npvAtRate_A ? "green" : "neutral"} />
+        {irrA !== null && <Readout label="Early IRR" value={`${fmt(irrA)}%`} tone="cyan" />}
+        {irrB !== null && <Readout label="Late IRR" value={`${fmt(irrB)}%`} tone="amber" />}
       </div>
 
       <div className="rounded-2xl border border-accent-amber/25 bg-accent-amber/[0.05] p-5 sm:p-6">
         <p className="ops-body text-[16px] leading-[1.7] text-slate-100">
-          At a {rate}% discount rate, <span className="text-white">Project {betterAtRate}</span> has
+          At a {rate}% discount rate, <span className="text-white">{betterAtRate === "A" ? "early cash" : "late cash"}</span> has
           the higher NPV. {rate < crossover ? (
-            <>At low discount rates, Project B benefits more because its larger later cash flows are
+            <>At low discount rates, the later schedule benefits more because its larger later cash flows are
             discounted less heavily. As the rate rises, earlier cash flows are favored.</>
           ) : (
-            <>At higher discount rates, Project A is favored because it receives more cash earlier,
+            <>At higher discount rates, the earlier schedule is favored because it receives more cash earlier,
             before heavy discounting erodes distant flows.</>
           )}{" "}
           The crossover occurs at approximately {crossover.toFixed(1)}%. IRR alone cannot identify

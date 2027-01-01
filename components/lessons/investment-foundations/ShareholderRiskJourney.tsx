@@ -19,15 +19,15 @@ const STEPS = [
     title: "Start with uncertain outcomes",
     guide:
       "Risk is exposure to uncertain outcomes. Actual shareholder results can finish above or below what the investor expected.",
-    instruction: "Inspect the three possible one-year shareholder outcomes.",
+    instruction: "Open each of the three historical returns.",
     next: "Follow the shareholder claim",
   },
   {
     label: "Claim",
     title: "Find what belongs to shareholders",
     guide:
-      "Equity is a residual claim. Follow company cash through the claims that are paid before shareholders receive what remains.",
-    instruction: "Inspect every stage of the $100 cash waterfall.",
+      "Equity is a residual claim. Follow a sale through expenses and taxes to see what the company earned for its owners.",
+    instruction: "Trace $100 of sales through Apple’s income statement.",
     next: "Open the risk lenses",
   },
   {
@@ -80,23 +80,23 @@ export default function ShareholderRiskJourney() {
 const OUTCOMES = [
   {
     id: "down",
-    label: "Weak year",
-    result: "−12%",
-    meaning: "The actual return lands below the expected 6% return.",
+    label: "Fiscal 2022",
+    result: "+3%",
+    meaning: "The $100 investment ended at $103. It gained money but fell below the exercise’s 16.75% expectation.",
     tone: "red",
   },
   {
     id: "base",
-    label: "Expected year",
-    result: "+6%",
-    meaning: "The actual return matches the investor's expected return.",
+    label: "Fiscal 2023",
+    result: "+15%",
+    meaning: "The value rose from $103 to $118. Divide the $15 gain by $103 to get about 15%. It was also below the model’s average.",
     tone: "amber",
   },
   {
     id: "up",
-    label: "Strong year",
-    result: "+19%",
-    meaning: "The actual return lands above the expected 6% return.",
+    label: "Fiscal 2024",
+    result: "+34%",
+    meaning: "From $118 to $158, the $40 gain was about 34%. Upside surprises count toward total risk too.",
     tone: "green",
   },
 ] as const;
@@ -120,13 +120,11 @@ function OutcomeScene({ onComplete }: EquityRiskSceneProps) {
         </div>
         <p className="ops-definition mt-2 text-[17px] leading-7 text-white">
           Risk is exposure to uncertain outcomes. An expected return is the
-          probability-weighted average result; the actual return is the result
-          that occurs.
+          probability-weighted average of possible results. Your actual return is the one you earn.
         </p>
       </RiskPanel>
       <RiskPrompt>
-        Northstar Transit shares have an expected one-year return of 6%. Open
-        every possible outcome to see why uncertainty includes upside and downside.
+        In <a href="https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Apple’s stock performance table</a>, $100 invested in September 2021 grew to $103, $118 and $158 over the next three fiscal years with dividends reinvested. Replay those rounded annual returns with practice weights of 25%, 50% and 25%. The weighted average is 16.75%. This small sample leaves out possible losses.
       </RiskPrompt>
       <div className="mt-5 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <RiskPanel>
@@ -154,14 +152,14 @@ function OutcomeScene({ onComplete }: EquityRiskSceneProps) {
             ))}
           </div>
           <div className="relative mt-6 h-2 rounded-full bg-white/10">
-            <div className="absolute left-[32%] top-1/2 h-5 w-px -translate-y-1/2 bg-accent-red" />
-            <div className="absolute left-[60%] top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-accent-amber" />
+            <div className="absolute left-[8%] top-1/2 h-5 w-px -translate-y-1/2 bg-accent-red" />
+            <div className="absolute left-[46%] top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-accent-amber" />
             <div className="absolute right-[8%] top-1/2 h-5 w-px -translate-y-1/2 bg-accent-green" />
           </div>
           <div className="mt-3 flex justify-between text-[12px] text-slate-500">
-            <span>Below expectation</span>
-            <span>Expected 6%</span>
-            <span>Above expectation</span>
+            <span>Below</span>
+            <span>Mean 16.75%</span>
+            <span>Above</span>
           </div>
         </RiskPanel>
         <RiskPanel className="border-accent-cyan/20 bg-accent-cyan/[0.035]">
@@ -184,27 +182,27 @@ function OutcomeScene({ onComplete }: EquityRiskSceneProps) {
 const CLAIMS = [
   {
     id: "operations",
-    label: "Operating costs",
-    amount: "$55",
-    explanation: "Employees, suppliers, and operating needs are paid first in this simplified OPS case.",
+    label: "Cost of sales",
+    amount: "$51.21",
+    explanation: "Apple recorded $245,232m of costs to deliver products and services. That works out to $51.21 for every $100 sold.",
   },
   {
-    id: "lenders",
-    label: "Lenders",
-    amount: "$20",
-    explanation: "Required interest and debt payments are contractual claims ahead of shareholders.",
+    id: "expenses",
+    label: "Other costs, net",
+    amount: "$15.53",
+    explanation: "Apple spent $75,539m on operating expenses such as engineering and marketing. Other net income of $1,174m offset part of that cost.",
   },
   {
     id: "taxes",
-    label: "Taxes",
-    amount: "$10",
-    explanation: "Taxes are another claim on company cash before the shareholder residual.",
+    amount: "$5.65",
+    explanation: "Apple recorded $27,062m in income taxes. This is tax expense for the year, which can differ from the cash paid.",
+    label: "Income taxes",
   },
   {
     id: "shareholders",
-    label: "Shareholders",
-    amount: "$15",
-    explanation: "Shareholders receive the $15 left after the other claims. That remaining amount is the residual.",
+    label: "Net income",
+    amount: "$27.60",
+    explanation: "Apple earned $132,175m for shareholders. The company can retain some of these profits and distribute some to owners. The $27.60 is earnings per $100 of sales, before any decision about dividends.",
   },
 ] as const;
 
@@ -226,13 +224,11 @@ function ResidualClaimScene({ onComplete }: EquityRiskSceneProps) {
         </div>
         <p className="ops-definition mt-2 text-[17px] leading-7 text-white">
           Equity is a residual claim on a company’s earnings and cash flows.
-          Shareholders receive what remains after the company meets the claims
-          that come before them.
+          Lenders have a contractual claim. Owners have a claim on what remains after costs, interest and taxes. Earnings and cash paid to owners can differ.
         </p>
       </RiskPanel>
       <RiskPrompt>
-        Northstar produces $100 of company cash. Follow every claim, then identify
-        the amount exposed to shareholder uncertainty.
+        If you spent $100 across Apple’s mix of products and services, how much profit would that represent? Divide each line in <a href="https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Apple’s 2026 income statement</a> by $478,834m in sales and multiply by 100. Figures are rounded separately.
       </RiskPrompt>
       <div className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
         <RiskPanel className="relative overflow-hidden">
@@ -315,7 +311,7 @@ function RiskLensScene({ onComplete }: EquityRiskSceneProps) {
   return (
     <div>
       <RiskPrompt>
-        Keep Northstar constant and change only the question. Open all three
+        Keep Apple constant and change only the question. Open all three
         lenses to see why “How risky is this stock?” needs a defined perspective.
       </RiskPrompt>
       <div className="mt-5 grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
@@ -370,13 +366,12 @@ function PriceCashFlowScene({ onComplete }: EquityRiskSceneProps) {
   return (
     <div>
       <RiskPrompt>
-        Northstar pays a stable $2 dividend in all three years, while its market
-        price moves from $48 to $30 to $62. What does the evidence support?
+        Apple paid $0.22 per share each quarter from April to December 2021. Compare the highest closing price in each quarter in <a href="https://www.sec.gov/Archives/edgar/data/895421/000183988224043568/ms5252_424b2-25593.htm" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Morgan Stanley’s historical table</a>. What stayed steady?
       </RiskPrompt>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <RiskMetric label="Year 1" value="$48 price" detail="$2 dividend" tone="cyan" />
-        <RiskMetric label="Year 2" value="$30 price" detail="$2 dividend" tone="red" />
-        <RiskMetric label="Year 3" value="$62 price" detail="$2 dividend" tone="green" />
+        <RiskMetric label="Apr–Jun 2021" value="$136.96 high" detail="$0.22 dividend" tone="cyan" />
+        <RiskMetric label="Jul–Sep 2021" value="$156.69 high" detail="$0.22 dividend" tone="cyan" />
+        <RiskMetric label="Oct–Dec 2021" value="$180.33 high" detail="$0.22 dividend" tone="green" />
       </div>
       <RiskPanel className="mt-5">
         <div className="space-y-2">
@@ -392,8 +387,8 @@ function PriceCashFlowScene({ onComplete }: EquityRiskSceneProps) {
             correct={correct}
             onClick={() => choose("separate")}
           >
-            The dividend shows little cash-flow variation, while the changing
-            market price shows significant price risk.
+            The dividend stayed level across these quarters while the
+            highest closing price moved substantially.
           </RiskChoice>
           <RiskChoice
             selected={answer === "same"}
@@ -406,8 +401,8 @@ function PriceCashFlowScene({ onComplete }: EquityRiskSceneProps) {
         {answer && (
           <RiskFeedback correct={correct}>
             {correct
-              ? "The two lenses use different evidence. Stable dividends do not make the traded price stable."
-              : "Read the dividend series and price series separately; one stays fixed while the other changes."}
+              ? "The highest close rose by $43.37 from the second to fourth quarter while each dividend stayed at $0.22. Three payments cannot guarantee future dividends."
+              : "Read the dividend series and the price highs separately. One stays fixed while the other changes."}
           </RiskFeedback>
         )}
       </RiskPanel>
@@ -427,7 +422,7 @@ const MAP_QUESTIONS = [
   },
   {
     id: "q2",
-    prompt: "Which lens asks how Northstar changes a fund that already holds other stocks?",
+    prompt: "Which lens asks how Apple changes a fund that already holds other stocks?",
     answer: "portfolio",
     options: [
       ["standalone", "Standalone risk"],

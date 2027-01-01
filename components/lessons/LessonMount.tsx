@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+// Keep photo bounds in the initial route CSS while individual lessons load.
+import "./field/field.module.css";
 import type { ComponentType } from "react";
 
 /**
